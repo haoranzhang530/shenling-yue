@@ -1,5 +1,5 @@
 /* =========================================================
-   神灵玥 Shenling Yue · 官方网站交互
+   Shenling Yue · 官方网站交互
    - 星空画布 / 滚动出现 / 数字动画 / 移动导航
    - 角色图鉴（来自 agents.js，由 js/data.js 生成）
    - 下载专区：APK 二维码（qrcode-generator）、复制链接 / SHA-256、下载提示
@@ -12,7 +12,7 @@
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const APK_URL = 'download/shenling-yue-v1.0.0.apk';
   const APK_NAME = 'shenling-yue-v1.0.0.apk';
-  const APK_SHA = 'c49391fc715ba05ef45336f645f190238834557d6ab968194686031ca3bf8993';
+  const APK_SHA = '9318f59b706a24809d2d567a57a32bcb5832add9bd4a327802f3d0e2edeb4f8b';
 
   /* ---------------- toast ---------------- */
   let toastTimer = null;

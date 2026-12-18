@@ -678,7 +678,7 @@
       try { history.replaceState(null, '', '#/workshop/' + encodeURIComponent(saved.id)); } catch (e) {}
       const h1 = U.query('#ws-h1', pageEl);
       if (h1) h1.textContent = '完善「' + saved.name + '」';
-      document.title = saved.name + ' · 创作工坊 · 神灵玥 Shenling Yue';
+      document.title = saved.name + ' · 创作工坊 · Shenling Yue';
       const sw = U.query('#ws-published', formCol);
       if (sw) sw.checked = form.published;
       const hint = U.query('#ws-saved-hint', formCol);

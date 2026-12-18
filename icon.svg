@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Shenling Yue">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="78%">
+      <stop offset="0" stop-color="#18345c"/><stop offset=".48" stop-color="#0b1730"/><stop offset="1" stop-color="#040811"/>
+    </radialGradient>
+    <linearGradient id="ribbon" x1=".18" y1=".04" x2=".82" y2=".96">
+      <stop offset="0" stop-color="#fff0bd"/><stop offset=".42" stop-color="#e8c17a"/><stop offset=".56" stop-color="#6df1dc"/><stop offset="1" stop-color="#2ab9a8"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff4d4"/><stop offset="1" stop-color="#e8c17a"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="20" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="232" fill="url(#bg)"/>
+  <circle cx="512" cy="512" r="356" fill="none" stroke="#65ead7" stroke-opacity=".22" stroke-width="4"/>
+  <circle cx="512" cy="512" r="410" fill="none" stroke="#e8c17a" stroke-opacity=".18" stroke-width="3" stroke-dasharray="7 22"/>
+  <g fill="#f8e9c2" opacity=".7">
+    <circle cx="236" cy="280" r="6"/><circle cx="806" cy="306" r="5"/><circle cx="178" cy="646" r="4"/>
+    <circle cx="846" cy="706" r="7"/><circle cx="300" cy="820" r="4"/><circle cx="766" cy="838" r="4"/>
+  </g>
+  <path d="M712 268C640 162 450 154 354 262C260 368 332 486 490 526C662 568 742 654 676 758C604 870 404 878 316 750" fill="none" stroke="url(#ribbon)" stroke-width="94" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+  <path d="M712 268C640 162 450 154 354 262C260 368 332 486 490 526C662 568 742 654 676 758C604 870 404 878 316 750" fill="none" stroke="#fff8e8" stroke-opacity=".24" stroke-width="10" stroke-linecap="round"/>
+  <path d="M774 64C785 124 813 156 868 170C813 184 785 216 774 276C763 216 735 184 680 170C735 156 763 124 774 64Z" fill="url(#gold)" filter="url(#glow)"/>
+  <circle cx="512" cy="526" r="17" fill="#071120" stroke="#f7e4b6" stroke-width="7"/>
+</svg>

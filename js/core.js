@@ -1,5 +1,5 @@
 /* =========================================================
-   神灵玥 Shenling Yue · 核心运行时
+   Shenling Yue · 核心运行时
    - SY.util    工具函数
    - SY.avatar  SVG 角色头像生成
    - SY.store   localStorage 数据层
@@ -728,7 +728,7 @@
     const imm = typeof entry.immersive === 'function' ? entry.immersive(ctx) : !!entry.immersive;
     setImmersive(imm);
     updateNav(viewName, entry);
-    document.title = (typeof entry.title === 'function' ? entry.title(ctx) : entry.title || '神灵玥') + ' · 神灵玥 Shenling Yue';
+    document.title = (typeof entry.title === 'function' ? entry.title(ctx) : entry.title || 'Shenling Yue') + ' · Shenling Yue';
     root.innerHTML = '';
     try {
       const res = entry.render(root, ctx);

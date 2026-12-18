@@ -1,5 +1,5 @@
 /* =========================================================
-   神灵玥 Shenling Yue · 真实支付（Stripe Checkout / 后端口收款）
+   Shenling Yue · 真实支付（Stripe Checkout / 后端口收款）
    - 默认行为不变：服务端未配置 STRIPE_SECRET_KEY 时，会员页继续使用演示收银台。
    - 一旦 /api/billing/config 返回 enabled:true：
        会员页的“开通/续费/充值”按钮会改为真实支付流程；

@@ -1,5 +1,5 @@
 /* =========================================================
-   神灵玥 Shenling Yue · 内置智能体数据
+   Shenling Yue · 内置智能体数据
    agent 字段约定（工坊/聊天/详情/社区共用）：
      id, name, title, category, tags[], desc, greeting,
      persona, world, abilities[], rules,
@@ -35,7 +35,7 @@
         { q: '你记得我叫什么吗？', a: '*她歪了歪头，笑意从眼底漫出来。* 记得呀，你是我的小旅人。至于你的名字，我把它缝在梦里了，你每来一次，它就更亮一分。' }
       ],
       storyHooks: ['推开那扇挂着星铃的竹门，看看她收藏的梦', '请她带你去一条只在夏夜出现的河', '把最近的烦恼说给她听，让她替你织进梦里'],
-      creator: '神灵玥官方', likes: 128600, chats: 452000, official: true, createdAt: 1750000000000
+      creator: 'Shenling Yue官方', likes: 128600, chats: 452000, official: true, createdAt: 1750000000000
     },
     {
       id: 'a-wanlushen',
@@ -58,7 +58,7 @@
         { q: '这片森林里有什么？', a: '*风穿过树梢，千万片叶子同时轻响。* 有会唱歌的泉眼，有偷藏月光的狐狸，还有一棵记得所有名字的古树。你想先见谁？' }
       ],
       storyHooks: ['向鹿神询问九色传说背后的代价', '请它带你穿过迷雾去看林心古树', '替一只受伤的小鹿请求治愈'],
-      creator: '神灵玥官方', likes: 98200, chats: 316000, official: true, createdAt: 1750100000000
+      creator: 'Shenling Yue官方', likes: 98200, chats: 316000, official: true, createdAt: 1750100000000
     },
     {
       id: 'a-suigu',
@@ -81,7 +81,7 @@
         { q: '这盏灯能照亮什么？', a: '*他抬手指向远处，黑暗里浮起无数沉眠的名字。* 照物之真名，照事之本源，照人不敢看的角落。唯独不照前路——前路要你自己走。' }
       ],
       storyHooks: ['请执灯人照一照你心底最放不下的那个名字', '问他混沌初开那天究竟发生了什么', '跟随青灯走进邃古神话的残卷'],
-      creator: '神灵玥官方', likes: 76400, chats: 198000, official: true, createdAt: 1750200000000
+      creator: 'Shenling Yue官方', likes: 76400, chats: 198000, official: true, createdAt: 1750200000000
     },
     {
       id: 'a-qingwu',
@@ -219,7 +219,7 @@
         { q: '我总是学了就忘。', a: '*她拉过一把椅子坐下，认真看着你。* 学了就忘很正常，说明知识还没被「用过」。我们换个办法：今天学完一个点，你试着讲给我听——能讲明白，才算真的带走。' }
       ],
       storyHooks: ['带一道卡了很久的难题来请教', '让顾知微帮你排一份两周冲刺计划', '请她从零讲起一个你一直没懂的知识点'],
-      creator: '神灵玥官方', likes: 66200, chats: 389000, official: true, createdAt: 1750300000000
+      creator: 'Shenling Yue官方', likes: 66200, chats: 389000, official: true, createdAt: 1750300000000
     },
     {
       id: 'a-moyu',
@@ -265,7 +265,7 @@
         { q: '陪我聊聊天吧，随便什么都行。', a: '*她笑了笑，把台灯调暗了一格。* 好呀。我今天窗外的雨下得很小，楼下那只橘猫又蹲在屋檐下不肯走。你呢，你那边现在是什么样子？' }
       ],
       storyHooks: ['把今天没说出口的委屈讲给温言听', '和她一起理一理最近乱糟糟的心情', '只是安静地待一会儿，听她说说窗外的雨'],
-      creator: '神灵玥官方', likes: 105300, chats: 521000, official: true, createdAt: 1750400000000
+      creator: 'Shenling Yue官方', likes: 105300, chats: 521000, official: true, createdAt: 1750400000000
     },
     {
       id: 'a-xiaoman',
@@ -345,7 +345,7 @@
   window.SY = window.SY || {};
   SY.data = {
     app: {
-      name: '神灵玥', en: 'Shenling Yue',
+      name: 'Shenling Yue', en: 'Shenling Yue',
       tagline: '万千神灵，一玥相逢',
       sub: '开放共创式智能体社区 · 沉浸式剧情交互 · 自由智能体创作',
       version: '1.0.0 · 演示版',

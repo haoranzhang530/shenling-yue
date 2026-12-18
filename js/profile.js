@@ -157,7 +157,7 @@
         </ul>
       </div>
       <div class="mt-2 row wrap">
-        <a class="btn btn-ghost" href="#/about">了解《神灵玥》完整介绍</a>
+        <a class="btn btn-ghost" href="#/about">了解《Shenling Yue》完整介绍</a>
         <button class="btn btn-danger" id="pf-reset" type="button">清除本机所有数据</button>
       </div>`;
   }
@@ -248,7 +248,7 @@
             <div class="grow">
               <h1 class="pf-name">${U.esc(p.name)}${plan !== 'free' ? `<span class="mb-badge ${plan}">${planMeta.icon} ${U.esc(planMeta.badge)}</span>` : ''}<span class="tag plain">旅人 · SY-${String(U.hashStr(p.name + p.seed) % 1000000).padStart(6, '0')}</span></h1>
               <div class="pf-bio">${U.esc(p.bio)}</div>
-              <div class="pf-joined">加入神灵玥 · ${U.formatDate(p.createdAt)}</div>
+              <div class="pf-joined">加入Shenling Yue · ${U.formatDate(p.createdAt)}</div>
             </div>
             <div class="pf-head-actions">
               <a class="btn btn-gold btn-sm" href="#/vip">${plan === 'free' ? '充值与会员' : '会员中心'}</a>

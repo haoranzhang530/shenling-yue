@@ -26,7 +26,7 @@
     back: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     chev: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>',
     phone: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg>',
-    brand: '<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><defs><linearGradient id="stg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ff0d6"/><stop offset="1" stop-color="#e8c17a"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="#0e162b"/><circle cx="24" cy="24" r="19" fill="none" stroke="url(#stg)" stroke-width="1.6" opacity=".85"/><circle cx="24" cy="24" r="13.5" fill="none" stroke="url(#stg)" stroke-width="1" stroke-dasharray="2 4" opacity=".7"/><path d="M24 9 C27 17 31 20 38 24 C31 28 27 31 24 39 C21 31 17 28 10 24 C17 20 21 17 24 9 Z" fill="url(#stg)"/><circle cx="24" cy="24" r="3.4" fill="#0e162b"/></svg>'
+    brand: '<img src="css/brand-icon.svg" width="62" height="62" alt="">'
   };
   function esc(s) { return U.esc(s); }
   function fmtDate(ts) { const d = new Date(ts); return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0'); }
@@ -288,8 +288,8 @@
     else fallback();
   }
   function feedbackMailto(type, content, contact) {
-    const subject = '[神灵玥反馈] ' + (type || '其他');
-    let body = String(content || '') + '\n\n——\n来自：《神灵玥》v' + APP_VERSION + '（Build ' + APP_BUILD + '）';
+    const subject = '[Shenling Yue反馈] ' + (type || '其他');
+    let body = String(content || '') + '\n\n——\n来自：《Shenling Yue》v' + APP_VERSION + '（Build ' + APP_BUILD + '）';
     if (contact) body += '\n联系方式：' + contact;
     return 'mailto:' + FEEDBACK_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
@@ -342,16 +342,16 @@
       } else {
         form = `<div class="field"><label for="gate-nick">旅人昵称</label><input class="input" id="gate-nick" type="text" maxlength="16" value="${esc(p.name || '云游客')}" placeholder="给自己起个名字"></div>
           <div class="st-err" id="gate-err" role="alert"></div>
-          <button class="btn btn-primary btn-block btn-lg" id="gate-submit" type="button">进入神灵玥</button>
+          <button class="btn btn-primary btn-block btn-lg" id="gate-submit" type="button">进入Shenling Yue</button>
           <div class="gate-alt">数据只保存在本机浏览器；绑定密码 / 手机号后可开启账号安全验证</div>`;
       }
       const oauthBlock = (window.SY && SY.oauth) ? `<div class="gate-oauth">
         <div class="gate-oauth-title"><span>其他登录方式</span></div>
-        <div class="gate-oauth-row">${SY.oauth.providers().map(pr => `<button type="button" class="oauth-btn oauth-${pr.id}" data-oauth-login="${pr.id}" aria-label="使用${esc(pr.name)}授权登录（演示）"><span class="oauth-ico">${pr.icon}</span><b>${esc(pr.name)}</b></button>`).join('')}<button type="button" class="oauth-btn oauth-phone" data-phone-login="1" aria-label="使用手机号登录（演示验证码）"><span class="oauth-ico">${IC.phone}</span><b>手机号</b></button></div>
-        <div class="gate-oauth-note">微信 / QQ / 抖音 / 苹果为演示授权，手机号为演示验证码 · 均不连接真实平台或发送短信</div>
+        <div class="gate-oauth-row">${SY.oauth.providers().map(pr => `<button type="button" class="oauth-btn oauth-${pr.id}" style="--oauth:${esc(pr.accent)}" data-oauth-login="${pr.id}" aria-label="使用${esc(pr.name)}授权登录（演示）"><span class="oauth-ico">${pr.icon}</span><b>${esc(pr.name)}</b></button>`).join('')}<button type="button" class="oauth-btn oauth-phone" data-phone-login="1" aria-label="使用手机号登录（演示验证码）"><span class="oauth-ico">${IC.phone}</span><b>手机号</b></button></div>
+        <div class="gate-oauth-note">第三方登录均为本机演示授权，不连接真实平台；手机号为演示验证码，不发送短信</div>
       </div>` : '';
       el.innerHTML = `<div class="gate-card">
-        <div class="gate-brand"><span class="logo">${IC.brand}</span><h2>神灵玥</h2><p>${esc(hint)}</p></div>
+        <div class="gate-brand"><span class="logo">${IC.brand}</span><h2>Shenling Yue</h2><p>${esc(hint)}</p></div>
         ${hasTabs ? `<div class="gate-tabs" role="tablist" aria-label="登录方式">${modes.map(m => `<button type="button" data-mode="${m}" class="${m === mode ? 'active' : ''}" role="tab" aria-selected="${m === mode}">${m === 'password' ? '密码登录' : '手机号验证码'}</button>`).join('')}</div>` : ''}
         ${form}
         ${oauthBlock}
@@ -703,7 +703,7 @@
     return `
       <div class="st-card">
         <h2>系统权限</h2>
-        <p class="st-hint">神灵玥只在功能需要时调用系统能力，不申请通讯录、定位、相册等与功能无关的权限。${bridge ? '当前运行在安卓应用内（WebView）。' : ''}</p>
+        <p class="st-hint">Shenling Yue只在功能需要时调用系统能力，不申请通讯录、定位、相册等与功能无关的权限。${bridge ? '当前运行在安卓应用内（WebView）。' : ''}</p>
         <div class="st-list" id="perm-list">
           <div class="st-item"><div class="grow"><div class="t">通知权限 <span class="st-status ${notifCls}" id="perm-notif-state">${esc(notifText)}</span></div><div class="d">用于在智能体主动发消息或触发时刻时提醒你</div></div><div class="st-item-right"><button class="btn btn-ghost btn-sm" type="button" id="perm-notif-btn" ${notifSupported ? '' : 'disabled'}>${notifPerm === 'granted' ? '已授权' : '请求权限'}</button></div></div>
           <div class="st-item"><div class="grow"><div class="t">麦克风 · 语音输入 <span class="st-status ${SR ? 'ok' : 'off'}" id="perm-mic-state">${SR ? '浏览器支持' : '当前环境不支持'}</span></div><div class="d">仅在对话页点击麦克风时由浏览器询问授权；APK 内 WebView 不支持语音输入</div></div><div class="st-item-right"><button class="btn btn-ghost btn-sm" type="button" id="perm-mic-btn">查看说明</button></div></div>
@@ -991,7 +991,7 @@
           </div>
         </div>
         <div class="st-list" id="fb-list" style="margin-top:12px">
-          ${list.length ? list.map(f => `<div class="st-item" data-fb="${esc(f.id)}"><div class="grow"><div class="t">${esc(f.type || '反馈')} <span class="st-status warn">待发送</span></div><div class="d">${esc(String(f.content || '').slice(0, 60))}${String(f.content || '').length > 60 ? '…' : ''} · ${U.timeAgo(f.ts)}</div></div><div class="st-item-right"><button class="x" type="button" data-fb-del="${esc(f.id)}" aria-label="删除这条反馈记录">✕</button></div></div>`).join('') : '<div class="st-empty">还没有反馈记录。你的每一条建议，都会让神灵玥变得更好。</div>'}
+          ${list.length ? list.map(f => `<div class="st-item" data-fb="${esc(f.id)}"><div class="grow"><div class="t">${esc(f.type || '反馈')} <span class="st-status warn">待发送</span></div><div class="d">${esc(String(f.content || '').slice(0, 60))}${String(f.content || '').length > 60 ? '…' : ''} · ${U.timeAgo(f.ts)}</div></div><div class="st-item-right"><button class="x" type="button" data-fb-del="${esc(f.id)}" aria-label="删除这条反馈记录">✕</button></div></div>`).join('') : '<div class="st-empty">还没有反馈记录。你的每一条建议，都会让Shenling Yue变得更好。</div>'}
         </div>
       </div>`;
   }
@@ -1062,7 +1062,7 @@
     return `
       <div class="st-card st-about-hero">
         <span class="logo">${IC.brand}</span>
-        <h2>神灵玥</h2>
+        <h2>Shenling Yue</h2>
         <div class="ver">Shenling Yue · v${APP_VERSION} · Build ${APP_BUILD}</div>
         <p class="st-hint" style="margin-top:8px">万千神灵，一玥相逢。开放共创式智能体社区与沉浸式 AI 聊天应用。</p>
       </div>
@@ -1163,8 +1163,8 @@
         <p class="st-hint">绑定后可在登录页使用对应方式进入（本机演示授权）。解绑不影响账号资料、聊天记录与会员权益。</p>
         <div class="st-list oauth-list" style="margin-top:10px">
           ${list.map(x => `<div class="st-item oauth-item" data-provider="${esc(x.id)}">
-            <span class="oauth-ico" aria-hidden="true">${x.icon}</span>
-            <div class="grow"><div class="t">${esc(x.name)} ${x.bound ? '<span class="st-status ok">已绑定</span>' : '<span class="st-status off">未绑定</span>'}</div><div class="d">${x.bound ? esc(x.account.nick) + ' · ' + esc(x.account.uid) + ' · ' + esc(fmtTime(x.account.boundAt)) + ' 绑定' : '点击右侧按钮，通过演示授权在本机生成账号并建立绑定'}</div></div>
+            <span class="oauth-ico" style="--oauth:${esc(x.accent)}" aria-hidden="true">${x.icon}</span>
+            <div class="grow"><div class="t">${esc(x.name)} ${x.bound ? '<span class="st-status ok">已绑定</span>' : '<span class="st-status off">未绑定</span>'}</div><div class="d">${x.bound ? esc(x.account.email || x.account.nick) + ' · ' + esc(x.account.uid) + ' · ' + esc(fmtTime(x.account.boundAt)) + ' 绑定' : '点击右侧按钮，通过演示授权在本机生成账号并建立绑定'}</div></div>
             <div class="st-item-right">${x.bound ? `<button class="btn btn-ghost btn-sm" type="button" data-oauth-unbind="${esc(x.id)}">解除绑定</button>` : `<button class="btn btn-primary btn-sm" type="button" data-oauth-bind="${esc(x.id)}">绑定${esc(x.name)}</button>`}</div>
           </div>`).join('')}
           <div class="st-item oauth-item" data-provider="phone">
@@ -1179,11 +1179,11 @@
         <div class="st-list">
           ${methods.map(m => `<div class="st-item"><div class="grow"><div class="t">${esc(m[0])} <span class="st-status ${m[2] ? 'ok' : 'off'}">${m[2] ? '可用' : '未开启'}</span></div><div class="d">${esc(m[1])}</div></div></div>`).join('')}
         </div>
-        <div class="st-hint" style="margin-top:10px">退出登录后，登录页会按以上方式提供入口：已绑定密码 / 手机号时可通过验证码或密码登录；任何情况下都可用微信 / QQ / 抖音 / 苹果演示授权或手机号演示验证码登录（手机号未绑定时验证后自动绑定），也可直接填写昵称进入。</div>
+        <div class="st-hint" style="margin-top:10px">退出登录后，登录页会按以上方式提供入口：已绑定密码 / 手机号时可通过验证码或密码登录；任何情况下都可用上面的第三方演示授权或手机号演示验证码登录（手机号未绑定时验证后自动绑定）；未绑定密码 / 手机号时也可直接填写昵称进入。</div>
       </div>
       <div class="st-card">
         <h2>关于第三方登录的诚实说明</h2>
-        <p class="st-hint">本应用是零依赖离线静态应用，<b>不是「已接入各类开放平台的在线动态应用」</b>：未接入微信开放平台、QQ 互联、抖音开放平台或 Apple 登录（Sign in with Apple），无法完成真实 OAuth 授权；手机号也是本机演示验证码（不会发送短信）。点击「同意授权」只会在本机生成演示账号标识并记录绑定关系，不会访问对应平台服务器、不会向本机以外发送授权请求，也不会读取或收集任何真实平台账号信息。若需接入真实第三方登录，需要后端服务、各平台应用凭证与回调域名。离线模式下该演示授权仍可使用（因为不发起任何网络请求）。</p>
+        <p class="st-hint">本应用是零依赖离线静态应用，<b>不是「已接入各类开放平台的在线动态应用」</b>：未接入微信开放平台、QQ 互联、抖音开放平台、Apple 登录（Sign in with Apple）、钉钉开放平台、支付宝开放平台、微博开放平台、知乎开放平台、Google 身份服务、GitHub OAuth 或国家网络身份认证公共服务，无法完成真实 OAuth 授权；邮箱、访客、密码与手机号也都是本机演示能力（邮箱 / 手机会生成演示验证标识，不会发送邮件或短信）。点击「同意授权」只会在本机生成演示账号标识并记录绑定关系，不会访问对应平台服务器、不会向本机以外发送授权请求，也不会读取或收集任何真实平台账号信息。若需接入真实第三方登录，需要后端服务、各平台应用凭证与回调域名。离线模式下该演示授权仍可使用（因为不发起任何网络请求）。</p>
       </div>`;
   }
   function bindOAuth(root, rerender) {
@@ -1247,7 +1247,7 @@
         <div class="st-top">
           <button class="st-back" id="st-back" type="button" aria-label="${isPanel ? '返回设置' : '返回'}">${IC.back}</button>
           <h1 class="st-title">${esc(isPanel ? panel.title : '设置')}</h1>
-          <span class="st-top-right">${isPanel ? '' : '神灵玥 · 个性化与账号安全'}</span>
+          <span class="st-top-right">${isPanel ? '' : 'Shenling Yue · 个性化与账号安全'}</span>
         </div>
         <div id="st-body"></div>
       </div>`;

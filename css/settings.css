@@ -279,7 +279,7 @@ a.st-row:hover, button.st-row:hover { background: rgba(255, 255, 255, 0.045); }
 }
 .oauth-btn:hover { border-color: var(--oauth, var(--jade)); background: rgba(255, 255, 255, 0.06); transform: translateY(-1px); }
 .oauth-btn:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
-.oauth-btn b { font-weight: 600; }
+.oauth-btn b { font-weight: 600; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
 .oauth-ico { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.06); color: var(--oauth, var(--jade)); flex: none; }
 .oauth-btn.oauth-wechat { --oauth: #4ade80; }
 .oauth-btn.oauth-qq { --oauth: #7dd3fc; }

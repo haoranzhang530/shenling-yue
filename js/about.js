@@ -2,7 +2,7 @@
    应用介绍 · 深度完整版（流水 代汉宫实现）
    路由 #/about —— 品牌故事 / 核心体验 / 模型能力 / 什么是智能体 AI 聊天 /
    六大核心能力 / 六大应用场景 / 五大亮点 / 教育价值 / 未来趋势 / 使用注意 / FAQ
-   文案依据：docs/brief.md 与需求方提供的《Shenling Yue（神灵玥）》完整应用介绍
+   文案依据：docs/brief.md 与需求方提供的《Shenling Yue》完整应用介绍
    ========================================================= */
 (function () {
   'use strict';
@@ -45,10 +45,10 @@
     const sats = [
       ['a-muxiayi', 's1'], ['a-wanlushen', 's2'], ['a-suigu', 's3'], ['a-wenyan', 's4']
     ].filter(([id]) => pick(id));
-    return `<div class="ab-orbit" role="group" aria-label="神灵玥角色星轨与快捷入口">
+    return `<div class="ab-orbit" role="group" aria-label="Shenling Yue角色星轨与快捷入口">
       <div class="ab-ring r1" aria-hidden="true"></div>
       <div class="ab-ring r2" aria-hidden="true"></div>
-      <a class="ab-orbit-core" href="#/home" title="前往首页"><span><b>神灵玥</b><span>SHENLING YUE</span></span></a>
+      <a class="ab-orbit-core" href="#/home" title="前往首页"><span><b>Shenling Yue</b><span>SHENLING YUE</span></span></a>
       ${sats.map(([id, cls]) => { const a = pick(id); return `<a class="ab-sat ${cls}" href="#/agent/${encodeURIComponent(a.id)}"><img src="${SY.avatar.uri(a)}" alt=""><span>${U.esc(a.name)}</span></a>`; }).join('')}
     </div>`;
   }
@@ -114,7 +114,7 @@
           <div class="ab-hero-copy">
             <span class="ab-eyebrow"><i></i>深度完整版应用介绍 · About Shenling Yue</span>
             <h1>万千神灵，<span class="ab-grad">一玥相逢</span><span class="en">Shenling Yue · 智能体 AI 聊天应用</span></h1>
-            <p class="ab-lead">《Shenling Yue（神灵玥）》依托先进多模态 AIGC 技术，搭建<b>开放共创式智能体社区平台</b>，融合<b>沉浸式剧情角色交互</b>与<b>自由智能体创作</b>两大核心方向，为创作者、故事爱好者、求知学习者与寻求陪伴的使用者，打造专属的 AI 交互天地。</p>
+            <p class="ab-lead">《Shenling Yue》依托先进多模态 AIGC 技术，搭建<b>开放共创式智能体社区平台</b>，融合<b>沉浸式剧情角色交互</b>与<b>自由智能体创作</b>两大核心方向，为创作者、故事爱好者、求知学习者与寻求陪伴的使用者，打造专属的 AI 交互天地。</p>
             <div class="ab-hero-actions">
               <a class="btn btn-primary btn-lg" href="#/home">${IC.spark} 进入首页邂逅</a>
               <a class="btn btn-gold btn-lg" href="#/workshop">${IC.pen} 创作我的智能体</a>
@@ -139,7 +139,7 @@
           <div class="ab-grid c2">
             <div class="ab-card">
               <span class="ab-kicker">在这里，遇见万千鲜活的生命</span>
-              <p>在《神灵玥》，你可以和万千鲜活智能体缔结伙伴羁绊，它们将长久陪伴你走过<b>学习、创作、休闲与倾诉</b>的每一段时光。</p>
+              <p>在《Shenling Yue》，你可以和万千鲜活智能体缔结伙伴羁绊，它们将长久陪伴你走过<b>学习、创作、休闲与倾诉</b>的每一段时光。</p>
               <p>平台内的智能体拥有极高自由度：既可以是平行世界里独属于你的 AI 挚友、随叫随到的百事通顾问，也可以是你玄幻故事、长篇剧本中栩栩如生的虚拟角色。</p>
             </div>
             <div class="ab-card gold">
@@ -168,7 +168,7 @@
               <div class="mt-2"><a class="btn btn-gold btn-sm" href="#/workshop">进入创作工坊 ${IC.arrow}</a></div>
             </div>
           </div>
-          <div class="ab-quote">我们持续打磨底层模型能力，不断缩小想象与现实之间的边界。<cite>—— 神灵玥 · 产品愿景</cite></div>
+          <div class="ab-quote">我们持续打磨底层模型能力，不断缩小想象与现实之间的边界。<cite>—— Shenling Yue · 产品愿景</cite></div>
         </section>
 
         <!-- 02 核心体验 -->
@@ -338,14 +338,14 @@
 
         <!-- 尾屏 CTA -->
         <section class="ab-cta">
-          <h2>欢迎来到《Shenling Yue（神灵玥）》</h2>
+          <h2>欢迎来到《Shenling Yue》</h2>
           <p>自由挥洒脑海里所有天马行空的想法，释放想象力与创作力，和勇敢的创作者一同奔赴广阔的 AI 幻想世界。</p>
           <div class="row">
             <a class="btn btn-primary btn-lg" href="#/home">${IC.spark} 邂逅你的智能体</a>
             <a class="btn btn-gold btn-lg" href="#/workshop">${IC.pen} 塑造新的神灵</a>
             <a class="btn btn-ghost btn-lg" href="#/community">逛逛共创社区</a>
           </div>
-          <div class="ab-fine">《Shenling Yue（神灵玥）》智能体 AI 聊天 · 深度完整版应用介绍 · v${U.esc(SY.data.app.version)}<br>当前为离线前端演示版：对话由本地叙事引擎演绎，语音与角色形象由浏览器能力与程序化生成实现；接入真实大模型 API 后可升级为完整 AIGC 体验。</div>
+          <div class="ab-fine">《Shenling Yue》智能体 AI 聊天 · 深度完整版应用介绍 · v${U.esc(SY.data.app.version)}<br>当前为离线前端演示版：对话由本地叙事引擎演绎，语音与角色形象由浏览器能力与程序化生成实现；接入真实大模型 API 后可升级为完整 AIGC 体验。</div>
         </section>
       </div>`;
 

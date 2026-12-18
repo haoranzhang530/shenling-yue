@@ -1,5 +1,5 @@
 /* =========================================================
-   神灵玥 Shenling Yue · 离线 / 在线模式
+   Shenling Yue · 离线 / 在线模式
    - 手动切换：离线模式拦截 API 网络请求，在线模式启用联网服务
    - 模式保存在本机 sy_net_mode，不改变任何聊天/记忆/作品数据
    - 入口：侧栏模式开关、手机悬浮按钮、设置中心注入行、#/mode 模式页
@@ -355,7 +355,7 @@
           <div class="mode-note">当前对话仍由本地叙事引擎生成；在线模式开启的是联网服务，不是云端大模型。真实支付需配置 Stripe 后端。</div>
         </section>
       </div>
-      <div class="mode-foot">神灵玥 v${esc(version)} · 模式选择只在当前设备生效</div>
+      <div class="mode-foot">Shenling Yue v${esc(version)} · 模式选择只在当前设备生效</div>
     </div>`;
   }
 

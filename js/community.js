@@ -1,5 +1,5 @@
 /* =========================================================
-   神灵玥 Shenling Yue · 共创社区（潇湘）
+   Shenling Yue · 共创社区（潇湘）
    - 创作者广场
    - 智能体筛选 / 搜索 / 排序 / 收藏
    - 一键改编：复制完整设定到我的工坊
@@ -74,7 +74,7 @@
 
   function creatorCard(c, active) {
     var category = c.categories[0] || '原创角色';
-    var official = c.name === '神灵玥官方';
+    var official = c.name === 'Shenling Yue官方';
     return '<button type="button" class="cm-creator-card' + (active ? ' is-active' : '') + '" data-act="creator" data-creator="' + esc(c.name) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
       '<span class="cm-creator-avatar">' + creatorAvatar(c) + '</span>' +
       '<span class="cm-creator-info">' +

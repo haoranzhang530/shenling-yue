@@ -351,7 +351,7 @@
           if (qr.isDark(r, c)) path += 'M' + (c + quiet) + ' ' + (r + quiet) + 'h1v1h-1z';
         }
       }
-      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + ' ' + total + '" shape-rendering="crispEdges" role="img" aria-label="手机扫码打开神灵玥">' +
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + ' ' + total + '" shape-rendering="crispEdges" role="img" aria-label="手机扫码打开Shenling Yue">' +
         '<rect width="' + total + '" height="' + total + '" fill="#ffffff"/><path d="' + path + '" fill="#0a0e19"/></svg>';
     } catch (e) {
       return '';
@@ -432,7 +432,7 @@
     try { parsed = JSON.parse(await file.text()); } catch (e) { SY.ui.toast('文件不是有效的 JSON 备份', 'error'); return; }
     const data = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
     if (!data || typeof data !== 'object' || (!Array.isArray(data.agents) && !data.conversations && !data.favorites)) {
-      SY.ui.toast('文件内容不像神灵玥的备份', 'error'); return;
+      SY.ui.toast('文件内容不像Shenling Yue的备份', 'error'); return;
     }
     const remoteSnap = {
       agents: Array.isArray(data.agents) ? data.agents : [],
@@ -485,7 +485,7 @@
           <div>
             <div class="eyebrow">SYNC · 双端互联</div>
             <h1>让手机与电脑，连上同一段故事</h1>
-            <p>用手机扫码打开神灵玥；创建一个互联码，两台设备上的自建智能体、对话、记忆与收藏会自动保持同步。优先走 USB 有线直连，其次才是 Wi-Fi / 公网。</p>
+            <p>用手机扫码打开Shenling Yue；创建一个互联码，两台设备上的自建智能体、对话、记忆与收藏会自动保持同步。优先走 USB 有线直连，其次才是 Wi-Fi / 公网。</p>
           </div>
           <div class="sy-status" id="sy-status"><i></i><span>正在检测互联服务…</span></div>
         </div>
