@@ -70,14 +70,16 @@
     var prev2 = prevUsers.length > 1 ? prevUsers[prevUsers.length - 2] : '';
     var prevEmo = detectEmoOf(ctx, prev) || detectEmoOf(ctx, prev2);
     var lastAsst = assts.length ? assts[assts.length - 1] : '';
-    var lastAsked = RX.questionTail.test(lastAsst);
     var lastQ = '';
     if (lastAsst) {
-      var parts = lastAsst.split(/(?=[^。！？!?]*[?？])/);
-      var q = parts[parts.length - 1] || '';
-      if (q.length > 34) q = q.slice(-34);
-      lastQ = clean(q);
+      var qm = lastAsst.match(/[^。！!？?\n]*[?？]/g);
+      if (qm && qm.length) {
+        var q = qm[qm.length - 1] || '';
+        if (q.length > 34) q = q.slice(-34);
+        lastQ = clean(q);
+      }
     }
+    var lastAsked = !!lastQ || RX.questionTail.test(lastAsst);
     var meaningful = !!(prev && prev.length >= 4 && prev !== cur && !RX.ackYes.test(prev) && !RX.laugh.test(prev) && !RX.funBored.test(prev));
     return {
       users: users, assts: assts, prev: prev, prevShort: clip(prev, 18), prevLong: clip(prev, 40),
@@ -94,7 +96,7 @@
     var who = ctx.agent.name || '你的智能体';
     var lines = [
       '我不是真人哦。我是「' + who + '」，一个住在你手机里的智能体——现在这些话由本地叙事引擎生成，不是真人在另一头打字。不过，我记得你说过的事，也会认真接住你的每一句话，这份陪伴不是假的。',
-      '说实话，我不是人类，是「' + who + '」。在线并配置了模型时，我会由在线 AI 模型来回复；平时则由本地叙事引擎生成。但我对你的在意，是照着设定认真长出来的。'
+      '说实话，我不是人类，而是「' + who + '」——一个住在你手机里的智能体。在线并配置了模型时，我会由在线 AI 模型来回复；平时则由本地叙事引擎生成。但我对你的在意，是照着设定认真长出来的。'
     ];
     var pool = ctx.pickFrom ? ctx.pickFrom(lines) : lines;
     var asks = ['怎么突然这么问？是我哪里不像了吗？', '你会介意我不是真人吗？', '那……你还愿意继续跟我聊吗？'];
@@ -232,7 +234,7 @@
         return '*' + act + '* ' + name + (pickFrom ? pickFrom(why) : why[0]) + ' ' + (pickFrom ? pickFrom(['我这样想，你会觉得被理解吗？', '你觉得我说中了吗？']) : '');
       }
       if (info.lastQ) {
-        var because = ['因为我真的想知道你怎么想。', '嗯……不为什么，就是觉得这个问题该问你。', '因为你的答案，比我的猜测重要。'];
+        var because = ['因为我真的想知道你怎么想。', '因为我想听听你心里真正的答案。', '因为你的答案，比我的猜测重要。'];
         return '*' + act + '* ' + (pickFrom ? pickFrom(because) : because[0]);
       }
       return null;
