@@ -996,7 +996,7 @@
               <div class="chat-sub"><span class="demo-dot"></span>本地演绎 · 演示模式<span class="sub-extra"> · 不调用真实大模型</span></div>
             </div>
             <div class="chat-top-actions">
-              <button class="chat-icon-btn" id="chat-mem-btn" type="button" title="记忆库" aria-label="记忆库">${IC.memory}<span class="btn-label">记忆</span><span class="num zero" id="chat-mem-count">0</span></button>
+              <button class="chat-icon-btn" id="chat-mem-btn" type="button" title="记忆库">${IC.memory}<span class="btn-label">记忆</span><span class="num zero" id="chat-mem-count">0</span></button>
               <button class="chat-icon-btn" id="chat-tts-btn" type="button" title="语音朗读" aria-label="语音朗读" aria-pressed="${ttsOn ? 'true' : 'false'}">${ttsOn ? IC.sound : IC.soundOff}</button>
               <button class="chat-icon-btn" id="chat-more-btn" type="button" title="更多" aria-label="更多">${IC.more}</button>
             </div>
@@ -1017,9 +1017,9 @@
           </div>
         </div>
 
-        <main class="chat-scroll" id="chat-scroll" aria-live="polite">
+        <section class="chat-scroll" id="chat-scroll" aria-live="polite" aria-label="对话消息">
           <div class="chat-inner" id="chat-msgs"></div>
-        </main>
+        </section>
 
         <footer class="chat-composer">
           <div class="chat-composer-inner">

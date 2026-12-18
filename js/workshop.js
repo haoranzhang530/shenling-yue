@@ -257,7 +257,7 @@
         </div>
         <div class="ws-layout">
           <div class="ws-form" id="ws-form-col"></div>
-          <aside class="ws-side">
+          <aside class="ws-side" aria-label="实时预览">
             <div class="ws-pv-label">实时预览</div>
             <div id="ws-pv"></div>
             <div class="ws-side-tip">提示：右侧预览与你的智能体档案页、对话页使用同一套资料。保存后可在「我的 → 我的智能体」里再次编辑、发布或删除。</div>

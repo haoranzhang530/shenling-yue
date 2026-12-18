@@ -421,7 +421,7 @@ input[type="range"] { width: 100%; accent-color: var(--jade); }
   background: rgba(255, 255, 255, 0.018);
 }
 .empty .e-icon { font-size: 30px; margin-bottom: 10px; opacity: .8; }
-.empty h3 { font-size: 16px; color: var(--text-2); margin-bottom: 4px; font-weight: 600; }
+.empty h3, .empty h2 { font-size: 16px; color: var(--text-2); margin-bottom: 4px; font-weight: 600; }
 
 /* 统计小字 */
 .stats { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 12px; flex-wrap: wrap; }

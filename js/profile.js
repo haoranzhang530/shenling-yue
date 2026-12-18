@@ -20,7 +20,7 @@
   function agentsTab() {
     const mine = S.customAgents();
     if (!mine.length) {
-      return `<div class="empty"><div class="e-icon">✦</div><h3>还没有亲手塑造的智能体</h3>
+      return `<div class="empty"><div class="e-icon">✦</div><h2>还没有亲手塑造的智能体</h2>
         <p>只需一段简短描述，就能定义 TA 的形象、声线、人设与能力。</p>
         <div class="mt-2"><a class="btn btn-primary" href="#/workshop">去创作工坊，创造第一位伙伴</a></div></div>`;
     }
@@ -49,7 +49,7 @@
       .filter(c => c && c.agentId && S.getAgent(c.agentId))
       .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     if (!convs.length) {
-      return `<div class="empty"><div class="e-icon">✉</div><h3>还没有开始的对话</h3>
+      return `<div class="empty"><div class="e-icon">✉</div><h2>还没有开始的对话</h2>
         <p>去首页邂逅一位智能体，开启只属于你们的故事篇章。</p>
         <div class="mt-2"><a class="btn btn-primary" href="#/home">去首页邂逅</a></div></div>`;
     }
@@ -76,7 +76,7 @@
   function favTab() {
     const favs = S.favorites().map(id => S.getAgent(id)).filter(Boolean);
     if (!favs.length) {
-      return `<div class="empty"><div class="e-icon">♡</div><h3>收藏夹还是空的</h3>
+      return `<div class="empty"><div class="e-icon">♡</div><h2>收藏夹还是空的</h2>
         <p>遇到心仪的智能体，点一下「收藏」，它就会住进这里。</p>
         <div class="mt-2"><a class="btn btn-primary" href="#/home">去发现智能体</a></div></div>`;
     }
@@ -104,7 +104,7 @@
       .sort((a, b) => ((b.list[0] && b.list[0].ts) || 0) - ((a.list[0] && a.list[0].ts) || 0));
     const intro = `<div class="pf-note mb-2"><b>记忆是什么？</b> 当你在对话里告诉智能体「我叫……」「我喜欢……」「我最近……」时，它会记在心里，之后的回应会越来越懂你。记忆只保存在本机浏览器，你可以随时删除任意一条。</div>`;
     if (!groups.length) {
-      return intro + `<div class="empty"><div class="e-icon">✧</div><h3>还没有留下记忆</h3>
+      return intro + `<div class="empty"><div class="e-icon">✧</div><h2>还没有留下记忆</h2>
         <p>去和智能体聊聊自己吧——告诉它你的名字、喜好或最近的心事，它就会悄悄记下来。</p>
         <div class="mt-2"><a class="btn btn-primary" href="#/home">去邂逅一位伙伴</a></div></div>`;
     }
@@ -242,7 +242,7 @@
           <div class="pf-head-main">
             <img class="avatar ${ringCls}" src="${SY.avatar.uri(SY.userAvatar(p))}" width="84" height="84" alt="${U.esc(p.name)}的头像">
             <div class="grow">
-              <div class="pf-name">${U.esc(p.name)}${plan !== 'free' ? `<span class="mb-badge ${plan}">${planMeta.icon} ${U.esc(planMeta.badge)}</span>` : ''}<span class="tag plain">旅人 · SY-${String(U.hashStr(p.name + p.seed) % 1000000).padStart(6, '0')}</span></div>
+              <h1 class="pf-name">${U.esc(p.name)}${plan !== 'free' ? `<span class="mb-badge ${plan}">${planMeta.icon} ${U.esc(planMeta.badge)}</span>` : ''}<span class="tag plain">旅人 · SY-${String(U.hashStr(p.name + p.seed) % 1000000).padStart(6, '0')}</span></h1>
               <div class="pf-bio">${U.esc(p.bio)}</div>
               <div class="pf-joined">加入神灵玥 · ${U.formatDate(p.createdAt)}</div>
             </div>

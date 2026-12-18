@@ -349,7 +349,7 @@
           '</section>' +
         '</div>' +
 
-        '<aside class="dt-side">' +
+        '<aside class="dt-side" aria-label="智能体侧栏">' +
           '<section class="card dt-panel dt-voice">' +
             '<div class="dt-panel-head"><span class="dt-panel-eyebrow">VOICE</span><h3>TA 的声音</h3></div>' +
             '<div class="dt-timbre"><span></span>' + esc(voice.timbre || '专属声线') + ' · 角色声线</div>' +

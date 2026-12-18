@@ -20,7 +20,7 @@
     el.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.hash = '#/profile'; } };
     el.setAttribute('role', 'button');
     el.setAttribute('tabindex', '0');
-    el.setAttribute('aria-label', '前往我的主页');
+    el.setAttribute('title', '前往我的主页');
   }
 
   function boot() {

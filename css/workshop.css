@@ -167,7 +167,7 @@
 .ws-pv-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); }
 .ws-pv-actions { display: flex; gap: 7px; margin-top: 10px; }
 .ws-pv-actions .btn { flex: 1; }
-.ws-side-tip { font-size: 11.5px; color: var(--faint); line-height: 1.7; padding: 0 4px; }
+.ws-side-tip { font-size: 11.5px; color: var(--muted); line-height: 1.7; padding: 0 4px; }
 
 /* ---------- 我的作品列表 ---------- */
 .ws-mine { margin-top: 34px; }

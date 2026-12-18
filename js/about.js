@@ -48,8 +48,8 @@
     return `<div class="ab-orbit" role="group" aria-label="神灵玥角色星轨与快捷入口">
       <div class="ab-ring r1" aria-hidden="true"></div>
       <div class="ab-ring r2" aria-hidden="true"></div>
-      <a class="ab-orbit-core" href="#/home" aria-label="前往首页"><span><b>神灵玥</b><span>SHENLING YUE</span></span></a>
-      ${sats.map(([id, cls]) => { const a = pick(id); return `<a class="ab-sat ${cls}" href="#/agent/${encodeURIComponent(a.id)}"><img src="${SY.avatar.uri(a)}" alt="${U.esc(a.name)}"><span>${U.esc(a.name)}</span></a>`; }).join('')}
+      <a class="ab-orbit-core" href="#/home" title="前往首页"><span><b>神灵玥</b><span>SHENLING YUE</span></span></a>
+      ${sats.map(([id, cls]) => { const a = pick(id); return `<a class="ab-sat ${cls}" href="#/agent/${encodeURIComponent(a.id)}"><img src="${SY.avatar.uri(a)}" alt=""><span>${U.esc(a.name)}</span></a>`; }).join('')}
     </div>`;
   }
 
@@ -181,7 +181,7 @@
               <h3>如万千世界，邂逅形形色色</h3>
               <p>平台沉淀了大量由创作者自主搭建的智能体，首页持续推送丰富多样的角色：古风神明、玄幻异兽、故事 NPC、学习导师、知心好友……总有一款契合你的喜好与想象。</p>
               <div class="ab-roster">
-                ${roster.map(a => `<a href="#/agent/${encodeURIComponent(a.id)}"><img src="${SY.avatar.uri(a)}" alt="${U.esc(a.name)}">${U.esc(a.name)}</a>`).join('')}
+                ${roster.map(a => `<a href="#/agent/${encodeURIComponent(a.id)}"><img src="${SY.avatar.uri(a)}" alt="">${U.esc(a.name)}</a>`).join('')}
               </div>
             </div>
             <div class="ab-card gold">

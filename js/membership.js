@@ -300,7 +300,7 @@
   }
 
   function tableHtml() {
-    return `<div class="mb-table-wrap"><table class="mb-table">
+    return `<div class="mb-table-wrap" tabindex="0" role="region" aria-label="会员权益对比表"><table class="mb-table">
       <thead><tr><th>权益</th><th>凡尘旅人</th><th class="star">星玥会员</th><th class="divine">神灵尊享</th></tr></thead>
       <tbody>${PERK_TABLE.map(row => `<tr><td>${U.esc(row[0])}</td>${row.slice(1).map(v => v === true ? '<td class="yes">✓</td>' : (v === false ? '<td class="no">—</td>' : `<td>${U.esc(v)}</td>`)).join('')}</tr>`).join('')}</tbody>
     </table></div>`;

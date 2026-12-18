@@ -253,7 +253,7 @@
   .hm-features { grid-template-columns: 1fr 1fr; gap: 8px; }
   .hm-feature { padding: 10px; gap: 8px; align-items: flex-start; }
   .hm-feature .fi { width: 30px; height: 30px; border-radius: 9px; }
-  .hm-feature span { display: none; }
+  .hm-feature .fd { display: none; }
   .hm-grid { grid-template-columns: 1fr; gap: 11px; }
   .hm-search { width: 100%; }
   .hm-cats { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; margin: 0 -16px; padding-left: 16px; padding-right: 16px; scrollbar-width: none; }

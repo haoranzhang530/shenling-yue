@@ -153,10 +153,10 @@
         </section>
 
         <section class="hm-features" aria-label="核心体验">
-          <a class="hm-feature" href="#/about"><span class="fi">${ICON.voice}</span><span><b>语音畅聊</b><span>专属声线，开口即入戏</span></span></a>
-          <a class="hm-feature" href="#/about"><span class="fi">${ICON.scroll}</span><span><b>长文本剧情</b><span>细腻人设，长篇不 OOC</span></span></a>
-          <a class="hm-feature" href="#/about"><span class="fi">${ICON.branch}</span><span><b>分支故事</b><span>每个选择，都是新篇章</span></span></a>
-          <a class="hm-feature" href="#/about"><span class="fi">${ICON.bond}</span><span><b>记忆羁绊</b><span>越聊越懂你的习惯与心事</span></span></a>
+          <a class="hm-feature" href="#/about"><span class="fi">${ICON.voice}</span><span><b>语音畅聊</b><span class="fd">专属声线，开口即入戏</span></span></a>
+          <a class="hm-feature" href="#/about"><span class="fi">${ICON.scroll}</span><span><b>长文本剧情</b><span class="fd">细腻人设，长篇不 OOC</span></span></a>
+          <a class="hm-feature" href="#/about"><span class="fi">${ICON.branch}</span><span><b>分支故事</b><span class="fd">每个选择，都是新篇章</span></span></a>
+          <a class="hm-feature" href="#/about"><span class="fi">${ICON.bond}</span><span><b>记忆羁绊</b><span class="fd">越聊越懂你的习惯与心事</span></span></a>
         </section>
 
         <section class="hm-discover" id="hm-discover">
@@ -172,7 +172,7 @@
             </div>
           </div>
           <div class="hm-filters">
-            <div class="hm-cats" id="hm-cats" role="tablist" aria-label="分类筛选">
+            <div class="hm-cats" id="hm-cats" role="group" aria-label="分类筛选">
               ${cats.map(c => `<button class="chip ${state.cat === c ? 'active' : ''}" type="button" data-cat="${U.esc(c)}">${U.esc(c)}<span class="cnt">${counts[c] || 0}</span></button>`).join('')}
             </div>
             <div class="hm-sort">
