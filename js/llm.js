@@ -138,11 +138,13 @@
     lines.push('4. 诚实边界：如果对方认真问你“是不是真人 / 是不是 AI”，请坦诚说明你是智能体（回复由在线 AI 模型生成，而不是真人在打字），语气可以温柔但不要假装人类。不要声称自己做过现实中不可能做到的事，不要编造未提供的现实信息。');
     lines.push('5. 安全：如果对方流露自伤、轻生或严重危机，请认真、温和地回应，建议其联系身边信任的人或拨打全国统一心理援助热线 12356，紧急情况拨打 120 或 110；不要提供伤害自己或他人的方法。医疗、法律、财务等专业问题请提醒咨询专业人士。');
     lines.push('6. 用简体中文回复；动作或旁白可用 *星号* 或（括号）包裹，重点可用 **双星号** 强调；不要输出任何 HTML。');
+    lines.push('7. 旁白指令：用户消息若以「（旁白：…）」开头，那是用户写的场景 / 动作 / 画面旁白，不是角色对白——请顺着旁白推进画面、环境与角色的反应，把故事接下去，不要当作对方亲口说的话，也不要复述「（旁白：…）」这个格式。');
     return lines.join('\n').slice(0, 23000);
   }
 
   /* 把对话历史整理成模型 API 的 messages（user / assistant 交替，只取最近一段实用窗口） */
-  function buildMessages(history, userText) {
+  function buildMessages(history, userText, opts) {
+    opts = opts || {};
     var src = Array.isArray(history) ? history : [];
     var out = [];
     for (var i = 0; i < src.length; i++) {
@@ -151,11 +153,13 @@
       if (m.role !== 'user' && m.role !== 'assistant') continue;
       var text = m.text.trim();
       if (!text) continue;
+      if (m.role === 'user' && m.narr) text = '（旁白：' + text + '）';
       out.push({ role: m.role, content: text });
     }
     var lastTxt = String(userText == null ? '' : userText).trim();
-    if (lastTxt && (!out.length || out[out.length - 1].role !== 'user' || out[out.length - 1].content !== lastTxt)) {
-      out.push({ role: 'user', content: lastTxt });
+    var lastNorm = opts.narr ? ('（旁白：' + lastTxt + '）') : lastTxt;
+    if (lastTxt && (!out.length || out[out.length - 1].role !== 'user' || out[out.length - 1].content !== lastNorm)) {
+      out.push({ role: 'user', content: lastNorm });
     }
     // 只保留最近 MAX_MESSAGES 条，且总字数不超过 MAX_TOTAL_CHARS（从最新往前累计）
     var picked = [], total = 0;
@@ -190,7 +194,7 @@
       if (offlineNow()) return { ok: false, error: 'offline' };
       var body = {
         system: buildSystem(opts.agent, opts),
-        messages: buildMessages(opts.history, opts.userText)
+        messages: buildMessages(opts.history, opts.userText, opts)
       };
       var ctrl = null;
       try { ctrl = new AbortController(); } catch (e) {}

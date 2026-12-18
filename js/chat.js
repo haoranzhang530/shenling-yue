@@ -656,6 +656,17 @@
       ack = `*${act()}* 我记下了——${lines.join('；')}。\n`;
     }
 
+    // 0.5 旁白指令（/ 旁白）：以场景旁白推进剧情，不把旁白当作用户对白，也不走角色关键词钩子
+    if (input.narr) {
+      const nBeats = STORY_BEATS[cat] || STORY_BEATS['原创角色'];
+      const nBeat = pickFrom(nBeats, recent);
+      const nSeq = pickFrom(STORY_SEQUEL, recent);
+      const nWorld = storyStep % 2 === 0 ? firstSentence(agent.world || '') : '';
+      const nIntro = `*${nBeat}* 旁白：「${clip(raw, 26)}」`;
+      const nQs = ['接下来，你想往哪边走？', '你打算怎么做？', '要停下来看看四周，还是继续向前？', '这时候，你会先做什么？'];
+      return ack + [nIntro, nWorld, nSeq].filter(Boolean).join('\n') + '\n' + pickFrom(nQs, recent);
+    }
+
     // 1. 特殊意图
     if (RX.askMemory.test(raw)) {
       if (!memAll.length) {
@@ -1056,13 +1067,19 @@
         <footer class="chat-composer">
           <div class="chat-composer-inner">
             <div class="chat-branches hidden" id="chat-branches"></div>
+            <div class="chat-slash-menu hidden" id="chat-slash-menu" role="listbox" aria-label="旁白指令">
+              <button type="button" class="chat-slash-item" id="chat-slash-narr" role="option" data-slash-cmd="旁白" aria-selected="false">
+                <span class="slash-main">/ 旁白</span>
+                <span class="slash-desc">旁白 / 动作描写：推进场景与画面，不作为角色对白</span>
+              </button>
+            </div>
             <div class="chat-input-row" id="chat-input-row">
               <button class="chat-mic" id="chat-mic" type="button" title="语音输入" aria-label="语音输入">${IC.mic}</button>
-              <textarea class="chat-input" id="chat-input" rows="1" placeholder="${conv.mode === 'story' ? '写下你的行动或回应…' : '说点什么吧…'}" aria-label="输入消息"></textarea>
+              <textarea class="chat-input" id="chat-input" rows="1" aria-controls="chat-slash-menu" aria-autocomplete="list" aria-expanded="false" placeholder="${conv.mode === 'story' ? '写下你的行动或回应…' : '说点什么吧…'}" aria-label="输入消息"></textarea>
               <button class="chat-send" id="chat-send" type="button" title="发送" aria-label="发送" disabled>${IC.send}</button>
             </div>
             <div class="chat-count" id="chat-count" aria-live="off"><span id="chat-count-text">0 字</span><span class="chat-count-limit"> · 上限兆亿字（1 万亿字）</span></div>
-            <div class="chat-hint"><b>本地演绎 · 演示模式</b>：回复由本地叙事引擎生成，并非真实大模型输出<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行</span></div>
+            <div class="chat-hint"><b>本地演绎 · 演示模式</b>：回复由本地叙事引擎生成，并非真实大模型输出<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span></div>
           </div>
         </footer>
       </div>`;
@@ -1101,6 +1118,14 @@
     function bubbleHtml(msg) {
       if (msg.role === 'note') { const ncls = (msg.cls === 'jade' || msg.cls === 'plain') ? msg.cls : ''; return `<div class="chat-note${ncls ? ' ' + ncls : ''}">${U.esc(msg.text)}</div>`; }
       if (msg.role === 'moment') return `<div class="chat-moment" data-id="${U.esc(msg.id)}"><span class="chat-moment-ico" aria-hidden="true">${U.esc(msg.icon || '✦')}</span><div class="chat-moment-txt"><b>${U.esc(msg.title || '时刻')}</b><span>${U.esc(msg.desc || '')}</span></div></div>`;
+      if (msg.role === 'user' && msg.narr) {
+        return `<div class="chat-row narr" data-id="${U.esc(msg.id)}">
+          <div class="chat-col">
+            <div class="chat-narr"><span class="chat-narr-tag">旁白</span><span class="chat-narr-text">${U.richText(msg.text, { parens: true })}</span></div>
+            <div class="chat-meta"><span>${U.clockTime(msg.ts)}</span><button type="button" data-act="withdraw" data-id="${U.esc(msg.id)}" title="撤回这条旁白及其后的对话">↩ 撤回</button></div>
+          </div>
+        </div>`;
+      }
       if (msg.role === 'user') {
         return `<div class="chat-row user" data-id="${U.esc(msg.id)}">
           <div class="chat-col">
@@ -1181,6 +1206,56 @@
     }
 
     /* ---- 输入区 ---- */
+    /* ---- “/” 旁白指令：输入 / 唤出「/ 旁白」，发送 /旁白 内容 即以旁白推进场景 ---- */
+    const NARR_CMD_RX = /^[\/／]\s*旁白\s*[:：]?\s*([\s\S]*)$/;
+    const slashMenu = U.query('#chat-slash-menu', root);
+    const slashItems = U.queryAll('.chat-slash-item', root);
+    function parseNarrCommand(raw) {
+      const m = String(raw || '').trim().match(NARR_CMD_RX);
+      if (!m) return null;
+      return { content: m[1].trim() };
+    }
+    function slashToken() {
+      const val = inputEl.value || '';
+      const pos = (typeof inputEl.selectionStart === 'number') ? inputEl.selectionStart : val.length;
+      const before = val.slice(0, pos);
+      const m = before.match(/(?:^|[\s\n])([\/／][^\s\/／]*)$/);
+      if (!m) return null;
+      const token = m[1];
+      const typed = token.slice(1);
+      if (typed && '旁白'.indexOf(typed) !== 0) return null;
+      return { start: pos - token.length, end: pos, token: token };
+    }
+    function updateSlashMenu() {
+      if (!slashMenu) return;
+      const show = !!slashToken() && !busy;
+      slashMenu.classList.toggle('hidden', !show);
+      try { inputEl.setAttribute('aria-expanded', show ? 'true' : 'false'); } catch (e) {}
+      if (show) slashItems.forEach(b => b.setAttribute('aria-selected', 'false'));
+    }
+    function hideSlashMenu() {
+      if (!slashMenu) return;
+      slashMenu.classList.add('hidden');
+      try { inputEl.setAttribute('aria-expanded', 'false'); } catch (e) {}
+    }
+    function applySlashCommand(cmd) {
+      const tk = slashToken();
+      const val = inputEl.value || '';
+      const pos = (typeof inputEl.selectionStart === 'number') ? inputEl.selectionStart : val.length;
+      const start = tk ? tk.start : pos;
+      const end = tk ? tk.end : pos;
+      const insert = '/' + (cmd || '旁白') + ' ';
+      inputEl.value = val.slice(0, start) + insert + val.slice(end);
+      const caret = start + insert.length;
+      try { inputEl.setSelectionRange(caret, caret); } catch (e) {}
+      autoResize(); paintCount(); updateSend(); hideSlashMenu();
+      try { inputEl.focus({ preventScroll: true }); } catch (e) {}
+    }
+    if (slashMenu) {
+      slashMenu.addEventListener('mousedown', e => e.preventDefault());
+      slashItems.forEach(b => b.addEventListener('click', () => applySlashCommand(b.dataset.slashCmd || '旁白')));
+    }
+
     function autoResize() {
       inputEl.style.height = 'auto';
       inputEl.style.height = Math.min(inputEl.scrollHeight, 132) + 'px';
@@ -1251,15 +1326,15 @@
       const off = !!(window.SY && SY.mode && SY.mode.isOffline && SY.mode.isOffline());
       const required = !!(cfg && cfg.required) || !!(window.SY && SY.llm && SY.llm.peek && SY.llm.peek() && SY.llm.peek().required);
       if (cfg && cfg.enabled && !off) {
-        hintEl.innerHTML = `<b class="jade">真实大模型${cfg.model ? ' · ' + U.esc(cfg.model) : ''}</b>：回复由本机 server.py 转发的真实大模型生成；请求失败会明确提示并保留你的消息，不再用本地叙事引擎顶替<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行</span>`;
+        hintEl.innerHTML = `<b class="jade">真实大模型${cfg.model ? ' · ' + U.esc(cfg.model) : ''}</b>：回复由本机 server.py 转发的真实大模型生成；请求失败会明确提示并保留你的消息，不再用本地叙事引擎顶替<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span>`;
         hintEl.classList.add('is-llm');
         if (subEl) subEl.innerHTML = `<span class="demo-dot"></span>真实大模型${cfg.model ? ' · ' + U.esc(cfg.model) : ''}<span class="sub-extra"> · 本机 server.py 转发</span>`;
       } else if (required) {
-        hintEl.innerHTML = `<b>真实大模型未连接</b>：请保留在线模式并检查本机 serve.sh 的 SY_LLM_API_KEY / 网络；本次不会用本地模拟回复顶替<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行</span>`;
+        hintEl.innerHTML = `<b>真实大模型未连接</b>：请保留在线模式并检查本机 serve.sh 的 SY_LLM_API_KEY / 网络；本次不会用本地模拟回复顶替<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span>`;
         hintEl.classList.remove('is-llm');
         if (subEl) subEl.innerHTML = `<span class="demo-dot"></span>真实大模型未连接<span class="sub-extra"> · 请检查 serve.sh 与网络</span>`;
       } else {
-        hintEl.innerHTML = `<b>本地演绎 · 演示模式</b>：回复由本地叙事引擎生成，并非真实大模型输出<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行</span>`;
+        hintEl.innerHTML = `<b>本地演绎 · 演示模式</b>：回复由本地叙事引擎生成，并非真实大模型输出<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span>`;
         hintEl.classList.remove('is-llm');
         if (subEl) subEl.innerHTML = `<span class="demo-dot"></span>本地演绎 · 演示模式<span class="sub-extra"> · 不调用真实大模型</span>`;
       }
@@ -1275,7 +1350,7 @@
       // 上下文限制彻底解除：最近回复去重覆盖全部历史（不再只取最近 7 条）
       return conv.messages.filter(m => m.role === 'assistant').map(m => hashShort(stripDecor(m.text)));
     }
-    function generateReply(userText, remembered, avoid) {
+    function generateReply(userText, remembered, avoid, narr) {
       const historyAll = conv.messages.filter(m => m.role === 'user' || m.role === 'assistant');
       const userTurns = historyAll.filter(m => m.role === 'user').length;
       try {
@@ -1283,7 +1358,7 @@
         return buildReply({
           agent, text: userText, prof: voiceProfile(agent), recent: recentReplies().concat(avoidHashes),
           remembered: remembered || [], allMemories: S.memories(agent.id),
-          mode: conv.mode, userTurns, history: historyAll
+          mode: conv.mode, userTurns, history: historyAll, narr: !!narr
         });
       } catch (e) {
         console.error('[SY chat] reply engine error', e);
@@ -1350,7 +1425,7 @@
     }
     /* 真实大模型优先；配置了真实模型时失败直接提示，不再回退本地叙事引擎 */
     function requestReply(rowEl, text, remembered, beforeBond, opts) {
-      const local = () => finishReply(rowEl, generateReply(text, remembered, opts && opts.avoid), { engine: 'local' }, beforeBond, opts);
+      const local = () => finishReply(rowEl, generateReply(text, remembered, opts && opts.avoid, opts && opts.narr), { engine: 'local' }, beforeBond, opts);
       if (!(window.SY && SY.llm && SY.llm.config)) { local(); return; }
       const go = (cfg) => {
         if (destroyed) return;
@@ -1368,7 +1443,8 @@
         const userTurns = history.filter(m => m.role === 'user').length;
         SY.llm.reply({
           agent: agent, mode: conv.mode, userTurns: userTurns,
-          memories: S.memories(agent.id), history: history, userText: text
+          memories: S.memories(agent.id), history: history, userText: text,
+          narr: !!(opts && opts.narr)
         }).then(res => {
           if (destroyed) return;
           if (res && res.ok && res.text) finishReply(rowEl, res.text, { engine: 'llm', model: res.model }, beforeBond, opts);
@@ -1540,6 +1616,15 @@
       opts = opts || {};
       text = String(text == null ? '' : text).trim();
       if (!text || busy || destroyed) return;
+      hideSlashMenu();
+      // “/” 旁白指令：/旁白 内容（兼容 / 旁白、／旁白：内容）→ 作为旁白发送
+      let narr = false;
+      const nc = parseNarrCommand(text);
+      if (nc) {
+        narr = true;
+        text = nc.content;
+        if (!text) { SY.ui.toast('在「/ 旁白」后写下旁白内容再发送，例如：/旁白 夜深了，窗外下起小雨', '', 2800); return; }
+      }
       // 上下文限制彻底解除：不再截断为 800 字；上限为「兆亿字」（1 万亿字），超出则按字数提示并阻止发送
       const hardLimit = textLimit();
       if (text.length > hardLimit) {
@@ -1555,6 +1640,7 @@
 
       const userMsg = { id: U.uid('m'), role: 'user', text, ts: Date.now() };
       if (opts.branch) userMsg.branch = true;
+      if (narr) userMsg.narr = true;
       conv.messages.push(userMsg);
       appendMsg(userMsg);
       inputEl.value = '';
@@ -1563,8 +1649,8 @@
       setBusy(true);
       toBottom(true);
 
-      // 时刻：对话中允许触发时刻（设置开关控制）
-      if (SY.moments && SY.moments.tryTrigger) {
+      // 时刻：对话中允许触发时刻（设置开关控制；旁白不触发）
+      if (!narr && SY.moments && SY.moments.tryTrigger) {
         const userTurns = conv.messages.filter(m => m.role === 'user').length;
         const mo = SY.moments.tryTrigger(agent, text, userTurns);
         if (mo) {
@@ -1575,9 +1661,9 @@
         }
       }
 
-      // 记忆提取
+      // 记忆提取（旁白不作为用户自述，不提取记忆）
       let remembered = [];
-      if (S.settings().autoMemory !== false) {
+      if (!narr && S.settings().autoMemory !== false) {
         extractMemories(text).forEach(m => {
           const added = S.addMemory(agent.id, m.text, '对话');
           if (added) remembered.push(m);
@@ -1603,7 +1689,7 @@
       const thinkMs = 420 + Math.min(900, text.length * 16) + Math.random() * 320;
       setT(() => {
         if (destroyed) return;
-        requestReply(rowEl, text, remembered, beforeBond, opts);
+        requestReply(rowEl, text, remembered, beforeBond, Object.assign({}, opts, { narr: narr }));
       }, thinkMs);
     }
 
@@ -1752,7 +1838,7 @@
         toBottom(true);
         const beforeBond = levelFromMsgs();
         setBusy(true);
-        requestReply(rowEl, userMsg.text, [], beforeBond, { keepFocus: true, avoid: [oldText] });
+        requestReply(rowEl, userMsg.text, [], beforeBond, { keepFocus: true, avoid: [oldText], narr: !!userMsg.narr });
       };
       if (busy) { SY.ui.toast('正在回复中，请稍候再操作…', '', 2000); return; }
       if (after > 0) {
@@ -1884,11 +1970,23 @@
       paintMusicBtn();
     });
 
-    inputEl.addEventListener('input', () => { autoResize(); paintCount(); updateSend(); });
+    inputEl.addEventListener('input', () => { autoResize(); paintCount(); updateSend(); updateSlashMenu(); });
+    inputEl.addEventListener('focus', () => updateSlashMenu());
+    inputEl.addEventListener('click', () => updateSlashMenu());
     inputEl.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy && inputEl.value.trim()) send(inputEl.value); }
+      const menuOpen = !!(slashMenu && !slashMenu.classList.contains('hidden'));
+      if (menuOpen) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          slashItems.forEach(b => b.setAttribute('aria-selected', b.getAttribute('aria-selected') === 'true' ? 'false' : 'true'));
+          return;
+        }
+        if ((e.key === 'Enter' || e.key === 'Tab') && !e.isComposing) { e.preventDefault(); applySlashCommand('旁白'); return; }
+        if (e.key === 'Escape') { e.preventDefault(); hideSlashMenu(); return; }
+      }
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy && inputEl.value.trim()) { hideSlashMenu(); send(inputEl.value); } }
     });
-    sendEl.addEventListener('click', () => { if (!busy && inputEl.value.trim()) send(inputEl.value); });
+    sendEl.addEventListener('click', () => { if (!busy && inputEl.value.trim()) { hideSlashMenu(); send(inputEl.value); } });
 
     branchesEl.addEventListener('click', e => {
       if (e.target.closest('#chat-branch-refresh')) { batch++; paintBranches(); return; }
