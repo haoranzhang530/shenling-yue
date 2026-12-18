@@ -17,16 +17,20 @@
 
   const PROVIDERS = [
     {
-      id: 'wechat', name: '微信', nick: '微信旅人', accent: '#4ade80',
+      id: 'wechat', name: '微信', nick: '微信旅人', accent: '#4ade80', platform: '微信开放平台',
       icon: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M9.2 4C5.2 4 2 6.7 2 10c0 1.9 1.1 3.6 2.8 4.7l-.7 2.2 2.5-1.3c.8.2 1.7.4 2.6.4.3 0 .6 0 .9-.1-.2-.6-.4-1.2-.4-1.9 0-3 2.9-5.4 6.5-5.4h.5C15.8 6 12.8 4 9.2 4Zm-2.4 3.4a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Zm4.8 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Z"/><path d="M22 14c0-2.7-2.7-4.9-6-4.9s-6 2.2-6 4.9 2.7 4.9 6 4.9c.7 0 1.4-.1 2-.3l2 1.1-.6-1.8C20.9 17 22 15.6 22 14Zm-7.9-1.6a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6Zm3.8 0a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6Z"/></svg>'
     },
     {
-      id: 'qq', name: 'QQ', nick: 'QQ旅人', accent: '#7dd3fc',
+      id: 'qq', name: 'QQ', nick: 'QQ旅人', accent: '#7dd3fc', platform: 'QQ 互联',
       icon: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2.5c3 0 5.2 2.4 5.2 5.6 0 .6-.1 1.2-.2 1.7 1 1.2 1.9 2.9 1.9 4.2 0 .6-.3 1-.8 1 .3.8-.1 1.5-.9 1.5-.4 0-.8-.2-1.1-.5-.5 1.7-2.3 2.8-4.1 2.8s-3.6-1.1-4.1-2.8c-.3.3-.7.5-1.1.5-.8 0-1.2-.7-.9-1.5-.5 0-.8-.4-.8-1 0-1.3.9-3 1.9-4.2-.1-.5-.2-1.1-.2-1.7 0-3.2 2.2-5.6 5.2-5.6Zm-1.8 5.3a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8Zm3.6 0a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8Zm-1.8 2.4c-.7 0-1.2.4-1.2.8 0 .5.5.9 1.2.9s1.2-.4 1.2-.9c0-.4-.5-.8-1.2-.8Z"/></svg>'
     },
     {
-      id: 'douyin', name: '抖音', nick: '抖音旅人', accent: '#f9a8d4',
+      id: 'douyin', name: '抖音', nick: '抖音旅人', accent: '#f9a8d4', platform: '抖音开放平台',
       icon: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M16.5 2.8c.4 2.2 1.8 3.7 4 4v2.8c-1.5 0-2.8-.4-4-1.2v6.4c0 3.7-2.7 6.2-6.2 6.2-3.3 0-5.8-2.4-5.8-5.6 0-3.3 2.8-5.7 6.4-5.5v2.9c-1.9-.3-3.5.9-3.5 2.6 0 1.5 1.2 2.6 2.8 2.6 1.7 0 3.3-1.2 3.3-3.5V2.8h3Z"/></svg>'
+    },
+    {
+      id: 'apple', name: '苹果', nick: '苹果旅人', accent: '#e5e7eb', platform: 'Apple 登录（Sign in with Apple）',
+      icon: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M16.4 12.7c0-2 1.6-3 1.7-3.1-1-1.4-2.4-1.6-2.9-1.6-1.3-.1-2.5.7-3.1.7-.6 0-1.6-.7-2.7-.7-1.4 0-2.7.8-3.4 2.1-1.5 2.5-.4 6.2 1 8.2.7 1 1.5 2.1 2.6 2.1 1 0 1.4-.7 2.7-.7 1.2 0 1.6.7 2.7.7 1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.2 1.1-2.3-.1 0-2.2-.9-2.2-3.4ZM14.3 6.2c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.2Z"/></svg>'
     }
   ];
 
@@ -93,7 +97,7 @@
         </div>
         <label class="st-check"><input type="checkbox" id="oauth-agree" checked><span>同意授权神灵玥使用上述信息完成演示${purpose === 'bind' ? '绑定' : '登录'}</span></label>
         <div class="st-err" id="oauth-err" role="alert"></div>
-        <div class="oauth-demo-note">演示说明：本应用未接入${esc(prov.name)}开放平台，不会访问${esc(prov.name)}服务器，也不会读取你的真实${esc(prov.name)}账号信息；授权仅在本机生成演示账号标识。</div>
+        <div class="oauth-demo-note">演示说明：本应用未接入${esc(prov.platform || (prov.name + '开放平台'))}，不会访问${esc(prov.name)}服务器，也不会读取你的真实${esc(prov.name)}账号信息；授权仅在本机生成演示账号标识。</div>
       </div>`;
       let settled = false, offClose = null;
       function settle(res) {

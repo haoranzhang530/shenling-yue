@@ -25,6 +25,7 @@
   const IC = {
     back: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     chev: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg>',
     brand: '<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><defs><linearGradient id="stg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ff0d6"/><stop offset="1" stop-color="#e8c17a"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="#0e162b"/><circle cx="24" cy="24" r="19" fill="none" stroke="url(#stg)" stroke-width="1.6" opacity=".85"/><circle cx="24" cy="24" r="13.5" fill="none" stroke="url(#stg)" stroke-width="1" stroke-dasharray="2 4" opacity=".7"/><path d="M24 9 C27 17 31 20 38 24 C31 28 27 31 24 39 C21 31 17 28 10 24 C17 20 21 17 24 9 Z" fill="url(#stg)"/><circle cx="24" cy="24" r="3.4" fill="#0e162b"/></svg>'
   };
   function esc(s) { return U.esc(s); }
@@ -308,6 +309,7 @@
     if (!modes.length) modes.push('nickname');
     let mode = modes[0];
     let sentCode = '';
+    let sentPhone = '';
     const el = document.createElement('div');
     el.className = 'gate'; el.id = 'sy-gate';
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '登录');
@@ -330,6 +332,13 @@
           <div class="st-err" id="gate-err" role="alert"></div>
           <button class="btn btn-primary btn-block btn-lg" id="gate-submit" type="button">验证并进入</button>
           <div class="gate-alt">验证码仅用于本机演示，不会发送真实短信</div>`;
+      } else if (mode === 'phonebind') {
+        form = `<div class="field"><label for="gate-newphone">手机号</label><input class="input" id="gate-newphone" type="tel" inputmode="numeric" maxlength="11" placeholder="11 位手机号" autocomplete="tel"></div>
+          <div class="field"><label for="gate-code">短信验证码</label><div class="st-inline"><input class="input" id="gate-code" type="text" inputmode="numeric" maxlength="6" placeholder="6 位验证码" autocomplete="one-time-code"><button class="btn btn-ghost" id="gate-send" type="button">获取验证码</button></div></div>
+          <div class="st-code-hint hidden" id="gate-code-hint"></div>
+          <div class="st-err" id="gate-err" role="alert"></div>
+          <button class="btn btn-primary btn-block btn-lg" id="gate-submit" type="button">验证并登录</button>
+          <div class="gate-alt"><button type="button" id="gate-back">返回其他登录方式</button> · 演示验证码，不会发送真实短信</div>`;
       } else {
         form = `<div class="field"><label for="gate-nick">旅人昵称</label><input class="input" id="gate-nick" type="text" maxlength="16" value="${esc(p.name || '云游客')}" placeholder="给自己起个名字"></div>
           <div class="st-err" id="gate-err" role="alert"></div>
@@ -338,8 +347,8 @@
       }
       const oauthBlock = (window.SY && SY.oauth) ? `<div class="gate-oauth">
         <div class="gate-oauth-title"><span>其他登录方式</span></div>
-        <div class="gate-oauth-row">${SY.oauth.providers().map(pr => `<button type="button" class="oauth-btn oauth-${pr.id}" data-oauth-login="${pr.id}" aria-label="使用${esc(pr.name)}授权登录（演示）"><span class="oauth-ico">${pr.icon}</span><b>${esc(pr.name)}</b></button>`).join('')}</div>
-        <div class="gate-oauth-note">第三方授权为演示流程 · 不连接真实开放平台</div>
+        <div class="gate-oauth-row">${SY.oauth.providers().map(pr => `<button type="button" class="oauth-btn oauth-${pr.id}" data-oauth-login="${pr.id}" aria-label="使用${esc(pr.name)}授权登录（演示）"><span class="oauth-ico">${pr.icon}</span><b>${esc(pr.name)}</b></button>`).join('')}<button type="button" class="oauth-btn oauth-phone" data-phone-login="1" aria-label="使用手机号登录（演示验证码）"><span class="oauth-ico">${IC.phone}</span><b>手机号</b></button></div>
+        <div class="gate-oauth-note">微信 / QQ / 抖音 / 苹果为演示授权，手机号为演示验证码 · 均不连接真实平台或发送短信</div>
       </div>` : '';
       el.innerHTML = `<div class="gate-card">
         <div class="gate-brand"><span class="logo">${IC.brand}</span><h2>神灵玥</h2><p>${esc(hint)}</p></div>
@@ -363,8 +372,25 @@
           SY.ui.toast('已重置本机密码，请重新进入', 'success');
         });
       });
+      const phoneLoginBtn = U.query('[data-phone-login]', el);
+      if (phoneLoginBtn) phoneLoginBtn.addEventListener('click', () => {
+        if (sec.phone) { mode = 'code'; }
+        else { sentCode = ''; sentPhone = ''; mode = 'phonebind'; }
+        paint(); focusFirst();
+      });
+      const gateBack = U.query('#gate-back', el);
+      if (gateBack) gateBack.addEventListener('click', () => { sentCode = ''; sentPhone = ''; mode = modes[0]; paint(); focusFirst(); });
       const send = U.query('#gate-send', el);
       if (send) send.addEventListener('click', () => {
+        let targetPhone = sec.phone ? sec.phone.number : '';
+        if (mode === 'phonebind') {
+          const ph = ((U.query('#gate-newphone', el) || {}).value || '').trim();
+          const e0 = U.query('#gate-err', el);
+          if (!validPhone(ph)) { if (e0) e0.textContent = '请输入正确的 11 位手机号'; return; }
+          if (e0) e0.textContent = '';
+          targetPhone = ph;
+        }
+        sentPhone = targetPhone;
         sentCode = String(Math.floor(100000 + Math.random() * 900000));
         const hint = U.query('#gate-code-hint', el);
         if (hint) { hint.classList.remove('hidden'); hint.innerHTML = '演示验证码：<b>' + sentCode + '</b>（仅本机演示，不会发送真实短信）'; }
@@ -380,7 +406,7 @@
           completeOauthLogin(r.provider, r.account);
         });
       }));
-      el.addEventListener('keydown', e => { if (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('[data-oauth-login]'))) { e.preventDefault(); doSubmit(); } });
+      el.addEventListener('keydown', e => { if (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('[data-oauth-login],[data-phone-login],#gate-back,[data-mode]'))) { e.preventDefault(); doSubmit(); } });
     }
     function doSubmit() {
       const err = U.query('#gate-err', el);
@@ -393,6 +419,19 @@
         const v = ((U.query('#gate-code', el) || {}).value || '').trim();
         if (!sentCode) { showErr('请先点击「获取验证码」'); return; }
         if (v !== sentCode) { showErr('验证码不正确，请核对演示验证码'); return; }
+      } else if (mode === 'phonebind') {
+        const ph = ((U.query('#gate-newphone', el) || {}).value || '').trim();
+        const v = ((U.query('#gate-code', el) || {}).value || '').trim();
+        if (!validPhone(ph)) { showErr('请输入正确的 11 位手机号'); return; }
+        if (!sentCode || sentPhone !== ph) { showErr('请先为这个手机号获取验证码'); return; }
+        if (v !== sentCode) { showErr('验证码不正确，请核对演示验证码'); return; }
+        const s = getSec(); s.phone = { number: ph, at: Date.now() }; saveSec(s);
+        setSession(true);
+        gateClose();
+        SY.ui.toast('手机号已绑定并登录（演示）· 欢迎，' + S.profile().name, 'success', 2600);
+        try { if (SY.router && SY.router.refresh) SY.router.refresh(); } catch (e) {}
+        SY.emit('route:change', SY.router.current());
+        return;
       } else {
         const nick = ((U.query('#gate-nick', el) || {}).value || '').trim();
         if (!nick) { showErr('请填写一个昵称'); return; }
@@ -401,6 +440,7 @@
       setSession(true);
       gateClose();
       SY.ui.toast('欢迎回来，' + S.profile().name, 'success');
+      try { if (SY.router && SY.router.refresh) SY.router.refresh(); } catch (e) {}
       SY.emit('route:change', SY.router.current());
     }
     function focusFirst() {
@@ -1127,6 +1167,11 @@
             <div class="grow"><div class="t">${esc(x.name)} ${x.bound ? '<span class="st-status ok">已绑定</span>' : '<span class="st-status off">未绑定</span>'}</div><div class="d">${x.bound ? esc(x.account.nick) + ' · ' + esc(x.account.uid) + ' · ' + esc(fmtTime(x.account.boundAt)) + ' 绑定' : '点击右侧按钮，通过演示授权在本机生成账号并建立绑定'}</div></div>
             <div class="st-item-right">${x.bound ? `<button class="btn btn-ghost btn-sm" type="button" data-oauth-unbind="${esc(x.id)}">解除绑定</button>` : `<button class="btn btn-primary btn-sm" type="button" data-oauth-bind="${esc(x.id)}">绑定${esc(x.name)}</button>`}</div>
           </div>`).join('')}
+          <div class="st-item oauth-item" data-provider="phone">
+            <span class="oauth-ico" aria-hidden="true">${IC.phone}</span>
+            <div class="grow"><div class="t">手机号 ${sec.phone ? '<span class="st-status ok">已绑定</span>' : '<span class="st-status off">未绑定</span>'}</div><div class="d">${sec.phone ? esc(maskPhone(sec.phone.number)) + ' · ' + esc(fmtTime(sec.phone.at)) + ' 绑定' : '可在登录门点「手机号」用演示验证码登录并自动绑定，或前往「绑定手机号」管理'}</div></div>
+            <div class="st-item-right"><a class="btn btn-ghost btn-sm" href="#/settings/phone">${sec.phone ? '管理' : '去绑定'}</a></div>
+          </div>
         </div>
       </div>
       <div class="st-card">
@@ -1134,11 +1179,11 @@
         <div class="st-list">
           ${methods.map(m => `<div class="st-item"><div class="grow"><div class="t">${esc(m[0])} <span class="st-status ${m[2] ? 'ok' : 'off'}">${m[2] ? '可用' : '未开启'}</span></div><div class="d">${esc(m[1])}</div></div></div>`).join('')}
         </div>
-        <div class="st-hint" style="margin-top:10px">退出登录后，登录页会按以上方式提供入口：已绑定密码 / 手机号时可通过验证码或密码登录，任何情况下都可用微信 / QQ / 抖音演示授权一键登录，或直接填写昵称进入。</div>
+        <div class="st-hint" style="margin-top:10px">退出登录后，登录页会按以上方式提供入口：已绑定密码 / 手机号时可通过验证码或密码登录；任何情况下都可用微信 / QQ / 抖音 / 苹果演示授权或手机号演示验证码登录（手机号未绑定时验证后自动绑定），也可直接填写昵称进入。</div>
       </div>
       <div class="st-card">
         <h2>关于第三方登录的诚实说明</h2>
-        <p class="st-hint">本应用是零依赖离线静态应用，未接入微信开放平台、QQ 互联或抖音开放平台，无法完成真实 OAuth 授权；点击「同意授权」只会在本机生成演示账号标识并记录绑定关系，不会访问对应平台服务器，也不会读取你的真实平台账号信息。若需接入真实第三方登录，需要后端服务、各平台应用凭证与回调域名。离线模式下该演示授权仍可使用（因为不发起任何网络请求）。</p>
+        <p class="st-hint">本应用是零依赖离线静态应用，<b>不是「已接入各类开放平台的在线动态应用」</b>：未接入微信开放平台、QQ 互联、抖音开放平台或 Apple 登录（Sign in with Apple），无法完成真实 OAuth 授权；手机号也是本机演示验证码（不会发送短信）。点击「同意授权」只会在本机生成演示账号标识并记录绑定关系，不会访问对应平台服务器、不会向本机以外发送授权请求，也不会读取或收集任何真实平台账号信息。若需接入真实第三方登录，需要后端服务、各平台应用凭证与回调域名。离线模式下该演示授权仍可使用（因为不发起任何网络请求）。</p>
       </div>`;
   }
   function bindOAuth(root, rerender) {
