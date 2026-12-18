@@ -267,7 +267,7 @@
 
         <div class="pf-member-strip">
           <span class="mb-badge ${plan}">${plan === 'free' ? '✦ 凡尘旅人 · 免费版' : planMeta.icon + ' ' + U.esc(planMeta.badge)}</span>
-          <span class="pm-txt">${plan === 'free' ? '最多 3 位自建智能体 · 每位角色 30 条记忆' : '有效期至 ' + U.formatDate(memState.expireAt) + ' · 剩余 ' + memApi.daysLeft() + ' 天'}</span>
+          <span class="pm-txt">${plan === 'free' ? '上下文限制已解除 · 单条上限兆亿字' : '有效期至 ' + U.formatDate(memState.expireAt) + ' · 剩余 ' + memApi.daysLeft() + ' 天'}</span>
           <span class="pm-txt">月石 <b>${memState.stones}</b></span>
           <a class="btn btn-gold btn-sm" href="#/vip">${plan === 'free' ? '开通会员' : '会员中心'}</a>
         </div>

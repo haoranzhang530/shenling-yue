@@ -661,7 +661,7 @@
       if (!memAll.length) {
         return ack + `*${act()}* 你还没告诉我太多关于你自己的事呢。${call}，不如从名字开始——我该怎么称呼你？`;
       }
-      const lines = memAll.slice(0, 5).map(m => memToYou(m.text));
+      const lines = memAll.map(m => memToYou(m.text));
       const tail = pickFrom([
         '你看，我都记着呢。',
         '这些我都收得好好的，一件也没忘。',
@@ -1031,9 +1031,10 @@
             <div class="chat-branches hidden" id="chat-branches"></div>
             <div class="chat-input-row" id="chat-input-row">
               <button class="chat-mic" id="chat-mic" type="button" title="语音输入" aria-label="语音输入">${IC.mic}</button>
-              <textarea class="chat-input" id="chat-input" rows="1" maxlength="800" placeholder="${conv.mode === 'story' ? '写下你的行动或回应…' : '说点什么吧…'}" aria-label="输入消息"></textarea>
+              <textarea class="chat-input" id="chat-input" rows="1" placeholder="${conv.mode === 'story' ? '写下你的行动或回应…' : '说点什么吧…'}" aria-label="输入消息"></textarea>
               <button class="chat-send" id="chat-send" type="button" title="发送" aria-label="发送" disabled>${IC.send}</button>
             </div>
+            <div class="chat-count" id="chat-count" aria-live="off"><span id="chat-count-text">0 字</span><span class="chat-count-limit"> · 上限兆亿字（1 万亿字）</span></div>
             <div class="chat-hint"><b>本地演绎 · 演示模式</b>：回复由本地叙事引擎生成，并非真实大模型输出<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行</span></div>
           </div>
         </footer>
@@ -1043,6 +1044,7 @@
     const scrollEl = U.query('#chat-scroll', root);
     const msgsEl = U.query('#chat-msgs', root);
     const inputEl = U.query('#chat-input', root);
+    const countEl = U.query('#chat-count', root);
     const sendEl = U.query('#chat-send', root);
     const inputRow = U.query('#chat-input-row', root);
     const branchesEl = U.query('#chat-branches', root);
@@ -1145,8 +1147,21 @@
       inputEl.style.height = 'auto';
       inputEl.style.height = Math.min(inputEl.scrollHeight, 132) + 'px';
     }
+    function textLimit() {
+      return (window.SY && SY.membership && typeof SY.membership.contextLimit === 'function') ? SY.membership.contextLimit() : 1e12;
+    }
+    function paintCount() {
+      if (!countEl) return;
+      const n = inputEl.value.length;
+      const lim = textLimit();
+      const over = n > lim;
+      countEl.classList.toggle('over', over);
+      const txt = U.query('#chat-count-text', countEl);
+      if (txt) txt.textContent = over ? ('已超出上限 ' + (n - lim) + ' 字') : (n + ' 字');
+    }
     function updateSend() {
-      sendEl.disabled = busy || !inputEl.value.trim();
+      const over = inputEl.value.length > textLimit();
+      sendEl.disabled = busy || !inputEl.value.trim() || over;
     }
     function setBusy(v) {
       busy = v;
@@ -1196,7 +1211,8 @@
 
     /* ---- 生成与流式输出 ---- */
     function recentReplies() {
-      return conv.messages.filter(m => m.role === 'assistant').slice(-7).map(m => hashShort(stripDecor(m.text)));
+      // 上下文限制彻底解除：最近回复去重覆盖全部历史（不再只取最近 7 条）
+      return conv.messages.filter(m => m.role === 'assistant').map(m => hashShort(stripDecor(m.text)));
     }
     function generateReply(userText, remembered) {
       const historyAll = conv.messages.filter(m => m.role === 'user' || m.role === 'assistant');
@@ -1205,7 +1221,7 @@
         return buildReply({
           agent, text: userText, prof: voiceProfile(agent), recent: recentReplies(),
           remembered: remembered || [], allMemories: S.memories(agent.id),
-          mode: conv.mode, userTurns, history: historyAll.slice(-8)
+          mode: conv.mode, userTurns, history: historyAll
         });
       } catch (e) {
         console.error('[SY chat] reply engine error', e);
@@ -1305,7 +1321,13 @@
       opts = opts || {};
       text = String(text == null ? '' : text).trim();
       if (!text || busy || destroyed) return;
-      if (text.length > 800) text = text.slice(0, 800);
+      // 上下文限制彻底解除：不再截断为 800 字；上限为「兆亿字」（1 万亿字），超出则按字数提示并阻止发送
+      const hardLimit = textLimit();
+      if (text.length > hardLimit) {
+        SY.ui.toast('已超出字数上限：上限兆亿字（1 万亿字），当前超出 ' + (text.length - hardLimit) + ' 字，请删减后再发送', '', 3200);
+        paintCount();
+        return;
+      }
       stopSpeaking();
       clearProactive();
       ensureMusic();
@@ -1318,6 +1340,7 @@
       appendMsg(userMsg);
       inputEl.value = '';
       autoResize();
+      paintCount();
       setBusy(true);
       toBottom(true);
 
@@ -1445,7 +1468,7 @@
         <div class="chat-drawer-body"></div>
         <div class="chat-drawer-foot">
           <div class="chat-mem-add">
-            <input class="input" id="chat-mem-input" maxlength="40" placeholder="手动告诉 TA 一件关于你的事…" aria-label="手动添加记忆">
+            <input class="input" id="chat-mem-input" placeholder="手动告诉 TA 一件关于你的事…" aria-label="手动添加记忆">
             <button class="btn btn-primary btn-sm" id="chat-mem-add" type="button">记下</button>
           </div>
           <div class="row">
@@ -1481,7 +1504,7 @@
       const inp = U.query('#chat-mem-input', drawerEls.drawer);
       const v = (inp.value || '').trim();
       if (!v) { SY.ui.toast('写点什么再记下吧'); return; }
-      const added = S.addMemory(agent.id, '用户希望记住：' + v.slice(0, 40), '手动');
+      const added = S.addMemory(agent.id, '用户希望记住：' + v, '手动');
       inp.value = '';
       if (added) SY.ui.toast('已记下', 'success'); else SY.ui.toast('这条已经记过了');
       paintMemBadge(); paintDrawerList(); paintBond();
@@ -1597,7 +1620,7 @@
       paintMusicBtn();
     });
 
-    inputEl.addEventListener('input', () => { autoResize(); updateSend(); });
+    inputEl.addEventListener('input', () => { autoResize(); paintCount(); updateSend(); });
     inputEl.addEventListener('keydown', e => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy && inputEl.value.trim()) send(inputEl.value); }
     });
@@ -1641,6 +1664,7 @@
     paintTtsBtn();
     paintMusicBtn();
     paintBranches();
+    paintCount();
     updateSend();
     toBottom(true);
     if (SY.cache && SY.cache.put) SY.cache.put('last_chat', { agentId: agent.id });

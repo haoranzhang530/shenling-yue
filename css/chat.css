@@ -380,3 +380,8 @@ body:not(.immersive) .chat-back { display: none; }
   body:not(.immersive) .view { padding: 12px 12px calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 14px); }
   body:not(.immersive) .chat-page { height: calc(100dvh - var(--tabbar-h) - 74px); min-height: 420px; border-radius: 20px; }
 }
+
+/* 字数统计（上下文限制已彻底解除：上限兆亿字 = 1 万亿字） */
+.chat-count { font-size: 11px; color: var(--muted); text-align: right; padding: 0 8px; margin-top: 4px; line-height: 1.5; }
+.chat-count.over { color: #ff9b9b; font-weight: 700; }
+.chat-count-limit { color: var(--muted); }

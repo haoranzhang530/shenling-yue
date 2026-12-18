@@ -417,8 +417,9 @@
     if (list.some(m => m.text === clean)) return null;
     const item = { id: uid('m'), text: clean, source: source || '对话', ts: Date.now() };
     list.unshift(item);
-    const maxMem = (window.SY && SY.membership && SY.membership.limits) ? (SY.membership.limits().memories || 60) : 60;
-    all[agentId] = list.slice(0, maxMem);
+    const maxMem = (window.SY && SY.membership && SY.membership.limits) ? SY.membership.limits().memories : Infinity;
+    // 上下文 / 记忆限制已彻底解除：maxMem 为 Infinity 时不截断，全部保留
+    all[agentId] = isFinite(maxMem) ? list.slice(0, maxMem) : list;
     write('memories', all);
     SY.emit('memories:change', { agentId, item });
     return item;

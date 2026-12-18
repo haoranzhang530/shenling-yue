@@ -658,7 +658,7 @@
           const planName = SY.membership.planMeta(SY.membership.currentPlan()).name;
           SY.membership.promptUpgrade({
             title: '智能体席位已满',
-            message: '当前方案（' + U.esc(planName) + '）最多创建 <b>' + lim + '</b> 位智能体，你已有 ' + count + ' 位。<br>开通星玥会员可扩建到 20 位，神灵尊享不设上限。'
+            message: '当前方案（' + U.esc(planName) + '）最多创建 <b>' + lim + '</b> 位智能体，你已有 ' + count + ' 位。'
           });
           return;
         }

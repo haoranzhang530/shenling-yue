@@ -3,7 +3,8 @@
    路由 #/vip
    - 三档方案：凡尘旅人（免费）/ 星玥会员 / 神灵尊享
    - 月石充值（1 月石 ≈ ¥0.1，可用于开通/续费会员）
-   - 权益：自建智能体席位、每角色记忆条数、专属声线「月华 / 神谕」、徽章与头像光环
+   - 权益：所有方案上下文限制彻底解除（单条消息上限兆亿字 = 1 万亿字；对话历史完整保留；记忆与自建智能体席位不设上限）；
+           专属声线「月华 / 神谕」、徽章与头像光环为会员权益
    - 订单明细；状态写入 localStorage（sy_membership），并随「双端互联」同步
    ※ 演示模式：所有支付均为本地模拟，不接入任何真实支付渠道，不会产生真实扣费
    ========================================================= */
@@ -13,17 +14,20 @@
   const U = SY.util, S = SY.store;
   const KEY = 'membership';
   const DAY = 86400000;
+  // 上下文限制彻底解除：单条消息 / 上下文上限为「兆亿字」（1 万亿字 = 10^12 字），超出会提示并阻止发送
+  const CONTEXT_LIMIT = 1000000000000;
+  const NO_LIMITS = { agents: Infinity, memories: Infinity, contextChars: CONTEXT_LIMIT };
 
   const PLANS = {
     free: {
       id: 'free', name: '凡尘旅人', icon: '✦', badge: '', ring: '', sub: '免费版',
-      desc: '邂逅内置智能体、自由对话、浏览社区与阅读应用介绍，全部基础体验不收费。',
-      limits: { agents: 3, memories: 30 }
+      desc: '邂逅内置智能体、自由对话、浏览社区与阅读应用介绍。上下文与创作限制已彻底解除：对话与记忆不设上限、自建智能体不设席位、单条消息上限兆亿字。',
+      limits: NO_LIMITS
     },
     star: {
       id: 'star', name: '星玥会员', icon: '✦', badge: '星玥会员', ring: 'star', sub: '¥25/月起',
-      desc: '更多智能体席位与更长的记忆，解锁专属声线「月华」「神谕」与星环头像光环。',
-      limits: { agents: 20, memories: 120 },
+      desc: '专属声线「月华」「神谕」、星环头像光环与星玥会员徽章；上下文与创作自由度同样拉满，支持用月石开通 / 续费。',
+      limits: NO_LIMITS,
       prices: {
         month: { price: 25, days: 30, label: '月付', months: 1 },
         quarter: { price: 68, days: 90, label: '季付', months: 3 },
@@ -32,8 +36,8 @@
     },
     divine: {
       id: 'divine', name: '神灵尊享', icon: '♛', badge: '神灵尊享', ring: 'divine', sub: '¥68/月起',
-      desc: '自建智能体不设上限，记忆容量再翻倍，享神域头像光环与尊享徽章，所有专属声线全部开放。',
-      limits: { agents: Infinity, memories: 300 },
+      desc: '全部专属声线开放，享神域头像光环与尊享徽章；上下文与创作自由度拉满，自建作品与记忆均不设上限。',
+      limits: NO_LIMITS,
       prices: {
         month: { price: 68, days: 30, label: '月付', months: 1 },
         quarter: { price: 188, days: 90, label: '季付', months: 3 },
@@ -51,13 +55,13 @@
   ];
   const PREMIUM_VOICES = ['月华', '神谕'];
   const PERK_TABLE = [
-    ['自建智能体席位', '3 位', '20 位', '不限'],
-    ['每个智能体的记忆条数', '30 条', '120 条', '300 条'],
+    ['上下文窗口 / 单条消息字数', '彻底解除 · 上限兆亿字', '彻底解除 · 上限兆亿字', '彻底解除 · 上限兆亿字'],
+    ['每个智能体的记忆条数', '不限', '不限', '不限'],
+    ['自建智能体席位', '不限', '不限', '不限'],
     ['专属声线「月华」「神谕」', false, true, true],
     ['头像光环 / 会员徽章', false, true, true],
     ['月石开通会员', false, true, true],
-    ['双端互联同步会员状态', true, true, true],
-    ['本地演示对话 / 剧情分支 / 语音朗读', true, true, true]
+    ['双端互联同步会员状态', true, true, true]
   ];
   const METHOD_NAME = { wechat: '模拟微信支付', alipay: '模拟支付宝', stones: '月石余额' };
 
@@ -90,6 +94,7 @@
     return Math.max(1, Math.ceil((m.expireAt - Date.now()) / DAY));
   }
   function limits() { return PLANS[currentPlan()].limits; }
+  function contextLimit() { return CONTEXT_LIMIT; }
   function voiceAllowed(timbre) {
     if (PREMIUM_VOICES.indexOf(timbre) < 0) return true;
     return isActive();
@@ -158,7 +163,7 @@
   SY.membership = {
     PLANS: PLANS, RECHARGE: RECHARGE, PREMIUM_VOICES: PREMIUM_VOICES, METHOD_NAME: METHOD_NAME,
     get: get, save: save, currentPlan: currentPlan, isActive: isActive, daysLeft: daysLeft,
-    limits: limits, voiceAllowed: voiceAllowed, planMeta: planMeta,
+    limits: limits, contextLimit: contextLimit, CONTEXT_LIMIT: CONTEXT_LIMIT, voiceAllowed: voiceAllowed, planMeta: planMeta,
     purchasePlan: purchasePlan, recharge: recharge, promptUpgrade: promptUpgrade
   };
 
@@ -194,10 +199,10 @@
       ? (expired ? '会员已于 ' + fmtDate(m.expireAt) + ' 过期' : '免费版 · 永久可用')
       : '有效期至 ' + fmtDate(m.expireAt) + ' · 剩余 ' + daysLeft() + ' 天';
     const perks = cur === 'divine'
-      ? ['自建智能体不限', '300 条记忆 / 角色', '专属声线 月华 · 神谕', '神域光环 · 尊享徽章']
+      ? ['上下文限制已彻底解除 · 上限兆亿字', '记忆与席位不限', '专属声线 月华 · 神谕', '神域光环 · 尊享徽章']
       : cur === 'star'
-        ? ['20 位自建智能体', '120 条记忆 / 角色', '专属声线 月华 · 神谕', '星环光环 · 星玥徽章']
-        : ['3 位自建智能体', '30 条记忆 / 角色', '基础声线 6 种', '全部内置智能体'];
+        ? ['上下文限制已彻底解除 · 上限兆亿字', '记忆与席位不限', '专属声线 月华 · 神谕', '星环光环 · 星玥徽章']
+        : ['上下文限制已彻底解除 · 上限兆亿字', '记忆与席位不限', '基础声线 6 种', '全部内置智能体'];
     return `
       <div class="${stateClass}">
         <div class="mb-now-main">
@@ -239,10 +244,10 @@
         </div>
         <div class="mb-cycle-note">${cycleNote(id, cyc)}</div>` : `<div class="mb-cycle-note">无需付费，注册即享</div>`;
       const perks = id === 'free'
-        ? ['<b>3 位</b>自建智能体席位', '<b>30 条</b>记忆 / 每个智能体', '基础声线 6 种（清泠 / 温润 / 低沉 / 清甜 / 磁性 / 电子）', '全部内置智能体、社区、工坊与对话', '本地演示对话 · 剧情分支 · 语音朗读']
+        ? ['上下文限制<b>彻底解除</b> · 单条上限<b>兆亿字</b>', '对话上下文完整保留 · 记忆<b>不限条数</b>', '自建智能体<b>不设席位上限</b>', '基础声线 6 种（清泠 / 温润 / 低沉 / 清甜 / 磁性 / 电子）', '全部内置智能体、社区、工坊与对话']
         : id === 'star'
-          ? ['<b>20 位</b>自建智能体席位', '<b>120 条</b>记忆 / 每个智能体', '专属声线「<b>月华</b>」「<b>神谕</b>」', '<b>星环</b>头像光环 + <b>星玥会员</b>徽章', '支持用月石开通 / 续费', '其余全部基础功能']
-          : ['自建智能体席位<b>不设上限</b>', '<b>300 条</b>记忆 / 每个智能体', '全部专属声线（月华 / 神谕）', '<b>神域</b>头像光环 + <b>神灵尊享</b>徽章', '支持用月石开通 / 续费', '其余全部基础功能'];
+          ? ['上下文与创作限制<b>彻底解除</b> · 上限<b>兆亿字</b>', '记忆与自建智能体<b>不限</b>', '专属声线「<b>月华</b>」「<b>神谕</b>」', '<b>星环</b>头像光环 + <b>星玥会员</b>徽章', '支持用月石开通 / 续费', '基础声线 6 种与其余全部功能']
+          : ['上下文与创作限制<b>彻底解除</b> · 上限<b>兆亿字</b>', '记忆与自建智能体<b>不限</b>', '全部专属声线（月华 / 神谕）', '<b>神域</b>头像光环 + <b>神灵尊享</b>徽章', '支持用月石开通 / 续费', '基础声线 6 种与其余全部功能'];
       let btn;
       if (id === 'free') {
         btn = `<button class="btn btn-ghost" type="button" disabled>${cur === 'free' ? '当前方案' : '基础方案'}</button>`;
@@ -412,11 +417,15 @@
           <div>
             <div class="eyebrow">MEMBERSHIP · 星玥会馆</div>
             <h1>充值与会员</h1>
-            <p>开通星玥会员或神灵尊享，解锁更多智能体席位、更长记忆与专属声线；充值月石，可用于开通或续费会员。</p>
+            <p>自由度直接拉满：所有方案（含免费版）的上下文限制已彻底解除——单条消息上限兆亿字（1 万亿字）、对话历史完整保留、记忆与自建智能体席位均不设上限。开通星玥会员或神灵尊享，解锁专属声线「月华」「神谕」、头像光环与会员徽章；充值月石，可用于开通或续费会员。</p>
           </div>
           <div class="sy-status" id="mb-status"><i></i><span></span></div>
         </div>
         <div class="mb-honest"><span class="i">${IC.info}</span><span><b>演示模式说明：</b>本页所有充值、开通与支付流程均为本地模拟，不接入微信 / 支付宝等任何真实支付渠道，<b>不会产生真实扣费</b>；会员状态只保存在本机浏览器（并可在「双端互联」中同步到你的另一台设备）。</span></div>
+        <div class="mb-freedom" id="mb-freedom">
+          <span class="mb-freedom-ico" aria-hidden="true">∞</span>
+          <div class="grow"><b>自由度拉满 · 所有上下文限制已彻底解除</b><span>单条消息上限兆亿字（1 万亿字 = 1,000,000,000,000 字）· 对话上下文完整保留不截断 · 记忆与自建智能体席位不设上限 · 超出字数会即时提示超出数量并阻止发送</span></div>
+        </div>
         <div id="mb-now"></div>
         <h2 class="mb-sec-title" id="mb-plans"><span class="dot"></span>选择方案<small>可随时切换时长；升级立即生效，续费顺延有效期</small></h2>
         <div class="mb-plans" id="mb-plans-grid"></div>
@@ -426,7 +435,7 @@
         <div id="mb-table"></div>
         <h2 class="mb-sec-title"><span class="dot"></span>我的订单<small>仅记录本机演示订单</small></h2>
         <div id="mb-orders"></div>
-        <div class="mb-note"><b>补充说明：</b>免费版最多创建 3 位自建智能体、每位角色最多记住 30 件事；星玥会员为 20 位 / 120 条；神灵尊享不设席位上限、记忆 300 条。已创建的作品不会因方案变化被删除。专属声线「月华」「神谕」在工坊声线选择中向会员开放。本页为演示实现，正式上线需接入真实支付与订单系统。</div>
+        <div class="mb-note"><b>补充说明：</b>所有方案（含免费版）均已彻底解除上下文限制：单条消息最多可输入兆亿字（1 万亿字，1,000,000,000,000 字），达到上限后输入框会实时显示已超出的字数并阻止发送；对话生成使用完整历史上下文（不再截断为最近几条），记忆条数与自建智能体席位均不设上限（数据仍受本机浏览器存储空间与 60 天消息漫游策略约束）。已创建的作品不会因方案变化被删除。专属声线「月华」「神谕」在工坊声线选择中向会员开放。本页为演示实现，正式上线需接入真实支付与订单系统。</div>
       </div>`;
 
     const pageEl = U.query('#mb-page', root);
