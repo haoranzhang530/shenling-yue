@@ -371,11 +371,22 @@
   function exportBackup() {
     const snap = snapshot();
     const payload = { app: 'shenling-yue', kind: 'backup', version: SY.data.app.version, exportedAt: new Date().toISOString(), data: snap };
+    const d = new Date();
+    const name = 'shenling-yue-backup-' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '.json';
+    // 安卓 APK：交给原生桥保存到「下载/ShenlingYue」目录
+    const bridge = (typeof window !== 'undefined' && window.AndroidBridge && typeof window.AndroidBridge.saveBackup === 'function') ? window.AndroidBridge : null;
+    if (bridge) {
+      try {
+        const ok = bridge.saveBackup(name, JSON.stringify(payload, null, 2));
+        if (ok) {
+          SY.ui.toast('备份已保存到「下载/ShenlingYue/' + name + '」：自建智能体 ' + (snap.agents || []).length + ' 位 · 对话 ' + Object.keys(snap.conversations || {}).length + ' 段', 'success', 3200);
+          return;
+        }
+      } catch (e) { /* 回退到浏览器下载 */ }
+    }
     try {
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const d = new Date();
-      const name = 'shenling-yue-backup-' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '.json';
       const a = document.createElement('a');
       a.href = url; a.download = name; a.style.display = 'none';
       document.body.appendChild(a); a.click(); a.remove();
@@ -549,6 +560,7 @@
     function setDefaultUrl() {
       const st = getSyncState();
       if (st.accessUrl) { urlInput.value = st.accessUrl; return; }
+      if (location.protocol === 'file:') { urlInput.value = 'https://haoranzhang530.github.io/shenling-yue/'; return; }
       const list = candidateUrls(serverInfo);
       const origin = location.origin && location.origin !== 'null' ? location.origin + '/' : '';
       const isLocalOrigin = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|::1)$/i.test(location.hostname || '');
@@ -584,7 +596,9 @@
       }
       if (!st.code) {
         bindBody.innerHTML = `
-          ${serverOnline === false ? `<div class="sy-offline-note">当前页面没有连接到互联服务（可能是在纯静态服务器上打开）。请用项目内的 <code>./serve.sh</code>（即 <code>python3 server.py</code>）启动，或使用已开放的公网地址访问；也可先用下方「离线备份」在两台设备间手动迁移。</div>` : ''}
+          ${serverOnline === false ? (location.protocol === 'file:'
+            ? `<div class="sy-offline-note">当前在本地应用内运行（安卓 APK / 本地文件）：离线功能全部可用，但无法连接双端同步服务；右侧二维码默认指向官网线上版，可手动改成任意可访问地址。如需自动同步，请在电脑上运行 <code>./serve.sh</code> 并把可访问地址填入右侧「手机访问地址」。也可先用下方「离线备份」在两台设备间迁移数据。</div>`
+            : `<div class="sy-offline-note">当前页面没有连接到互联服务（可能是在纯静态服务器上打开）。请用项目内的 <code>./serve.sh</code>（即 <code>python3 server.py</code>）启动，或使用已开放的公网地址访问；也可先用下方「离线备份」在两台设备间手动迁移。</div>`) : ''}
           <div class="sy-steps">
             <div class="sy-step"><span class="n">1</span><span><b>在这台设备上创建互联码</b>，本机数据会立即上传到互联服务。</span></div>
             <div class="sy-step"><span class="n">2</span><span>用手机扫描右侧二维码（或打开同一网址后，在手机上输入互联码）。</span></div>
@@ -634,6 +648,14 @@
     /* ---- 服务探测 ---- */
     async function probe(force) {
       if (serverOnline !== null && !force) return;
+      // 本地应用内（安卓 APK / file://）：没有同源服务，直接进入离线模式，不发请求
+      if (location.protocol === 'file:') {
+        serverOnline = false; serverInfo = null;
+        paintStatus();
+        if (!getSyncState().accessUrl) { setDefaultUrl(); refreshQr(); }
+        paintBind();
+        return;
+      }
       serverOnline = null; paintStatus();
       const r = await api('GET', '/api/ping');
       if (destroyed) return;

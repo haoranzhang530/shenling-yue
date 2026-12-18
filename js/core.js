@@ -583,18 +583,51 @@
      voice：浏览器 TTS 封装（可供聊天、详情页、工坊试听共用）
      --------------------------------------------------------- */
   const voice = {
-    supported() { return typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window; },
+    // 安卓 APK 内通过 JS Bridge 调用系统 TTS（window.AndroidBridge）；普通浏览器回退到 speechSynthesis
+    _bridge() {
+      return (typeof window !== 'undefined' && window.AndroidBridge && typeof window.AndroidBridge.speak === 'function') ? window.AndroidBridge : null;
+    },
+    supported() {
+      if (this._bridge()) return true;
+      return typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+    },
     _voices: null,
     voices() {
-      if (!this.supported()) return [];
+      if (this._bridge()) return [];
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
       const list = window.speechSynthesis.getVoices() || [];
       return list.filter(v => /zh|cmn|yue/i.test(v.lang || ''));
     },
-    stop() { if (this.supported()) { try { window.speechSynthesis.cancel(); } catch (e) {} } },
+    stop() {
+      const br = this._bridge();
+      if (br) { try { if (typeof br.stopSpeak === 'function') br.stopSpeak(); } catch (e) {} }
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    },
     speak(text, cfg, handlers) {
-      if (!this.supported()) { if (handlers && handlers.onerror) handlers.onerror('unsupported'); return null; }
-      try { window.speechSynthesis.cancel(); } catch (e) {}
       const clean = String(text || '').replace(/\*[^*\n]+\*/g, '').replace(/[*#>`]/g, '').trim();
+      const br = this._bridge();
+      if (br) {
+        window.__syTTS = function (status) {
+          if (!handlers) return;
+          if (status === 'end' && handlers.onend) handlers.onend();
+          else if (status === 'error' && handlers.onerror) handlers.onerror('error');
+        };
+        if (!clean) { window.__syTTS('end'); return null; }
+        try {
+          if (typeof br.stopSpeak === 'function') br.stopSpeak();
+          br.speak(clean, clamp(Number(cfg && cfg.pitch) || 1, 0.5, 2), clamp(Number(cfg && cfg.rate) || 1, 0.5, 2));
+          if (handlers && handlers.onstart) handlers.onstart();
+          return { android: true };
+        } catch (e) {
+          if (handlers && handlers.onerror) handlers.onerror('error');
+          return null;
+        }
+      }
+      if (typeof window === 'undefined' || !('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+        if (handlers && handlers.onerror) handlers.onerror('unsupported');
+        return null;
+      }
+      try { window.speechSynthesis.cancel(); } catch (e) {}
       if (!clean) { if (handlers && handlers.onend) handlers.onend(); return null; }
       const u = new SpeechSynthesisUtterance(clean);
       u.lang = 'zh-CN';
