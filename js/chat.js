@@ -1075,7 +1075,7 @@
             </div>
             <div class="chat-input-row" id="chat-input-row">
               <button class="chat-mic" id="chat-mic" type="button" title="语音输入" aria-label="语音输入">${IC.mic}</button>
-              <textarea class="chat-input" id="chat-input" rows="1" aria-controls="chat-slash-menu" aria-autocomplete="list" aria-expanded="false" placeholder="${conv.mode === 'story' ? '写下你的行动或回应…' : '说点什么吧…'}" aria-label="输入消息"></textarea>
+              <textarea class="chat-input" id="chat-input" rows="1" placeholder="${conv.mode === 'story' ? '写下你的行动或回应…' : '说点什么吧…'}" aria-label="输入消息"></textarea>
               <button class="chat-send" id="chat-send" type="button" title="发送" aria-label="发送" disabled>${IC.send}</button>
             </div>
             <div class="chat-count" id="chat-count" aria-live="off"><span id="chat-count-text">0 字</span><span class="chat-count-limit"> · 上限兆亿字（1 万亿字）</span></div>
@@ -1230,13 +1230,11 @@
       if (!slashMenu) return;
       const show = !!slashToken() && !busy;
       slashMenu.classList.toggle('hidden', !show);
-      try { inputEl.setAttribute('aria-expanded', show ? 'true' : 'false'); } catch (e) {}
       if (show) slashItems.forEach(b => b.setAttribute('aria-selected', 'false'));
     }
     function hideSlashMenu() {
       if (!slashMenu) return;
       slashMenu.classList.add('hidden');
-      try { inputEl.setAttribute('aria-expanded', 'false'); } catch (e) {}
     }
     function applySlashCommand(cmd) {
       const tk = slashToken();
