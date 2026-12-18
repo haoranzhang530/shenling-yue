@@ -1053,7 +1053,7 @@
       return `${d.getMonth() + 1} 月 ${d.getDate()} 日 · 与 ${agent.name} 的对话`;
     }
     function bubbleHtml(msg) {
-      if (msg.role === 'note') return `<div class="chat-note ${msg.cls || ''}">${U.esc(msg.text)}</div>`;
+      if (msg.role === 'note') { const ncls = (msg.cls === 'jade' || msg.cls === 'plain') ? msg.cls : ''; return `<div class="chat-note${ncls ? ' ' + ncls : ''}">${U.esc(msg.text)}</div>`; }
       if (msg.role === 'user') {
         return `<div class="chat-row user" data-id="${U.esc(msg.id)}">
           <div class="chat-col">

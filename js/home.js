@@ -78,7 +78,7 @@
     const tags = (a.tags || []).slice(0, 3).map(t => `<span class="tag ${catClass(a.category)}">${U.esc(t)}</span>`).join('');
     const creator = a.creator || '匿名创作者';
     return `
-      <article class="hm-card card card-hover" data-id="${U.esc(a.id)}" tabindex="0" role="button" aria-label="${U.esc(a.name)}：${U.esc(a.title || '')}">
+      <article class="hm-card card card-hover" data-id="${U.esc(a.id)}">
         <div class="hm-card-head">
           <img class="avatar" src="${SY.avatar.uri(a)}" width="58" height="58" alt="${U.esc(a.name)}">
           <div class="grow">
@@ -277,13 +277,6 @@
       if (e.target.closest('a, button')) return;
       const card = e.target.closest('.hm-card[data-id]');
       if (card) location.hash = '#/agent/' + encodeURIComponent(card.dataset.id);
-    });
-    gridEl.addEventListener('keydown', e => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      const card = e.target.closest('.hm-card[data-id]');
-      if (!card || e.target.closest('a, button')) return;
-      e.preventDefault();
-      location.hash = '#/agent/' + encodeURIComponent(card.dataset.id);
     });
 
     // 数据变化时刷新

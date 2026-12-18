@@ -9,9 +9,13 @@
     const el = document.getElementById('side-user');
     if (!el) return;
     const p = SY.store.profile();
-    el.innerHTML = SY.avatar.html(SY.userAvatar(p), 36) +
+    const mem = (window.SY.membership && SY.membership.isActive()) ? SY.membership : null;
+    const cur = mem ? SY.membership.currentPlan() : 'free';
+    const ring = cur === 'divine' ? 'av-ring-divine' : (cur === 'star' ? 'av-ring-star' : '');
+    const badge = cur === 'divine' ? '<span class="mb-badge divine">♛ 神灵尊享</span>' : (cur === 'star' ? '<span class="mb-badge star">✦ 星玥会员</span>' : '');
+    el.innerHTML = SY.avatar.html(SY.userAvatar(p), 36, ring) +
       '<div class="grow"><div class="su-name ellipsis">' + SY.util.esc(p.name) + '</div>' +
-      '<div class="su-sub">AIGC 共创旅人</div></div>';
+      '<div class="su-sub">' + (badge || 'AIGC 共创旅人') + '</div></div>';
     el.onclick = function () { location.hash = '#/profile'; };
     el.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.hash = '#/profile'; } };
     el.setAttribute('role', 'button');
@@ -22,6 +26,7 @@
   function boot() {
     renderSideUser();
     SY.on('profile:change', renderSideUser);
+    SY.on('membership:change', renderSideUser);
     SY.router.start();
   }
 

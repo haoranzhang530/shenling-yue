@@ -346,7 +346,7 @@
   }
 
   function seedAgents() { return (SY.data && SY.data.agents) || []; }
-  function customAgents() { return get('custom_agents', []); }
+  function customAgents() { const v = get('custom_agents', []); return Array.isArray(v) ? v.filter(a => a && typeof a === 'object' && a.id) : []; }
   function allAgents() {
     // 自建（含已发布与未发布）排在前面，便于管理
     return customAgents().concat(seedAgents());
@@ -367,7 +367,7 @@
     write('custom_agents', customAgents().filter(a => a.id !== id));
     SY.emit('agents:change', { id, deleted: true });
   }
-  function favorites() { return get('favorites', []); }
+  function favorites() { const v = get('favorites', []); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; }
   function isFavorite(id) { return favorites().indexOf(id) >= 0; }
   function toggleFavorite(id) {
     const list = favorites().slice();
@@ -383,7 +383,7 @@
     return base + (isFavorite(agent.id) && agent.custom ? 1 : 0);
   }
 
-  function conversations() { return get('conversations', {}); }
+  function conversations() { const v = get('conversations', {}); return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; }
   function getConversation(agentId) { return conversations()[agentId] || null; }
   function saveConversation(agentId, conv) {
     const all = Object.assign({}, conversations());
@@ -399,28 +399,30 @@
     SY.emit('conversations:change', { agentId, deleted: true });
   }
 
-  function memories(agentId) { return (get('memories', {})[agentId]) || []; }
+  function memoriesMap() { const v = get('memories', {}); return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; }
+  function memories(agentId) { const list = memoriesMap()[agentId]; return Array.isArray(list) ? list.filter(m => m && typeof m === 'object') : []; }
   function addMemory(agentId, text, source) {
     const clean = String(text || '').trim();
     if (!clean) return null;
-    const all = Object.assign({}, get('memories', {}));
-    const list = (all[agentId] || []).slice();
+    const all = Object.assign({}, memoriesMap());
+    const list = (Array.isArray(all[agentId]) ? all[agentId] : []).slice();
     if (list.some(m => m.text === clean)) return null;
     const item = { id: uid('m'), text: clean, source: source || '对话', ts: Date.now() };
     list.unshift(item);
-    all[agentId] = list.slice(0, 60);
+    const maxMem = (window.SY && SY.membership && SY.membership.limits) ? (SY.membership.limits().memories || 60) : 60;
+    all[agentId] = list.slice(0, maxMem);
     write('memories', all);
     SY.emit('memories:change', { agentId, item });
     return item;
   }
   function removeMemory(agentId, memId) {
-    const all = Object.assign({}, get('memories', {}));
-    all[agentId] = (all[agentId] || []).filter(m => m.id !== memId);
+    const all = Object.assign({}, memoriesMap());
+    all[agentId] = (Array.isArray(all[agentId]) ? all[agentId] : []).filter(m => m.id !== memId);
     write('memories', all);
     SY.emit('memories:change', { agentId });
   }
   function clearMemories(agentId) {
-    const all = Object.assign({}, get('memories', {}));
+    const all = Object.assign({}, memoriesMap());
     all[agentId] = [];
     write('memories', all);
   }
@@ -432,7 +434,7 @@
   }
   function profile() {
     const stored = get('profile', null);
-    if (stored && typeof stored === 'object') return Object.assign(defaultProfile(), stored);
+    if (stored && typeof stored === 'object' && !Array.isArray(stored)) return Object.assign(defaultProfile(), stored);
     // 首次访问即落盘，避免每次读取生成新的 createdAt（双端同步时按 updatedAt 判断新旧）
     const def = defaultProfile();
     write('profile', def);
@@ -481,21 +483,31 @@
   }
 
   let modalEsc = null;
+  let modalPrevFocus = null;
   function closeModal() {
     const root = document.getElementById('modal-root');
     if (root) root.innerHTML = '';
-    if (modalEsc) { document.removeEventListener('keydown', modalEsc); modalEsc = null; }
+    if (modalEsc) { try { modalEsc(); } catch (e) {} modalEsc = null; }
+    const prev = modalPrevFocus;
+    modalPrevFocus = null;
+    if (prev && document.contains(prev) && typeof prev.focus === 'function') {
+      try { prev.focus({ preventScroll: true }); } catch (e) {}
+    }
     SY.emit('modal:close');
   }
   function modal(opts) {
     opts = opts || {};
     const root = document.getElementById('modal-root');
     if (!root) return closeModal;
+    // 若已有弹窗，先卸载旧监听（不恢复焦点，避免打断新弹窗）
+    if (modalEsc) { try { modalEsc(); } catch (e) {} modalEsc = null; }
+    const opener = (document.activeElement && document.activeElement !== document.body) ? document.activeElement : null;
+    modalPrevFocus = opener;
     const actions = (opts.actions || []).map((a, i) =>
       `<button class="btn ${a.kind === 'primary' ? 'btn-primary' : a.kind === 'gold' ? 'btn-gold' : a.kind === 'danger' ? 'btn-danger' : 'btn-ghost'}" data-act="${i}">${esc(a.label)}</button>`
     ).join('');
     root.innerHTML = `<div class="modal-backdrop" data-backdrop>
-      <div class="modal ${opts.wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(opts.title || '对话框')}">
+      <div class="modal ${opts.wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(opts.title || '对话框')}" tabindex="-1">
         ${opts.title ? `<h3>${esc(opts.title)}</h3>` : ''}
         <div class="modal-body">${typeof opts.body === 'string' ? opts.body : ''}</div>
         ${actions ? `<div class="modal-actions">${actions}</div>` : ''}
@@ -504,6 +516,7 @@
     if (opts.body && typeof opts.body !== 'string' && opts.body.nodeType) {
       root.querySelector('.modal-body').appendChild(opts.body);
     }
+    const modalEl = root.querySelector('.modal');
     const backdrop = root.querySelector('[data-backdrop]');
     backdrop.addEventListener('click', e => { if (e.target === backdrop && opts.dismissable !== false) closeModal(); });
     SY.util.queryAll('[data-act]', root).forEach(btn => {
@@ -514,16 +527,45 @@
         if (a.close !== false && !keep) closeModal();
       });
     });
-    function onKey(e) { if (e.key === 'Escape' && opts.dismissable !== false) closeModal(); }
+    function focusables() {
+      if (!modalEl) return [];
+      const sel = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+      return Array.prototype.slice.call(modalEl.querySelectorAll(sel)).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.closest('[hidden]'));
+    }
+    // 初始焦点：优先表单控件，其次首个可操作元素，再退回对话框容器
+    setTimeout(() => {
+      if (document.getElementById('modal-root') !== root || !document.body.contains(modalEl)) return;
+      const inputs = Array.prototype.slice.call(modalEl.querySelectorAll('input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled])')).filter(el => !el.hidden && !el.closest('[hidden]'));
+      const target = inputs[0] || focusables()[0] || modalEl;
+      try { target.focus({ preventScroll: true }); } catch (e) {}
+    }, 0);
+    function onKey(e) {
+      if (e.key === 'Escape' && opts.dismissable !== false) { e.preventDefault(); closeModal(); return; }
+      if (e.key === 'Tab' && modalEl) {
+        const items = focusables();
+        if (!items.length) { e.preventDefault(); try { modalEl.focus(); } catch (err) {} return; }
+        const first = items[0], last = items[items.length - 1];
+        const active = document.activeElement;
+        if (!modalEl.contains(active)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return; }
+        if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+      }
+    }
     document.addEventListener('keydown', onKey);
-    modalEsc = () => document.removeEventListener('keydown', onKey);
+    modalEsc = () => { document.removeEventListener('keydown', onKey); };
     return closeModal;
   }
   function confirm(opts) {
     opts = typeof opts === 'string' ? { message: opts } : (opts || {});
     return new Promise(resolve => {
       let done = false;
-      const finish = v => { if (!done) { done = true; resolve(v); } };
+      const offClose = SY.on('modal:close', () => { offClose(); finish(false); });
+      const finish = v => {
+        if (done) return;
+        done = true;
+        try { offClose(); } catch (e) {}
+        resolve(v);
+      };
       modal({
         title: opts.title || '请确认',
         body: `<p>${esc(opts.message || '')}</p>`,
@@ -532,11 +574,6 @@
           { label: opts.okText || '确定', kind: opts.danger ? 'danger' : 'primary', onClick: () => finish(true) }
         ]
       });
-      const root = document.getElementById('modal-root');
-      if (root) {
-        const backdrop = root.querySelector('[data-backdrop]');
-        if (backdrop) backdrop.addEventListener('click', e => { if (e.target === backdrop) finish(false); });
-      }
     });
   }
 

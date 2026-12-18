@@ -9,6 +9,7 @@
   const CAT_TAG = { '古风神明': 'gold', '玄幻异兽': '', '故事NPC': 'rose', '学习导师': 'violet', '知心好友': 'plain', '科幻未来': '', '原创角色': 'gold' };
   const state = { tab: 'agents' };
   let offFavChange = null;
+  let offMemChange = null;
 
   function catClass(cat) { return CAT_TAG[cat] || ''; }
   function plainText(s) {
@@ -95,9 +96,10 @@
   }
 
   function memTab() {
-    const all = S.get('memories', {});
+    const allRaw = S.get('memories', {});
+    const all = (allRaw && typeof allRaw === 'object' && !Array.isArray(allRaw)) ? allRaw : {};
     const groups = Object.keys(all)
-      .map(id => ({ agent: S.getAgent(id), list: (all[id] || []).slice() }))
+      .map(id => ({ agent: S.getAgent(id), list: (Array.isArray(all[id]) ? all[id] : []).slice() }))
       .filter(g => g.agent && g.list.length)
       .sort((a, b) => ((b.list[0] && b.list[0].ts) || 0) - ((a.list[0] && a.list[0].ts) || 0));
     const intro = `<div class="pf-note mb-2"><b>记忆是什么？</b> 当你在对话里告诉智能体「我叫……」「我喜欢……」「我最近……」时，它会记在心里，之后的回应会越来越懂你。记忆只保存在本机浏览器，你可以随时删除任意一条。</div>`;
@@ -146,7 +148,7 @@
         <b>关于这个版本</b>
         <ul>
           <li>当前是<strong>离线前端演示版</strong>（v${U.esc(SY.data.app.version)}）：所有智能体对话由本地叙事/演绎引擎生成，并非真实大模型输出。</li>
-          <li>你的资料、自建智能体、对话与记忆仅保存在本机浏览器 localStorage，不会上传到任何服务器。</li>
+          <li>默认情况下，你的资料、自建智能体、对话与记忆只保存在本机浏览器 localStorage，不会上传到任何服务器；仅当你主动开启「双端互联」时，数据才会同步到你指定的互联服务（server.py 或同一互联码的设备），不经过任何第三方。</li>
           <li>接入真实大模型、语音与视觉生成 API 后，可替换演绎引擎，获得完整的 AIGC 体验。</li>
         </ul>
       </div>
@@ -211,12 +213,19 @@
   /* ---------------- 主渲染 ---------------- */
   function render(root, ctx) {
     if (offFavChange) { offFavChange(); offFavChange = null; }
+    if (offMemChange) { offMemChange(); offMemChange = null; }
     const p = S.profile();
+    const memApi = window.SY.membership || null;
+    const plan = memApi ? memApi.currentPlan() : 'free';
+    const planMeta = memApi ? memApi.planMeta(plan) : { badge: '', icon: '✦', name: '凡尘旅人' };
+    const memState = memApi ? memApi.get() : { stones: 0, expireAt: 0 };
+    const ringCls = plan === 'divine' ? 'av-ring-divine' : (plan === 'star' ? 'av-ring-star' : '');
     const mine = S.customAgents();
     const convCount = Object.values(S.conversations()).filter(c => c && c.agentId && S.getAgent(c.agentId)).length;
     const favCount = S.favorites().filter(id => S.getAgent(id)).length;
-    const memAll = S.get('memories', {});
-    const memCount = Object.keys(memAll).reduce((n, k) => n + (memAll[k] || []).length, 0);
+    const memAllRaw = S.get('memories', {});
+    const memAll = (memAllRaw && typeof memAllRaw === 'object' && !Array.isArray(memAllRaw)) ? memAllRaw : {};
+    const memCount = Object.keys(memAll).reduce((n, k) => n + (Array.isArray(memAll[k]) ? memAll[k].length : 0), 0);
 
     const tabs = [
       { id: 'agents', label: '我的智能体', count: mine.length },
@@ -231,13 +240,14 @@
       <div class="pf-page">
         <div class="pf-head card">
           <div class="pf-head-main">
-            <img class="avatar" src="${SY.avatar.uri(SY.userAvatar(p))}" width="84" height="84" alt="${U.esc(p.name)}的头像">
+            <img class="avatar ${ringCls}" src="${SY.avatar.uri(SY.userAvatar(p))}" width="84" height="84" alt="${U.esc(p.name)}的头像">
             <div class="grow">
-              <div class="pf-name">${U.esc(p.name)}<span class="tag plain">旅人 · SY-${String(U.hashStr(p.name + p.seed) % 1000000).padStart(6, '0')}</span></div>
+              <div class="pf-name">${U.esc(p.name)}${plan !== 'free' ? `<span class="mb-badge ${plan}">${planMeta.icon} ${U.esc(planMeta.badge)}</span>` : ''}<span class="tag plain">旅人 · SY-${String(U.hashStr(p.name + p.seed) % 1000000).padStart(6, '0')}</span></div>
               <div class="pf-bio">${U.esc(p.bio)}</div>
               <div class="pf-joined">加入神灵玥 · ${U.formatDate(p.createdAt)}</div>
             </div>
             <div class="pf-head-actions">
+              <a class="btn btn-gold btn-sm" href="#/vip">${plan === 'free' ? '充值与会员' : '会员中心'}</a>
               <a class="btn btn-ghost btn-sm" href="#/sync">⇄ 双端互联</a>
               <button class="btn btn-ghost btn-sm" id="pf-edit" type="button">编辑资料</button>
             </div>
@@ -248,6 +258,13 @@
             <div class="pf-stat"><b>${favCount}</b><span>收藏的伙伴</span></div>
             <div class="pf-stat"><b>${memCount}</b><span>被记住的小事</span></div>
           </div>
+        </div>
+
+        <div class="pf-member-strip">
+          <span class="mb-badge ${plan}">${plan === 'free' ? '✦ 凡尘旅人 · 免费版' : planMeta.icon + ' ' + U.esc(planMeta.badge)}</span>
+          <span class="pm-txt">${plan === 'free' ? '最多 3 位自建智能体 · 每位角色 30 条记忆' : '有效期至 ' + U.formatDate(memState.expireAt) + ' · 剩余 ' + memApi.daysLeft() + ' 天'}</span>
+          <span class="pm-txt">月石 <b>${memState.stones}</b></span>
+          <a class="btn btn-gold btn-sm" href="#/vip">${plan === 'free' ? '开通会员' : '会员中心'}</a>
         </div>
 
         <div class="pf-tabs">
@@ -359,11 +376,17 @@
 
     paintBody();
 
-    // 外部数据变更（收藏等）时轻量刷新；仅保留最新一次渲染的监听
+    // 外部数据变更（收藏、会员等）时轻量刷新；仅保留最新一次渲染的监听
     offFavChange = SY.on('favorites:change', () => {
       if (document.body.contains(root) && location.hash.indexOf('#/profile') === 0) render(root, ctx);
     });
-    return function cleanup() { if (offFavChange) { offFavChange(); offFavChange = null; } };
+    offMemChange = SY.on('membership:change', () => {
+      if (document.body.contains(root) && location.hash.indexOf('#/profile') === 0) render(root, ctx);
+    });
+    return function cleanup() {
+      if (offFavChange) { offFavChange(); offFavChange = null; }
+      if (offMemChange) { offMemChange(); offMemChange = null; }
+    };
   }
 
   SY.router.register('profile', render, { title: '我的', nav: 'profile' });

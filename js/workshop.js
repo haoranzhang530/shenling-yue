@@ -18,8 +18,15 @@
     { id: '低沉', pitch: 0.82, rate: 0.9 },
     { id: '清甜', pitch: 1.28, rate: 1.05 },
     { id: '磁性', pitch: 0.9, rate: 0.96 },
-    { id: '电子', pitch: 0.98, rate: 1.02 }
+    { id: '电子', pitch: 0.98, rate: 1.02 },
+    { id: '月华', pitch: 1.16, rate: 0.88, premium: true },
+    { id: '神谕', pitch: 0.74, rate: 0.84, premium: true }
   ];
+  function voiceLocked(p) {
+    if (!p || !p.premium) return false;
+    const m = window.SY && SY.membership;
+    return !!(m && !m.voiceAllowed(p.id));
+  }
   const CAT_MOTIF = { '古风神明': 'god', '玄幻异兽': 'beast', '故事NPC': 'npc', '学习导师': 'mentor', '知心好友': 'friend', '科幻未来': 'scifi', '原创角色': 'god' };
 
   const CAT_GEN = {
@@ -275,8 +282,10 @@
     /* ---------------- 渲染：表单 ---------------- */
     function fld(label, control, opts) {
       opts = opts || {};
+      const idm = /id="([^"]+)"/.exec(String(control));
+      const forAttr = idm ? ' for="' + idm[1] + '"' : '';
       return `<div class="ws-field${opts.wide ? ' wide' : ''}">
-        <label>${label}${opts.req ? ' <span class="req">*</span>' : ''}${opts.opt ? ' <span class="opt">' + opts.opt + '</span>' : ''}</label>
+        <label${forAttr}>${label}${opts.req ? ' <span class="req">*</span>' : ''}${opts.opt ? ' <span class="opt">' + opts.opt + '</span>' : ''}</label>
         ${control}
         ${opts.hint ? `<div class="ws-hint">${opts.hint}</div>` : ''}
         <div class="ws-err">${opts.err || ''}</div>
@@ -289,7 +298,7 @@
       return `
         <div class="ws-voice-row">
           <div class="ws-presets">
-            ${VOICE_PRESETS.map(p => `<button type="button" data-voice-preset="${p.id}" class="${presetActive && presetActive.id === p.id ? 'active' : ''}">${p.id}</button>`).join('')}
+            ${VOICE_PRESETS.map(p => { const lk = voiceLocked(p); return `<button type="button" data-voice-preset="${p.id}" class="${presetActive && presetActive.id === p.id ? 'active' : ''} ${lk ? 'locked' : ''}" title="${lk ? '会员专属声线 · 点击了解' : '声线预设 ' + p.id}">${p.id}${lk ? '<span class="lk">🔒</span>' : (p.premium ? '<span class="lk" style="color:var(--gold)">✦</span>' : '')}</button>`; }).join('')}
           </div>
           <button class="btn btn-ghost btn-sm" type="button" id="ws-audition">${auditioning ? '■ 停止试听' : '♪ 试听声线'}</button>
         </div>
@@ -335,8 +344,8 @@
       return form.exampleDialog.map((ex, i) => `
         <div class="ws-ex-item" data-ex-item="${i}">
           <div class="ws-ex-head"><span>示例 ${i + 1}</span>${form.exampleDialog.length > 1 ? `<button type="button" class="ws-ex-del" data-ex-del="${i}">移除此组</button>` : ''}</div>
-          <textarea class="textarea ws-ex-q" data-ex="${i}" data-exkey="q" rows="1" maxlength="80" placeholder="用户可能会问 / 说…">${U.esc(ex.q)}</textarea>
-          <textarea class="textarea ws-ex-a" data-ex="${i}" data-exkey="a" rows="2" maxlength="240" placeholder="TA 会怎样回答（可用 *动作* 旁白）…">${U.esc(ex.a)}</textarea>
+          <textarea class="textarea ws-ex-q" data-ex="${i}" data-exkey="q" rows="1" maxlength="80" aria-label="示例 ${i + 1}：用户可能会问或说" placeholder="用户可能会问 / 说…">${U.esc(ex.q)}</textarea>
+          <textarea class="textarea ws-ex-a" data-ex="${i}" data-exkey="a" rows="2" maxlength="240" aria-label="示例 ${i + 1}：角色会怎样回答" placeholder="TA 会怎样回答（可用 *动作* 旁白）…">${U.esc(ex.a)}</textarea>
         </div>`).join('');
     }
 
@@ -353,7 +362,7 @@
           <div class="ws-row">
             ${fld('分类', `<select class="select" id="ws-category" data-field="category">${SY.data.categories.map(c => `<option value="${U.esc(c)}" ${form.category === c ? 'selected' : ''}>${U.esc(c)}</option>`).join('')}</select>`)}
             <div class="ws-field" style="justify-content:flex-start">
-              <label>标签 <span class="opt">最多 6 个，用逗号或空格分隔</span></label>
+              <label for="ws-tags">标签 <span class="opt">最多 6 个，用逗号或空格分隔</span></label>
               <div class="ws-tagbox" id="ws-tagbox">
                 <span id="ws-tags-chips" style="display:contents"></span>
                 <input id="ws-tags" data-field="tagsText" maxlength="60" placeholder="古风，治愈，神明…" value="${escAttr(form.tagsText)}" autocomplete="off" aria-label="标签">
@@ -362,7 +371,7 @@
             </div>
           </div>
           <div class="ws-field" style="margin-top:13px">
-            <label>一句话简介 <span class="req">*</span> <span class="opt">会显示在首页与社区卡片上</span></label>
+            <label for="ws-desc">一句话简介 <span class="req">*</span> <span class="opt">会显示在首页与社区卡片上</span></label>
             <textarea class="textarea" id="ws-desc" data-field="desc" maxlength="80" rows="2" placeholder="用一两句话说说 TA 是谁、能陪用户做什么…">${U.esc(form.desc)}</textarea>
             <div class="ws-counter" id="ws-desc-count">${Array.from(form.desc).length} / 80</div>
             <div class="ws-err">用一句话介绍 TA 吧（至少 4 个字）</div>
@@ -375,22 +384,22 @@
             <button class="btn btn-ghost btn-sm" type="button" id="ws-autofill" title="根据你写的简介，自动补全还没填的设定项">✦ 根据简介自动补全</button>
           </div>
           <div class="ws-field">
-            <label>人设背景 <span class="req">*</span></label>
+            <label for="ws-persona">人设背景 <span class="req">*</span></label>
             <textarea class="textarea" id="ws-persona" data-field="persona" rows="4" maxlength="600" placeholder="TA 的性格、经历、说话方式，以及希望给用户带来的感受…">${U.esc(form.persona)}</textarea>
             <div class="ws-hint">越具体，对话里的 TA 越像「活着的人」。可以写：身份、性格、在意的事、小习惯。</div>
             <div class="ws-err">写下 TA 的人设背景吧（至少 10 个字）</div>
           </div>
           <div class="ws-field">
-            <label>世界观 <span class="opt">选填</span></label>
+            <label for="ws-world">世界观 <span class="opt">选填</span></label>
             <textarea class="textarea" id="ws-world" data-field="world" rows="3" maxlength="400" placeholder="故事发生在哪里？有什么规则或秘密？">${U.esc(form.world)}</textarea>
           </div>
           <div class="ws-row">
             <div class="ws-field">
-              <label>特殊能力 <span class="opt">每行一条，最多 8 条</span></label>
+              <label for="ws-abilities">特殊能力 <span class="opt">每行一条，最多 8 条</span></label>
               <textarea class="textarea" id="ws-abilities" data-field="abilitiesText" rows="3" placeholder="织梦成卷&#10;夏萤引路&#10;安抚失眠">${U.esc(form.abilitiesText)}</textarea>
             </div>
             <div class="ws-field">
-              <label>行为逻辑 / 说话规则</label>
+              <label for="ws-rules">行为逻辑 / 说话规则</label>
               <textarea class="textarea" id="ws-rules" data-field="rules" rows="3" placeholder="例如：称呼用户为「小旅人」；语气温软；句尾留一个提问…">${U.esc(form.rules)}</textarea>
               <div><button class="btn btn-ghost btn-sm" type="button" id="ws-rules-tpl" style="margin-top:2px">填入参考模板</button></div>
             </div>
@@ -413,7 +422,7 @@
           </div>
           <hr class="divider" style="margin:16px 0 12px">
           <div class="ws-field" style="margin-bottom:0">
-            <label>专属声线 <span class="opt">音高、语速与音色</span></label>
+            <span class="label" style="font-size:13px;color:var(--text-2);font-weight:600">专属声线 <span class="opt" style="font-size:11px;color:var(--faint);font-weight:400">音高、语速与音色</span></span>
             <div id="ws-voice-box">${voiceControlsHtml()}</div>
           </div>
         </section>
@@ -422,17 +431,17 @@
         <section class="ws-step">
           <div class="ws-step-head"><span class="ws-step-num">04</span><span class="ws-step-title">对话与剧情</span><span class="ws-step-sub">第一句话，与故事的起点</span></div>
           <div class="ws-field">
-            <label>开场白 <span class="opt">留空将根据名字与分类自动生成</span></label>
+            <label for="ws-greeting">开场白 <span class="opt">留空将根据名字与分类自动生成</span></label>
             <textarea class="textarea" id="ws-greeting" data-field="greeting" rows="3" maxlength="300" placeholder="*动作或景物旁白*&#10;第一句想对用户说的话…">${U.esc(form.greeting)}</textarea>
             <div class="ws-hint">用 *星号* 包裹动作或旁白，用 **双星号** 强调。对话页会按这里的文字开启第一次见面。</div>
           </div>
           <div class="ws-field">
-            <label>示例对话 <span class="opt">对话引擎会参考这些示范来贴合 TA 的口吻（最多 4 组）</span></label>
+            <span class="label" style="font-size:13px;color:var(--text-2);font-weight:600">示例对话 <span class="opt" style="font-size:11px;color:var(--faint);font-weight:400">对话引擎会参考这些示范来贴合 TA 的口吻（最多 4 组）</span></span>
             <div class="ws-ex-list" id="ws-ex-list">${examplesHtml()}</div>
             <div class="ws-ex-add"><button class="btn btn-ghost btn-sm" type="button" id="ws-ex-add" ${form.exampleDialog.length >= 4 ? 'disabled' : ''}>＋ 添加一组示例对话</button></div>
           </div>
           <div class="ws-field" style="margin-bottom:0">
-            <label>剧情开场分支 <span class="opt">剧情模式下的前几个行动选项（最多 3 条）</span></label>
+            <span class="label" style="font-size:13px;color:var(--text-2);font-weight:600">剧情开场分支 <span class="opt" style="font-size:11px;color:var(--faint);font-weight:400">剧情模式下的前几个行动选项（最多 3 条）</span></span>
             <div class="ws-row three" style="gap:8px">
               ${[0, 1, 2].map(i => `<input class="input ws-hook" data-hook="${i}" maxlength="40" placeholder="分支 ${i + 1}：例如，推开门看看里面有什么" value="${escAttr(form.storyHooks[i] || '')}" autocomplete="off" aria-label="剧情分支 ${i + 1}">`).join('')}
             </div>
@@ -641,6 +650,19 @@
     function doSave(publish, goChat) {
       stopAudition();
       if (!validate()) return;
+      // 会员席位限制（仅限制新建，不删除既有作品）
+      if (isNew && window.SY.membership) {
+        const lim = SY.membership.limits().agents;
+        const count = S.customAgents().length;
+        if (isFinite(lim) && count >= lim) {
+          const planName = SY.membership.planMeta(SY.membership.currentPlan()).name;
+          SY.membership.promptUpgrade({
+            title: '智能体席位已满',
+            message: '当前方案（' + U.esc(planName) + '）最多创建 <b>' + lim + '</b> 位智能体，你已有 ' + count + ' 位。<br>开通星玥会员可扩建到 20 位，神灵尊享不设上限。'
+          });
+          return;
+        }
+      }
       const wasPublished = !!form.published;
       const wasNew = isNew;
       const agent = buildAgent(publish);
@@ -863,6 +885,11 @@
       if (vp) {
         const p = VOICE_PRESETS.find(x => x.id === vp.dataset.voicePreset);
         if (p) {
+          if (voiceLocked(p)) {
+            if (window.SY.membership) SY.membership.promptUpgrade({ title: '会员专属声线「' + p.id + '」', message: '「' + U.esc(p.id) + '」是星玥会员 / 神灵尊享专属声线。开通会员后即可在工坊中选用，并解锁更多智能体席位与更长记忆。' });
+            else SY.ui.toast('会员专属声线，开通会员后可用', '', 2200);
+            return;
+          }
           form.voice = { pitch: p.pitch, rate: p.rate, timbre: p.id };
           stopAudition();
           paintVoiceBox(); paintPreview();

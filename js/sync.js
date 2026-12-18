@@ -20,12 +20,16 @@
   const CODE_RE = /^[A-Z0-9_-]{4,16}$/;
 
   /* ---------------- 本地设置与设备 ---------------- */
+  let syncEpoch = 0;   // 重置数据 / 退出互联 / 切换互联码时递增，使在途同步请求作废
   function getSyncState() {
-    return Object.assign({ code: '', auto: true, lastSyncAt: 0, lastRev: 0, accessUrl: '' }, S.get(LS_SYNC, {}));
+    const raw = S.get(LS_SYNC, {});
+    return Object.assign({ code: '', auto: true, lastSyncAt: 0, lastRev: 0, accessUrl: '' }, (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {});
   }
   function setSyncState(patch) {
-    const s = Object.assign(getSyncState(), patch);
+    const prev = getSyncState();
+    const s = Object.assign({}, prev, patch);
     S.set(LS_SYNC, s);
+    if (patch && Object.prototype.hasOwnProperty.call(patch, 'code') && patch.code !== prev.code) syncEpoch++;
     return s;
   }
   function device() {
@@ -89,6 +93,7 @@
       memories: S.get('memories', {}) || {},
       favorites: S.get('favorites', []) || [],
       profile: S.profile(),
+      membership: (window.SY && SY.membership && SY.membership.get) ? SY.membership.get() : S.get('membership', null),
       tombstones: getTomb()
     };
   }
@@ -160,7 +165,12 @@
     const lp = local.profile || {}, rp = remote.profile || {};
     const profile = ((rp.updatedAt || 0) > (lp.updatedAt || 0)) ? rp : lp;
 
-    return { agents: agents, conversations: cmap, memories: mmap, favorites: favs, profile: profile, tombstones: tombstones };
+    // 会员 / 月石 / 订单：整份状态按 updatedAt 取新（不做叠加，避免重复记账）
+    const lmem = local.membership || null, rmem = remote.membership || null;
+    let membership = lmem || rmem;
+    if (lmem && rmem) membership = ((Number(rmem.updatedAt) || 0) > (Number(lmem.updatedAt) || 0)) ? rmem : lmem;
+
+    return { agents: agents, conversations: cmap, memories: mmap, favorites: favs, profile: profile, membership: membership, tombstones: tombstones };
   }
 
   let applying = false;
@@ -172,12 +182,14 @@
       S.set('memories', snap.memories || {});
       S.set('favorites', snap.favorites || []);
       if (snap.profile && snap.profile.name) S.set('profile', Object.assign(S.profile(), snap.profile));
+      if (snap.membership && typeof snap.membership === 'object') S.set('membership', snap.membership);
       S.set(LS_TOMB, snap.tombstones || { agents: {}, conversations: {} });
       SY.emit('agents:change', { source: 'sync' });
       SY.emit('conversations:change', { source: 'sync' });
       SY.emit('memories:change', { source: 'sync' });
       SY.emit('favorites:change', { source: 'sync' });
       SY.emit('profile:change', S.profile());
+      SY.emit('membership:change', S.get('membership', null));
     } finally {
       applying = false;
     }
@@ -192,16 +204,23 @@
     const st = getSyncState();
     if (!st.code) return { ok: false, error: 'not_bound' };
     if (syncing) { queued = true; return { ok: false, queued: true }; }
+    const epoch = syncEpoch;
+    const codeStr = st.code;
+    // 每个 await 之后都要校验：期间若清空了数据、退出互联或更换了互联码，就直接放弃本次结果
+    const stale = () => epoch !== syncEpoch || getSyncState().code !== codeStr;
+    const cancelled = { ok: false, error: 'cancelled' };
     syncing = true;
     if (opts.manual) SY.emit('sync:busy', { busy: true });
     try {
       const d = device();
-      const code = encodeURIComponent(st.code);
+      const code = encodeURIComponent(codeStr);
       const r = await api('GET', '/api/sync/' + code + qsDevice());
+      if (stale()) return cancelled;
       if (r.status === 404) {
         // 云端还没有这组数据（例如刚创建）：把本机数据作为第 1 版上传
         const snap = snapshot();
         const created = await api('POST', '/api/sync/' + code, { rev: 0, device: d.id, dname: d.name, dtype: d.type, data: snap });
+        if (stale()) return cancelled;
         if (created.ok && created.json && created.json.ok) {
           setSyncState({ lastSyncAt: Date.now(), lastRev: created.json.rev, serverRev: created.json.rev });
           lastResult = { ok: true, mode: 'created', rev: created.json.rev, devices: created.json.devices || {}, updatedAt: created.json.updatedAt };
@@ -224,6 +243,7 @@
       let rev = remote.rev, devices = remote.devices || {}, updatedAt = remote.updatedAt || 0;
       if (needPush) {
         const p = await api('POST', '/api/sync/' + code, { rev: remote.rev, device: d.id, dname: d.name, dtype: d.type, data: merged });
+        if (stale()) return cancelled;
         if (p.ok && p.json && p.json.ok) {
           rev = p.json.rev; devices = p.json.devices || devices; updatedAt = p.json.updatedAt || Date.now();
         } else if (p.status === 409 && p.json && p.json.data) {
@@ -231,6 +251,7 @@
           const merged2 = mergeSnap(snapshot(), p.json.data);
           if (hashSnap(merged2) !== hashSnap(snapshot())) applySnapshot(merged2);
           const p2 = await api('POST', '/api/sync/' + code, { rev: p.json.rev, device: d.id, dname: d.name, dtype: d.type, data: merged2 });
+          if (stale()) return cancelled;
           if (p2.ok && p2.json && p2.json.ok) {
             rev = p2.json.rev; devices = p2.json.devices || devices; updatedAt = p2.json.updatedAt || Date.now();
           } else {
@@ -251,14 +272,25 @@
     } finally {
       syncing = false;
       if (opts.manual) SY.emit('sync:busy', { busy: false });
-      if (queued) { queued = false; setTimeout(() => { quietSync(); }, 500); }
+      if (queued) {
+        queued = false;
+        if (!stale()) setTimeout(() => { quietSync(); }, 500);
+      }
     }
   }
+
+  // 清空本机数据时：作废所有在途同步与排队任务，避免旧响应把数据「回填」回来
+  SY.on('store:reset', () => {
+    syncEpoch++;
+    queued = false;
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+  });
 
   function quietSync() {
     const st = getSyncState();
     if (!st.code || !st.auto || syncing) return;
     syncNow({}).then(res => {
+      if (res && res.error === 'cancelled') return;
       lastResult = res || lastResult;
       SY.emit('sync:change', res || {});
     });
@@ -284,6 +316,7 @@
   SY.on('memories:change', () => { if (!applying) scheduleSync(); });
   SY.on('favorites:change', () => { if (!applying) scheduleSync(); });
   SY.on('profile:change', () => { if (!applying) scheduleSync(); });
+  SY.on('membership:change', () => { if (!applying) scheduleSync(); });
 
   if (typeof window !== 'undefined') {
     window.addEventListener('focus', () => { if (document.visibilityState === 'visible') quietSync(); });
@@ -659,6 +692,7 @@
 
     async function manualSync() {
       if (busy) return;
+      if (syncing) { SY.ui.toast('正在同步中，请稍候…', '', 1600); return; }
       busy = true; paintStatus(); paintBind();
       const res = await syncNow({ manual: true });
       busy = false;
@@ -669,6 +703,8 @@
         SY.ui.toast(map[res.mode] || '同步完成', 'success');
       } else if (res && res.error === 'not_bound') {
         SY.ui.toast('尚未绑定互联码', 'error');
+      } else if (res && (res.queued || res.error === 'cancelled')) {
+        // 同步中 / 已被重置或退出互联取消：不误报失败
       } else {
         SY.ui.toast('同步失败：' + ((res && res.error) || '网络异常'), 'error', 2600);
       }
@@ -790,6 +826,8 @@
   }
 
   SY.router.register('sync', render, { title: '双端互联', nav: 'profile' });
+
+  SY.qrSvg = qrSvg;
 
   // 供其他模块调用
   SY.sync = {
