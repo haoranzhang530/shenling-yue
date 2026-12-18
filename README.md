@@ -1,25 +1,17 @@
-# Shenling Yue（神灵玥）· 智能体 AI 聊天应用官网
+# Shenling Yue（神灵玥）· 官方网站
 
-开放共创式智能体社区平台：与万千鲜活智能体缔结伙伴羁绊，也可以亲手塑造属于你的智能体。
+**在线访问：** https://haoranzhang530.github.io/shenling-yue/
 
-**在线体验：** https://haoranzhang530.github.io/shenling-yue/
-
-## 你可以在这里
-
-- 邂逅 14 位内置智能体：古风神明、玄幻异兽、故事 NPC、学习导师、知心好友、科幻未来与原创角色
-- 漫游共创社区，按分类、热度、最新或创作者筛选作品
-- 在智能体创作工坊定义形象、声线、人设、能力与行为逻辑
-- 进入沉浸式对话：剧情 / 自由交流、分支故事、记忆羁绊与声线朗读
-- 阅读《神灵玥》深度应用介绍
-- 打开「充值与会员」：三档方案、月石充值、Stripe 真实支付（需运行带后端的版本并配置密钥）、演示收银台（静态官网）/ 订单明细
-- 在「我的 → 双端互联」扫码在手机上打开连接：**USB 有线直连优先**，Wi-Fi / 公网回落；静态托管下为离线模式，可导出/导入备份
+- 官网首页（超全面深度设计）：`index.html` —— 角色图鉴、深度体验、多模态 AIGC、星玥会馆、下载专区、FAQ、更新日志
+- 网页版应用（免安装）：`app.html`（完整功能，含首页 / 社区 / 工坊 / 对话 / 会员 / 应用介绍 / 我的；静态托管下真实支付被禁用、双端互联为离线模式）
+- **安卓 APK 下载**（点击即浏览器下载）：`download/shenling-yue-v1.0.0.apk`（443 KB，Android 6.0+，离线可用）
+- 网页离线包：`download/shenling-yue-v1.0.0.zip`
+- 资源：`official.css` / `official.js` / `agents.js`（角色数据）/ `avatars/`（角色头像 SVG）/ `shots/`（真实应用截图）/ `css/` `js/`（网页版应用）
 
 ## 说明
 
-这是一个零依赖、无需构建的纯前端演示应用。当前对话由本地叙事引擎生成，不调用真实大模型 API；语音使用浏览器语音合成，角色形象由程序化 SVG 生成。接入真实模型 API 后可升级。
+这是一个零依赖、无需构建的纯前端演示应用，由主项目 `shenling-yue/official/build-site.sh` 生成并同步。当前对话由本地叙事引擎生成，不调用真实大模型 API；语音使用浏览器语音合成（APK 内为安卓系统 TTS），角色形象由程序化 SVG 生成；「充值与会员」在本仓库（静态官网）中为本地演示实现，不产生真实扣费（通过 `<meta name="sy-billing-disabled">` 明确关闭后端支付探测）。
 
-本仓库仅托管官网前端静态文件：
+双端同步 / USB 有线直连 / 可选真实支付（Stripe）需要在本机运行主项目内的 `server.py`；GitHub Pages 上「双端互联」显示为离线模式，可扫码打开、导出/导入 JSON 备份。
 
-- 双端同步 / USB 有线直连需要在本机运行项目内的 `server.py` 以提供 `/api/sync`、`/api/ping` 服务；GitHub Pages 上「双端互联」会显示为未连接，可扫码打开、导出/导入 JSON 备份。`server.py` 会自动探测 `rndis*/usb*/eth*` 并优先有线地址，也可在电脑执行 `adb reverse tcp:8080 tcp:8080`。
-- 「充值与会员」在本仓库（静态官网）中为本地演示实现，不产生真实扣费；项目完整版配置 `STRIPE_SECRET_KEY`、`STRIPE_WEBHOOK_SECRET`、`SY_PUBLIC_BASE_URL` 后，由 `billing.py` 创建 Stripe Checkout 订单并通过 Webhook 验签 / 服务端 verify 核验后发放会员与月石，前端自动切换到真实支付模式。
-- GitHub Pages 版本通过 `<meta name="sy-billing-disabled">` 明确关闭后端支付探测，普通体验不会产生真实扣费。
+APK 为演示自签名版本（v1/v2/v3），未上架应用商店；APK 内双端互联为离线模式、WebView 不支持语音输入。
