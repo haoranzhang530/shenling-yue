@@ -12,7 +12,7 @@
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const APK_URL = 'download/shenling-yue-v1.0.0.apk';
   const APK_NAME = 'shenling-yue-v1.0.0.apk';
-  const APK_SHA = '9318f59b706a24809d2d567a57a32bcb5832add9bd4a327802f3d0e2edeb4f8b';
+  const APK_SHA = 'ff5c5ec0fdcd154f2e0d98c7a4bfdbc073a5a79305ec2c0d0cb596d29f5768ba';
 
   /* ---------------- toast ---------------- */
   let toastTimer = null;

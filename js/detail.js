@@ -376,7 +376,7 @@
 
           '<section class="dt-notice">' +
             '<span aria-hidden="true">✦</span>' +
-            '<p>当前为本地演示版：对话由本地叙事 / 演绎引擎生成，并非真实大模型 API。<br>接入真实模型后，这里的相处体验可以被完整替换与升级。</p>' +
+            '<p>对话由真实大模型（本机 server.py 配置 DeepSeek 后）或离线演示引擎生成；严格模式失败会明确提示，不用本地引擎顶替。</p>' +
           '</section>' +
         '</aside>' +
       '</div>' +

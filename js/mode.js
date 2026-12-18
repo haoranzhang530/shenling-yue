@@ -352,7 +352,7 @@
             <li><b>自动切换</b>：在线模式时设备断网会自动切入离线模式；离线模式下设备网络恢复会自动切回在线模式；随时可以手动切换。</li>
             <li><b>你的数据</b>：两种模式共用同一份本机数据，切换不会丢失或清空。</li>
           </ul>
-          <div class="mode-note">当前对话仍由本地叙事引擎生成；在线模式开启的是联网服务，不是云端大模型。真实支付需配置 Stripe 后端。</div>
+          <div class="mode-note">真实大模型需要在线模式与本机 server.py 的 DeepSeek 配置；配置了真实模型的严格模式下，断网/失败会明确提示，不用本地引擎顶替。真实支付需配置 Stripe 后端。</div>
         </section>
       </div>
       <div class="mode-foot">Shenling Yue v${esc(version)} · 模式选择只在当前设备生效</div>

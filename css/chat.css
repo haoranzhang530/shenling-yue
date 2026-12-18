@@ -385,3 +385,6 @@ body:not(.immersive) .chat-back { display: none; }
 .chat-count { font-size: 11px; color: var(--muted); text-align: right; padding: 0 8px; margin-top: 4px; line-height: 1.5; }
 .chat-count.over { color: #ff9b9b; font-weight: 700; }
 .chat-count-limit { color: var(--muted); }
+
+/* 在线 AI 模型提示（已配置且在线时） */
+.chat-hint.is-llm b { color: var(--jade); }

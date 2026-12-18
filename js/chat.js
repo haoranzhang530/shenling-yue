@@ -1,11 +1,11 @@
 /* =========================================================
    沉浸式对话（流水 代关山实现）
    路由 #/chat/:id —— 全屏沉浸布局
-   - 本地叙事引擎：依据人设/规则/语气/口头禅/示例对话/能力/剧情钩子生成回复
+   - 真实大模型优先：由 server.py /api/chat 转发 DeepSeek（OpenAI 兼容）生成回复
    - 情绪识别、记忆提取与引用、剧情分支、自由交流、流式输出
    - 语音朗读（SY.voice）+ 语音输入（Web Speech Recognition，若浏览器支持）
    - 会话持久化、羁绊等级、记忆抽屉
-   ※ 本模块不调用任何真实大模型 API，界面明确标注「本地演绎 · 演示模式」
+   ※ 严格模式（配置真实模型）下失败/离线会明确提示，不再用本地模拟回复顶替
    ========================================================= */
 (function () {
   'use strict';
@@ -706,6 +706,21 @@
       return ack + pickFrom(pool, recent).replace('{act}', act());
     }
 
+    // 1.5 人味对话层（高优先级）：元对话（是不是真人）与明确闲聊请求（笑话 / 故事 / 夸夸 / 安慰 / 陪聊 / 唱歌）
+    const hctx = {
+      raw, t, agent, prof, style, fl, cat, nameMem, call, input, mode: input.mode,
+      pick: (k) => pick(k), act: () => act(), pickFrom: (pool) => pickFrom(pool, recent),
+      recent, history: input.history || [], userTurns: input.userTurns || 0,
+      detectEmotion: detectEmotion
+    };
+    const HE = window.SY && SY.humanEngine;
+    if (HE) {
+      const metaAns = HE.meta(hctx);
+      if (metaAns) return ack + metaAns;
+      const funAns = HE.fun(hctx);
+      if (funAns) return ack + funAns;
+    }
+
     // 2. 角色专属钩子（负面情绪优先：除非钩子本身就在处理情绪，否则先安慰）
     const emoPre = detectEmotion(t);
     const EMO_HOOK_RX = /累|难过|伤心|心情|不开心|烦|焦虑|压力|迷茫|委屈|做不好|失败|没用|自卑|哭|孤独|寂寞|慌|害怕/;
@@ -728,7 +743,7 @@
       const sc = bigramScore(raw, exs[i].q);
       if (sc > bestScore) { bestScore = sc; best = exs[i]; }
     }
-    if (best && bestScore >= 0.5 && raw.length >= 3) {
+    if (best && bestScore >= 0.5 && raw.length >= 4) {
       const ans = best.a || '';
       if (ans && !recent.some(r => r === hashShort(ans))) return ack + ans;
     }
@@ -745,6 +760,12 @@
         : `*${beat}* 你选择了「${clip(raw, 22)}」。`;
       const qs = ['接下来，你想往哪边走？', '你打算怎么做？', '要停下来看看四周，还是继续向前？', '这时候，你会先做什么？'];
       return ack + [intro, worldLine, seq].filter(Boolean).join('\n') + '\n' + pickFrom(qs, recent);
+    }
+
+    // 4.5 人味对话层：笑 / 附和 / 回指上一句 / 追问 / 表情（负面情绪仍优先走第 5 节；故事继续已在上方处理）
+    if (HE && !RX.askStory.test(raw)) {
+      const shortAns = HE.short(hctx);
+      if (shortAns) return ack + shortAns;
     }
 
     // 5. 情绪
@@ -767,6 +788,11 @@
     if (cat === '故事NPC' && (TOPIC.mystery.test(raw) || TOPIC.mysteryStory.test(raw))) {
       const ans = mysteryReply(agent, prof, recent, act, raw);
       if (ans) return ack + ans;
+    }
+    // 6.1 生活话题 / 观点征询（工作、感情、兴趣、今天发生的事、你觉得呢）——置于泛化的「今天/最近」日常话题与吃饭话题之前
+    if (HE) {
+      const topicAns = HE.topic(hctx);
+      if (topicAns) return ack + topicAns;
     }
     if (TOPIC.food.test(raw)) {
       const ans = foodReply(raw, cat, prof, recent, act);
@@ -805,7 +831,8 @@
       return ack + `*${act()}* ${tail} ${pick('ask')}`;
     }
 
-    // 8. 兜底：接住对方的话 + 角色提问
+    // 8. 兜底：接住对方的话 + 回指上一句 + 角色提问（人味对话层）
+    if (HE) return ack + HE.fallback(hctx);
     const quote = clip(raw.replace(/[。！？!?~～\s]+$/g, ''), 18);
     let out = `*${act()}* ${pick('reflect').replace('{q}', quote)}`;
     if (Math.random() < 0.55) out += ` ${pick(prof.style.warm)}`;
@@ -1041,6 +1068,8 @@
       </div>`;
 
     const pageEl = U.query('#chat-page', root);
+    const hintEl = U.query('.chat-hint', root);
+    const subEl = U.query('.chat-sub', root);
     const scrollEl = U.query('#chat-scroll', root);
     const msgsEl = U.query('#chat-msgs', root);
     const inputEl = U.query('#chat-input', root);
@@ -1208,6 +1237,29 @@
       musicBtn.setAttribute('aria-pressed', musicOn ? 'true' : 'false');
       musicBtn.title = musicOn ? '聊天音乐：开' : '聊天音乐：关';
     }
+    function paintEngineHint(cfg) {
+      if (!hintEl) return;
+      const off = !!(window.SY && SY.mode && SY.mode.isOffline && SY.mode.isOffline());
+      const required = !!(cfg && cfg.required) || !!(window.SY && SY.llm && SY.llm.peek && SY.llm.peek() && SY.llm.peek().required);
+      if (cfg && cfg.enabled && !off) {
+        hintEl.innerHTML = `<b class="jade">真实大模型${cfg.model ? ' · ' + U.esc(cfg.model) : ''}</b>：回复由本机 server.py 转发的真实大模型生成；请求失败会明确提示并保留你的消息，不再用本地叙事引擎顶替<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行</span>`;
+        hintEl.classList.add('is-llm');
+        if (subEl) subEl.innerHTML = `<span class="demo-dot"></span>真实大模型${cfg.model ? ' · ' + U.esc(cfg.model) : ''}<span class="sub-extra"> · 本机 server.py 转发</span>`;
+      } else if (required) {
+        hintEl.innerHTML = `<b>真实大模型未连接</b>：请保留在线模式并检查本机 serve.sh 的 SY_LLM_API_KEY / 网络；本次不会用本地模拟回复顶替<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行</span>`;
+        hintEl.classList.remove('is-llm');
+        if (subEl) subEl.innerHTML = `<span class="demo-dot"></span>真实大模型未连接<span class="sub-extra"> · 请检查 serve.sh 与网络</span>`;
+      } else {
+        hintEl.innerHTML = `<b>本地演绎 · 演示模式</b>：回复由本地叙事引擎生成，并非真实大模型输出<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行</span>`;
+        hintEl.classList.remove('is-llm');
+        if (subEl) subEl.innerHTML = `<span class="demo-dot"></span>本地演绎 · 演示模式<span class="sub-extra"> · 不调用真实大模型</span>`;
+      }
+    }
+    function refreshEngine() {
+      if (!(window.SY && SY.llm && SY.llm.config)) return;
+      if (SY.mode && SY.mode.isOffline && SY.mode.isOffline()) { paintEngineHint(SY.llm.peek ? SY.llm.peek() : null); return; }
+      try { SY.llm.config().then(cfg => { if (!destroyed) paintEngineHint(cfg); }, () => {}); } catch (e) {}
+    }
 
     /* ---- 生成与流式输出 ---- */
     function recentReplies() {
@@ -1229,6 +1281,100 @@
       }
     }
 
+    function finishReply(rowEl, reply, engineInfo, beforeBond, opts) {
+      if (destroyed || !document.body.contains(rowEl)) return;
+      const msg = { id: rowEl.dataset.id, role: 'assistant', text: reply, ts: Date.now() };
+      if (engineInfo && engineInfo.engine === 'llm') { msg.engine = 'llm'; if (engineInfo.model) msg.model = engineInfo.model; }
+      streamReply(rowEl, reply, () => {
+        rowEl.classList.remove('is-typing');
+        conv.messages.push(msg);
+        saveConv();
+        setBusy(false);
+        const afterBond = paintBond();
+        if (afterBond.level > beforeBond.level) {
+          const note = { id: U.uid('n'), role: 'note', cls: 'jade', text: `✦ 羁绊加深 · 升到 Lv.${afterBond.level}「${afterBond.name}」`, ts: Date.now() };
+          conv.messages.push(note);
+          saveConv();
+          appendMsg(note);
+          SY.ui.toast(`羁绊加深：Lv.${afterBond.level} · ${afterBond.name}`, 'success', 2400);
+        }
+        paintBranches();
+        toBottom(false);
+        if (ttsOn) speakMessage(msg.text, msg.id);
+        if (!opts.keepFocus) { try { inputEl.focus({ preventScroll: true }); } catch (e) {} }
+        scheduleProactiveIdle();
+      });
+    }
+    function modelErrorText(code) {
+      const map = {
+        offline: '当前处于离线模式，真实大模型需要联网',
+        llm_not_configured: '服务端尚未配置真实大模型（SY_LLM_API_KEY）',
+        not_configured: '服务端尚未配置真实大模型（SY_LLM_API_KEY）',
+        llm_auth: '模型服务鉴权失败，请检查服务端密钥',
+        llm_billing: '模型服务账户余额不足',
+        llm_rate_limited: '模型服务请求繁忙，请稍后再试',
+        llm_timeout: '模型响应超时',
+        llm_unreachable: '无法连接模型服务',
+        llm_upstream_error: '模型服务返回错误',
+        llm_empty: '模型没有返回内容',
+        network: '连接服务端失败',
+        static: '静态页面没有连接本机服务端'
+      };
+      return map[code || ''] || '请求失败，请稍后再试';
+    }
+    function finishModelFailure(rowEl, code, opts) {
+      if (destroyed || !document.body.contains(rowEl)) return;
+      rowEl.remove();
+      const note = {
+        id: U.uid('n'), role: 'note', cls: 'plain', ts: Date.now(),
+        text: '⚠ 真实大模型暂不可用：' + modelErrorText(code) + '。你的消息已保留；请检查本机 serve.sh 与网络后再试，本次不会用本地模拟回复顶替。'
+      };
+      conv.messages.push(note);
+      saveConv();
+      appendMsg(note);
+      setBusy(false);
+      paintBranches();
+      toBottom(false);
+      if (!(opts && opts.keepFocus)) { try { inputEl.focus({ preventScroll: true }); } catch (e) {} }
+      scheduleProactiveIdle();
+    }
+    /* 真实大模型优先；配置了真实模型时失败直接提示，不再回退本地叙事引擎 */
+    function requestReply(rowEl, text, remembered, beforeBond, opts) {
+      const local = () => finishReply(rowEl, generateReply(text, remembered), { engine: 'local' }, beforeBond, opts);
+      if (!(window.SY && SY.llm && SY.llm.config)) { local(); return; }
+      const go = (cfg) => {
+        if (destroyed) return;
+        const required = !!(cfg && cfg.required);
+        const offline = !!(SY.mode && SY.mode.isOffline && SY.mode.isOffline());
+        if (!cfg || !cfg.enabled) {
+          if (required) { finishModelFailure(rowEl, offline ? 'offline' : 'llm_not_configured', opts); return; }
+          local(); return;
+        }
+        if (offline) {
+          if (required) { finishModelFailure(rowEl, 'offline', opts); return; }
+          local(); return;
+        }
+        const history = conv.messages.filter(m => m.role === 'user' || m.role === 'assistant');
+        const userTurns = history.filter(m => m.role === 'user').length;
+        SY.llm.reply({
+          agent: agent, mode: conv.mode, userTurns: userTurns,
+          memories: S.memories(agent.id), history: history, userText: text
+        }).then(res => {
+          if (destroyed) return;
+          if (res && res.ok && res.text) finishReply(rowEl, res.text, { engine: 'llm', model: res.model }, beforeBond, opts);
+          else finishModelFailure(rowEl, res && res.error, opts);
+        }, () => { if (!destroyed) finishModelFailure(rowEl, 'network', opts); });
+      };
+      try {
+        SY.llm.config().then(go, () => {
+          if (destroyed) return;
+          const peek = SY.llm.peek && SY.llm.peek();
+          if (peek && peek.required) finishModelFailure(rowEl, 'network', opts);
+          else local();
+        });
+      } catch (e) { local(); }
+    }
+
     function streamReply(rowEl, text, done) {
       const bubble = U.query('.chat-bubble', rowEl);
       const meta = U.query('.chat-meta', rowEl);
@@ -1240,7 +1386,7 @@
       };
       if (reduce || text.length < 4) { finish(); return; }
       const chars = Array.from(text);
-      const step = chars.length > 160 ? 3 : chars.length > 80 ? 2 : 1;
+      const step = chars.length > 600 ? 8 : chars.length > 240 ? 5 : chars.length > 120 ? 3 : chars.length > 60 ? 2 : 1;
       let i = 0;
       const tick = () => {
         i = Math.min(chars.length, i + step);
@@ -1248,7 +1394,7 @@
         toBottom(false);
         if (i >= chars.length) { clearI(iv); finish(); }
       };
-      const iv = setI(tick, 24);
+      const iv = setI(tick, chars.length > 240 ? 14 : 24);
       tick();
     }
 
@@ -1262,16 +1408,23 @@
       const prof = voiceProfile(agent);
       const act = pickFrom(prof.acts, []);
       const hooks = agent.storyHooks || [];
+      const prevUser = conv.messages.filter(m => m.role === 'user').slice(-1)[0];
+      const prevQuote = prevUser ? clip(stripDecor(prevUser.text), 16).replace(/…$/, '') : '';
+      const hasPrev = !!(prevQuote && prevQuote.length >= 4);
       if (reason === 'reopen') {
         if (conv.mode === 'story' && hooks.length) {
           const hook = hooks[Math.floor(Math.random() * hooks.length)];
           return `*${act}* 你回来了。上次的故事还停在半路呢——「${hook}」？要不要接着往下走？`;
         }
-        const reopen = ['你回来了。我刚还在想，你上次说到一半的话，后来怎么样了？', '等你好一会儿了——进来坐，今天想从哪里聊起？', '刚刚还在想你。你不在的时候，这里安静得有点不习惯。'];
+        const reopen = (hasPrev ? ['你回来了。上次你说到「' + prevQuote + '」，后来怎么样了？'] : [])
+          .concat(['你回来了。我刚还在想，你上次说到一半的话，后来怎么样了？', '等你好一会儿了——进来坐，今天想从哪里聊起？', '刚刚还在想你。你不在的时候，这里安静得有点不习惯。']);
         return `*${act}* ${pickFrom(reopen, [])}`;
       }
       if (conv.mode === 'story' && hooks.length && Math.random() < 0.5) {
         return `*${act}* 故事还停在半路呢。要不要继续——「${hooks[Math.floor(Math.random() * hooks.length)]}」？`;
+      }
+      if (hasPrev && Math.random() < 0.5) {
+        return `*${act}* 忽然想起你上次说的「${prevQuote}」……后来呢？`;
       }
       const idle = ['在忙吗？……没什么事，就是忽然想起你，想问问你今天过得怎么样。', '刚刚安静了一会儿，忽然觉得少点什么——原来是少你的一句话。', '如果现在不忙的话，陪我说说话吧？故事也好、琐事也好，我都想听。', '嘿，我在。今天有没有什么想记下来的小事？'];
       return `*${act}* ${pickFrom(idle, [])}`;
@@ -1284,6 +1437,22 @@
         if (!busy && !destroyed && !document.hidden) sendProactive('idle');
       }, 45000);
     }
+    function finishProactive(rowEl, text, engineInfo) {
+      if (destroyed || !document.body.contains(rowEl)) return;
+      const msg = { id: rowEl.dataset.id, role: 'assistant', text: text, ts: Date.now(), proactive: true };
+      if (engineInfo && engineInfo.engine === 'llm') { msg.engine = 'llm'; if (engineInfo.model) msg.model = engineInfo.model; }
+      streamReply(rowEl, text, () => {
+        rowEl.classList.remove('is-typing');
+        conv.messages.push(msg);
+        saveConv();
+        setBusy(false);
+        paintBond();
+        paintBranches();
+        toBottom(false);
+        if (ttsOn) speakMessage(msg.text, msg.id);
+        scheduleProactiveIdle();
+      });
+    }
     function sendProactive(reason) {
       if (destroyed || busy) return false;
       if (S.settings().proactiveMsg === false) {
@@ -1291,8 +1460,7 @@
         return false;
       }
       clearProactive();
-      const text = proactiveText(reason || 'idle');
-      if (!text) return false;
+      const why = reason || 'idle';
       ensureMusic();
       setBusy(true);
       const rowEl = appendHtml(`<div class="chat-row assistant is-typing" data-id="${U.esc(U.uid('m'))}">
@@ -1300,20 +1468,54 @@
         <div class="chat-col"><div class="chat-bubble"><span class="chat-typing"><i></i><i></i><i></i></span></div></div>
       </div>`);
       toBottom(false);
-      setT(() => {
-        const msg = { id: rowEl.dataset.id, role: 'assistant', text: text, ts: Date.now(), proactive: true };
-        streamReply(rowEl, text, () => {
-          rowEl.classList.remove('is-typing');
-          conv.messages.push(msg);
-          saveConv();
+      const finishLocal = () => {
+        if (destroyed) return;
+        const text = proactiveText(why);
+        if (!text) {
+          rowEl.remove();
           setBusy(false);
-          paintBond();
-          paintBranches();
-          toBottom(false);
-          if (ttsOn) speakMessage(msg.text, msg.id);
           scheduleProactiveIdle();
+          return;
+        }
+        finishProactive(rowEl, text, { engine: 'local' });
+      };
+      const failQuiet = () => {
+        if (destroyed) return;
+        rowEl.remove();
+        setBusy(false);
+        scheduleProactiveIdle();
+      };
+      if (!(window.SY && SY.llm && SY.llm.config)) { setT(finishLocal, 700); return true; }
+      const go = (cfg) => {
+        if (destroyed) return;
+        const offline = !!(SY.mode && SY.mode.isOffline && SY.mode.isOffline());
+        if (!cfg || !cfg.enabled || offline) {
+          if (cfg && cfg.required) failQuiet(); else setT(finishLocal, 700);
+          return;
+        }
+        const history = conv.messages.filter(m => m.role === 'user' || m.role === 'assistant');
+        const userTurns = history.filter(m => m.role === 'user').length;
+        SY.llm.reply({
+          agent: agent, mode: conv.mode, userTurns: userTurns, memories: S.memories(agent.id),
+          history: history, proactive: true,
+          userText: '（此刻没有新的用户消息。请以角色身份，主动发一条简短、自然、有温度的消息，承接你们上一次对话；不要解释这条提示。）'
+        }).then(res => {
+          if (destroyed) return;
+          if (res && res.ok && res.text) finishProactive(rowEl, res.text, { engine: 'llm', model: res.model });
+          else if (cfg.required) failQuiet();
+          else setT(finishLocal, 300);
+        }, () => {
+          if (destroyed) return;
+          if (cfg.required) failQuiet(); else setT(finishLocal, 300);
         });
-      }, 700);
+      };
+      try {
+        SY.llm.config().then(go, () => {
+          if (destroyed) return;
+          const peek = SY.llm.peek && SY.llm.peek();
+          if (peek && peek.required) failQuiet(); else setT(finishLocal, 700);
+        });
+      } catch (e) { setT(finishLocal, 700); }
       return true;
     }
 
@@ -1383,27 +1585,8 @@
 
       const thinkMs = 420 + Math.min(900, text.length * 16) + Math.random() * 320;
       setT(() => {
-        const reply = generateReply(text, remembered);
-        const msg = { id: rowEl.dataset.id, role: 'assistant', text: reply, ts: Date.now() };
-        streamReply(rowEl, reply, () => {
-          rowEl.classList.remove('is-typing');
-          conv.messages.push(msg);
-          saveConv();
-          setBusy(false);
-          const afterBond = paintBond();
-          if (afterBond.level > beforeBond.level) {
-            const note = { id: U.uid('n'), role: 'note', cls: 'jade', text: `✦ 羁绊加深 · 升到 Lv.${afterBond.level}「${afterBond.name}」`, ts: Date.now() };
-            conv.messages.push(note);
-            saveConv();
-            appendMsg(note);
-            SY.ui.toast(`羁绊加深：Lv.${afterBond.level} · ${afterBond.name}`, 'success', 2400);
-          }
-          paintBranches();
-          toBottom(false);
-          if (ttsOn) speakMessage(msg.text, msg.id);
-          if (!opts.keepFocus) { try { inputEl.focus({ preventScroll: true }); } catch (e) {} }
-          scheduleProactiveIdle();
-        });
+        if (destroyed) return;
+        requestReply(rowEl, text, remembered, beforeBond, opts);
       }, thinkMs);
     }
 
@@ -1667,6 +1850,7 @@
     paintCount();
     updateSend();
     toBottom(true);
+    refreshEngine();
     if (SY.cache && SY.cache.put) SY.cache.put('last_chat', { agentId: agent.id });
 
     // 聊天音乐：默认开启；浏览器要求用户手势后才能出声，因此首次点击/按键时启动
@@ -1674,6 +1858,8 @@
     pageEl.addEventListener('pointerdown', onFirstGesture);
     pageEl.addEventListener('keydown', onFirstGesture);
     ensureMusic();
+    const offModeEvt = SY.on('mode:change', refreshEngine);
+    const offLlmEvt = SY.on('llm:change', refreshEngine);
 
     // 带入开场白（来自详情页剧情钩子）
     let pending = (ctx.query && ctx.query.prompt) ? String(ctx.query.prompt) : '';
@@ -1699,6 +1885,7 @@
     return function cleanup() {
       destroyed = true;
       clearProactive();
+      try { offModeEvt(); offLlmEvt(); } catch (e) {}
       timers.forEach(id => clearTimeout(id)); timers.clear();
       intervals.forEach(id => clearInterval(id)); intervals.clear();
       try { if (recog) recog.abort(); } catch (e) {}

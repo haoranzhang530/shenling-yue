@@ -151,9 +151,9 @@
       <div class="pf-note">
         <b>关于这个版本</b>
         <ul>
-          <li>当前是<strong>离线前端演示版</strong>（v${U.esc(SY.data.app.version)}）：所有智能体对话由本地叙事/演绎引擎生成，并非真实大模型输出。</li>
+          <li>当前版本（v${U.esc(SY.data.app.version)}）：<strong>本机 server.py 配置 DeepSeek 后，对话由真实大模型生成</strong>；未配置的静态/离线演示环境才使用本地演示引擎。</li>
           <li>默认情况下，你的资料、自建智能体、对话与记忆只保存在本机浏览器 localStorage，不会上传到任何服务器；仅当你主动开启「双端互联」时，数据才会同步到你指定的互联服务（server.py 或同一互联码的设备），不经过任何第三方。</li>
-          <li>接入真实大模型、语音与视觉生成 API 后，可替换演绎引擎，获得完整的 AIGC 体验。</li>
+          <li>真实模型密钥只存在服务端；静态官网/APK 不会携带密钥。语音与视觉生成可继续扩展接入云端 API。</li>
         </ul>
       </div>
       <div class="mt-2 row wrap">

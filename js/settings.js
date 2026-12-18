@@ -1084,7 +1084,7 @@
           <a class="btn btn-ghost" href="#/about">完整应用介绍</a>
           <a class="btn btn-ghost" href="https://haoranzhang530.github.io/shenling-yue/" target="_blank" rel="noopener">访问官方网站 ↗</a>
         </div>
-        <div class="st-hint" style="margin-top:10px">诚实说明：当前为离线演示版，对话由本地叙事引擎生成，不调用真实大模型 API；语音使用浏览器合成 / 安卓系统 TTS；充值演示不产生真实扣费。</div>
+        <div class="st-hint" style="margin-top:10px">诚实说明：本机 server.py 配置 DeepSeek 后对话由真实大模型生成；静态/离线演示才保留本地引擎。语音使用浏览器合成 / 安卓系统 TTS；充值演示不产生真实扣费。</div>
       </div>`;
   }
   function bindAbout(root) {

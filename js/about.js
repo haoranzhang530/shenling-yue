@@ -101,9 +101,9 @@
 
     const faqs = [
       ['这个版本可以做什么？', '这是一个完整的离线前端演示应用：可以浏览 14 位内置智能体、在首页邂逅与搜索、在社区与详情页查看档案、在工坊亲手创作并发布自己的智能体、在沉浸式对话页体验剧情/自由交流、分支故事、语音朗读与记忆羁绊，还能在「我的」里管理对话、收藏与记忆。'],
-      ['对话是真实的大模型生成的吗？', '不是。<b>当前是离线前端演示版</b>，不调用任何真实大模型 API。回复由 <code>js/chat.js</code> 中的本地叙事引擎生成：它读取智能体的人设、说话规则、语气、口头禅、示例对话、特殊能力和剧情钩子，再结合情绪识别、关键词匹配与你告诉过它的记忆，组合出贴合角色的中文回应。聊天界面与「我的 → 设置」都明确标注了「本地演绎 · 演示模式」。'],
-      ['接入真实大模型需要改哪里？', '只需替换回复生成函数：把 <code>generateReply()</code> 改为调用真实 LLM 的流式接口，在系统提示中带上 <code>agent.persona / rules / exampleDialog</code>，并把 <code>SY.store.memories(agentId)</code> 注入上下文；语音可替换为语音合成 API，头像可替换为图像生成 API。界面、数据层与记忆结构都不需要改动。'],
-      ['我的数据会被上传吗？', '默认不会。个人资料、自建智能体、对话、记忆与收藏保存在本机浏览器的 localStorage（键前缀 <code>sy_</code>），不会上传到任何第三方服务器。只有当你主动开启「双端互联」时，数据才会同步到你指定的互联服务（项目自带的 <code>server.py</code>，本机或同一互联码的设备之间）。你可以在「我的 → 设置 → 清除本机所有数据」一键清空。'],
+      ['对话是真实的大模型生成的吗？', '<b>本机运行 <code>server.py</code> 并配置 DeepSeek 密钥（<code>SY_LLM_API_KEY</code>）后，由真实大模型生成</b>，聊天页顶部会明确标注「真实大模型 · 模型名」，密钥只在服务端、浏览器拿不到。在配置了真实模型的严格环境里，失败或离线会明确提示并保留你的消息，<b>不再用本地叙事引擎顶替</b>。只有未配置模型、静态官网或 APK 的离线演示环境才保留本地演示回复，并如实标注「本地演绎 · 演示模式」。'],
+      ['接入真实大模型需要改哪里？', '已内置真实模型网关：在运行 <code>server.py</code> 的环境设置 <code>SY_LLM_API_KEY</code>（默认 <code>SY_LLM_PROVIDER=deepseek</code>、<code>SY_LLM_BASE_URL=https://api.deepseek.com</code>、<code>SY_LLM_MODEL=deepseek-chat</code>）后，在线模式下的对话会经 <code>/api/chat</code> 调用 DeepSeek <code>/chat/completions</code>（OpenAI 兼容）。<code>serve.sh</code> 会自动读取本机 <code>deploy/llm.env</code> 的配置，密钥不会进入前端或发布包。仍兼容 <code>SY_LLM_PROVIDER=anthropic</code> 的 Anthropic Messages API 配置。人设系统提示由 <code>SY.llm.buildSystem()</code> 生成（含人设、示例对话、长期记忆、诚实与安全边界）。'],
+      ['我的数据会被上传吗？', '默认不会。个人资料、自建智能体、对话、记忆与收藏保存在本机浏览器的 localStorage（键前缀 <code>sy_</code>），不会上传到任何第三方服务器。只有当你主动开启「双端互联」时，数据才会同步到你指定的互联服务（项目自带的 <code>server.py</code>，本机或同一互联码的设备之间）；只有当你自行配置并启用在线 AI 模型且处于在线模式时，对话内容才会发送给你配置的模型服务商用于生成回复（密钥只在服务端）。你可以在「我的 → 设置 → 清除本机所有数据」一键清空。'],
       ['语音和角色形象是怎么来的？', '语音朗读使用浏览器自带的语音合成（SpeechSynthesis），并按每个智能体的音高、语速设定调校；语音输入使用浏览器的语音识别能力（Chrome / Edge 支持较好，不支持时会给出提示）。角色形象由程序化 SVG 生成：9 套配色 × 6 种主题 × 4 种发型 × 5 种肤色，附星点、光环与名字印章，由名字或种子确定，无需任何图片资源。'],
       ['青少年可以放心使用吗？', '可以，但需要合理引导。智能体聊天有助于提升表达、整理思路、提供安全的试错空间；同时请遵循「使用注意」中的四条建议：明确 AI 的辅助定位、保护个人隐私、合理控制使用时间、保持理性判断，必要时请老师、家长或专业人士一起把关。']
     ];
@@ -122,7 +122,7 @@
             </div>
             <div class="ab-hero-meta">
               <span>语言 · 声音 · 视觉 多模态 AIGC</span><span class="dot"></span>
-              <span>离线前端演示版 · 本地演绎</span><span class="dot"></span>
+              <span>本机 server.py 可接入 DeepSeek 真实大模型</span><span class="dot"></span>
               <span>v${U.esc(SY.data.app.version)}</span>
             </div>
           </div>
@@ -210,7 +210,7 @@
               <span class="k">LANGUAGE MODEL · 语言大模型</span>
               <h3>稳定的人设，连贯的性格</h3>
               <p>赋予智能体稳定的人设记忆、细腻情绪感知与连贯的性格表达，不会轻易崩坏人设（OOC）。多轮对话中保持上下文，回应贴合角色身份与你们的共同经历。</p>
-              <div class="ab-honest"><b>演示版实现：</b>本地叙事 / 演绎引擎——根据人设、规则、语气、示例对话与记忆生成回复，支持情绪识别与流式输出。</div>
+              <div class="ab-honest"><b>实现：</b>本机配置 DeepSeek 后由真实大模型生成；未配置/静态演示保留本地演示引擎。支持人设、情绪识别与流式输出。</div>
             </div>
             <div class="ab-card gold ab-model-card">
               <div class="bars" aria-hidden="true"><i style="height:30%"></i><i style="height:85%"></i><i style="height:45%"></i><i style="height:70%"></i><i style="height:35%"></i><i style="height:95%"></i><i style="height:60%"></i><i style="height:80%"></i></div>
@@ -345,7 +345,7 @@
             <a class="btn btn-gold btn-lg" href="#/workshop">${IC.pen} 塑造新的神灵</a>
             <a class="btn btn-ghost btn-lg" href="#/community">逛逛共创社区</a>
           </div>
-          <div class="ab-fine">《Shenling Yue》智能体 AI 聊天 · 深度完整版应用介绍 · v${U.esc(SY.data.app.version)}<br>当前为离线前端演示版：对话由本地叙事引擎演绎，语音与角色形象由浏览器能力与程序化生成实现；接入真实大模型 API 后可升级为完整 AIGC 体验。</div>
+          <div class="ab-fine">《Shenling Yue》智能体 AI 聊天 · 深度完整版应用介绍 · v${U.esc(SY.data.app.version)}<br>本机 server.py 配置 DeepSeek 后对话由真实大模型生成（严格模式失败不回退本地）；静态/离线演示保留本地引擎。语音与角色形象由浏览器能力与程序化生成实现。</div>
         </section>
       </div>`;
 
