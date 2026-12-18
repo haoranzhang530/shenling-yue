@@ -321,3 +321,24 @@ a.st-row:hover, button.st-row:hover { background: rgba(255, 255, 255, 0.045); }
 .oauth-sheet-apple { --oauth: #e5e7eb; }
 .oauth-item[data-provider="apple"] .oauth-ico { --oauth: #e5e7eb; background: rgba(229, 231, 235, 0.12); }
 .oauth-item[data-provider="phone"] .oauth-ico { --oauth: var(--jade); background: rgba(70, 227, 198, 0.12); }
+
+/* ---------- 消息漫游页（星野式 60 / 120 / 180 天卡片） ---------- */
+.roam-cards { display: flex; flex-direction: column; gap: 12px; margin-bottom: 10px; }
+.roam-card { position: relative; padding: 16px 18px 14px; border-radius: 20px; border: 1px solid var(--line); background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02)); overflow: hidden; }
+.roam-card.roam-free { background: linear-gradient(160deg, #17181d, #121318); }
+.roam-card.roam-moon { background: radial-gradient(420px 160px at 88% 10%, rgba(154, 168, 255, 0.24), transparent 70%), linear-gradient(160deg, #171b2e, #10131f); border-color: rgba(154, 168, 255, 0.24); }
+.roam-card.roam-star { background: radial-gradient(460px 180px at 86% 12%, rgba(210, 140, 255, 0.28), transparent 70%), linear-gradient(160deg, #251530, #140f1e); border-color: rgba(214, 160, 255, 0.28); }
+.roam-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.roam-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
+.roam-status { font-size: 12px; font-weight: 700; color: var(--muted); }
+.roam-status.ok { color: #f3d48f; }
+.roam-go { display: inline-flex; align-items: center; justify-content: center; padding: 6px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 800; text-decoration: none; color: #2a1b08; background: linear-gradient(100deg, #f6e0b4, #f3c9f0); }
+.roam-go:hover { filter: brightness(1.05); }
+.roam-big { display: flex; align-items: baseline; gap: 6px; margin: 26px 0 12px; }
+.roam-big b { font-size: 40px; line-height: 1; font-weight: 800; letter-spacing: -.01em; color: #fff; }
+.roam-big span { font-size: 15px; color: rgba(255, 255, 255, 0.78); }
+.roam-card-foot { font-size: 11.5px; color: var(--muted); }
+.roam-explain { margin: 2px 4px 14px; font-size: 12px; line-height: 1.85; color: var(--muted); text-align: center; }
+.roam-sync-wrap { display: flex; justify-content: center; padding: 8px 0 6px; }
+.roam-sync { border: 0; background: transparent; color: var(--muted); font-size: 12.5px; padding: 8px 14px; border-radius: 10px; cursor: pointer; font-family: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.roam-sync:hover { color: var(--text); }

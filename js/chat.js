@@ -2076,6 +2076,65 @@
       }
     });
 
+    /* ---- 长按 / 右键消息：我的消息 → 撤回；智能体消息 → 回溯 / 重说 / 修改 / 删除 ---- */
+    function openMsgSheet(row) {
+      if (!row) return;
+      const id = row.dataset.id;
+      const idx = conv.messages.findIndex(m => m.id === id);
+      if (idx < 0) return;
+      const msg = conv.messages[idx];
+      const clickAct = (a) => setTimeout(() => { const b = U.query(`button[data-act="${a}"][data-id="${id}"]`, msgsEl); if (b) b.click(); }, 30);
+      if (msg.role === 'user') {
+        const after = conv.messages.length - idx - 1;
+        SY.ui.modal({
+          title: '撤回对话',
+          body: `<p>撤回你发送的这条消息${after > 0 ? '及其后的 ' + after + ' 条对话' : ''}？撤回后不可恢复。</p><p class="sc-info-note" style="margin-top:8px">长按智能体回复可进行【回溯】；每条消息下方也提供操作按钮。</p>`,
+          actions: [
+            { label: '取消', kind: 'ghost' },
+            { label: '撤回', kind: 'danger', onClick() { clickAct('withdraw'); } }
+          ]
+        });
+        return;
+      }
+      if (msg.role !== 'assistant') return;
+      SY.ui.modal({
+        title: '回溯对话',
+        body: `<p>对这条回复：可「回溯」到此处（移除其后全部消息），也可以重说、修改或删除。</p>`,
+        actions: [
+          { label: '取消', kind: 'ghost' },
+          { label: '回溯', kind: 'primary', onClick() { clickAct('rewind'); } },
+          { label: '重说', kind: 'ghost', onClick() { clickAct('regen'); } },
+          { label: '修改', kind: 'ghost', onClick() { clickAct('edit'); } },
+          { label: '删除', kind: 'danger', onClick() { clickAct('del'); } }
+        ]
+      });
+    }
+    (function bindMsgLongPress() {
+      let timer = null, startX = 0, startY = 0, fired = false;
+      function clear() { if (timer) { clearTimeout(timer); timer = null; } }
+      msgsEl.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const t = e.target.closest('.chat-row.user, .chat-row.assistant');
+        if (!t || e.target.closest('button')) return;
+        fired = false; startX = e.clientX || 0; startY = e.clientY || 0;
+        clear();
+        timer = setT(() => { timer = null; fired = true; openMsgSheet(t); }, 520);
+      });
+      msgsEl.addEventListener('pointermove', e => {
+        if (!timer) return;
+        if (Math.abs((e.clientX || 0) - startX) > 12 || Math.abs((e.clientY || 0) - startY) > 12) clear();
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => msgsEl.addEventListener(ev, () => clear()));
+      msgsEl.addEventListener('contextmenu', e => {
+        const t = e.target.closest('.chat-row.user, .chat-row.assistant');
+        if (!t) return;
+        e.preventDefault();
+        if (fired) { fired = false; return; }
+        clear();
+        openMsgSheet(t);
+      });
+    })();
+
     function onKey(e) {
       if (e.key === 'Escape') {
         if (drawerEls) { closeDrawer(); return; }

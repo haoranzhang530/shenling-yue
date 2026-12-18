@@ -235,7 +235,10 @@
   /* =========================================================
      消息漫游（60 天）
      ========================================================= */
-  function roamCutoff() { return Date.now() - ROAMING_DAYS * DAY; }
+  function roamDays() {
+    return (window.SY && SY.membership && typeof SY.membership.roamingDays === 'function') ? SY.membership.roamingDays() : ROAMING_DAYS;
+  }
+  function roamCutoff() { return Date.now() - roamDays() * DAY; }
   function roamStats() {
     const all = S.conversations();
     const cutoff = roamCutoff();
@@ -505,7 +508,7 @@
         <a class="st-row" href="#/settings/blacklist"><span class="st-main st-label">黑名单管理</span>${blList().length ? `<span class="st-val">${blList().length} 人</span>` : ''}<span class="st-chev">${IC.chev}</span></a>
       </div>
       <div class="st-group" role="group" aria-label="消息漫游">
-        <a class="st-row" href="#/settings/roaming"><span class="st-main st-label">消息漫游</span><span class="st-val"><span class="st-badge-new">New</span>${ROAMING_DAYS}天</span><span class="st-chev">${IC.chev}</span></a>
+        <a class="st-row" href="#/settings/roaming"><span class="st-main st-label">消息漫游</span><span class="st-val"><span class="st-badge-new">New</span>${roamDays()}天</span><span class="st-chev">${IC.chev}</span></a>
       </div>
       <div class="st-group" role="group" aria-label="账号与存储">
         <a class="st-row" href="#/settings/permissions"><span class="st-main st-label">系统权限</span><span class="st-chev">${IC.chev}</span></a>
@@ -662,17 +665,32 @@
   /* ---------- 子面板：消息漫游 ---------- */
   function panelRoaming() {
     const st = roamStats();
+    const days = roamDays();
+    const cur = (window.SY && SY.membership) ? SY.membership.currentPlan() : 'free';
+    const tiers = [
+      { key: 'free', name: '默认', days: 60, active: cur === 'free', desc: '所有旅人默认享有 · 始终生效' },
+      { key: 'moon', name: '星月卡', days: 120, active: cur === 'star', desc: '星月卡特权 · 从当日起记录更多聊天记录', href: '#/starcards?tier=moon' },
+      { key: 'star', name: '星辰卡', days: 180, active: cur === 'divine', desc: '星辰卡特权 · 最长 180 天漫游记录', href: '#/starcards?tier=star' }
+    ];
     return `
+      <div class="roam-cards">
+        ${tiers.map(t => `<div class="roam-card roam-${t.key}${t.active ? ' active' : ''}">
+          <div class="roam-card-head"><span class="roam-name">${t.name} 漫游时长</span>${t.active ? '<span class="roam-status ok">生效中</span>' : `<a class="roam-go" href="${t.href}">立即开通</a>`}</div>
+          <div class="roam-big"><b>${t.days}</b><span>天</span></div>
+          <div class="roam-card-foot">${t.desc}</div>
+        </div>`).join('')}
+      </div>
+      <p class="roam-explain">消息漫游是指用户可手动回溯过去一段时间内的聊天记录，当用户不小心删除 app 或使用其他设备登录时，也能够通过消息漫游的方式同步历史聊天记录。开通会员后，从当日开始记录更多聊天记录，当会员状态失效后，仅保留默认状态可记录的天数。</p>
       <div class="st-card">
-        <h2>消息漫游 · ${ROAMING_DAYS} 天</h2>
-        <p class="st-hint">消息漫游存储已扩容至 <b>${ROAMING_DAYS} 天</b>：${ROAMING_DAYS} 天内的聊天记录会随账号在本机完整保留；超过 ${ROAMING_DAYS} 天的旧消息会在保存对话或整理时自动清理。清理应用缓存不会影响聊天记录。</p>
+        <h2>漫游权益 · 当前 ${days} 天</h2>
+        <p class="st-hint">当前方案可漫游 <b>${days} 天</b>：${days} 天内的聊天记录会随账号在本机完整保留；超过 ${days} 天的旧消息会在保存对话或整理时自动清理。清理应用缓存不会影响聊天记录。</p>
         <div class="st-stats-grid" style="grid-template-columns:repeat(3,1fr)">
-          <div class="st-stat"><b>${st.inside}</b><span>${ROAMING_DAYS} 天内消息</span></div>
-          <div class="st-stat"><b>${st.old}</b><span>超过 ${ROAMING_DAYS} 天</span></div>
+          <div class="st-stat"><b>${st.inside}</b><span>${days} 天内消息</span></div>
+          <div class="st-stat"><b>${st.old}</b><span>超过 ${days} 天</span></div>
           <div class="st-stat"><b>${st.rows.length}</b><span>段对话</span></div>
         </div>
         <div class="st-actions">
-          <button class="btn btn-ghost" type="button" id="roam-prune" ${st.old ? '' : 'disabled'}>整理超过 ${ROAMING_DAYS} 天的旧消息${st.old ? '（' + st.old + ' 条）' : ''}</button>
+          <button class="btn btn-ghost" type="button" id="roam-prune" ${st.old ? '' : 'disabled'}>整理超过 ${days} 天的旧消息${st.old ? '（' + st.old + ' 条）' : ''}</button>
           <span class="st-hint">保留期：${esc(fmtDate(roamCutoff()))} 之后的消息</span>
         </div>
       </div>
@@ -680,14 +698,15 @@
         <h2>漫游中的对话</h2>
         ${st.rows.length ? `<div class="st-list">${st.rows.map(r => {
           const a = r.agent;
-          const keepUntil = r.oldest ? Math.max(r.oldest, roamCutoff()) + ROAMING_DAYS * DAY : 0;
+          const keepUntil = r.oldest ? Math.max(r.oldest, roamCutoff()) + days * DAY : 0;
           return `<div class="st-roam-item">
             <img class="avatar" src="${SY.avatar.uri(a)}" width="34" height="34" alt="">
             <div class="grow"><div class="t">${esc(a.name)}</div><div class="d">${r.inside} 条在漫游期内${r.old ? ' · ' + r.old + ' 条已过期' : ''}</div></div>
             <div class="r"><b>${r.total} 条</b>${r.oldest ? '保留至 ' + esc(fmtDate(keepUntil)) : '尚无消息'}</div>
           </div>`;
         }).join('')}</div>` : '<div class="st-empty">还没有可漫游的对话。去和智能体聊几句吧。</div>'}
-      </div>`;
+      </div>
+      <div class="roam-sync-wrap"><button class="roam-sync" type="button" id="roam-sync-all">手动同步所有记录</button></div>`;
   }
 
   /* ---------- 子面板：系统权限 ---------- */
@@ -947,7 +966,7 @@
       <div class="st-card">
         <h2>为什么聊天记录不会丢</h2>
         <p class="st-hint">聊天记录保存在独立的本地存储（键前缀 <code>sy_conversations</code>）中，与缓存（<code>sy_cache_*</code>）完全隔离；清理前会先做一次完整性校验，确认会话数据逐字节未变。</p>
-        <div class="st-actions"><a class="btn btn-ghost btn-sm" href="#/settings/roaming">查看消息漫游（${ROAMING_DAYS} 天）</a></div>
+        <div class="st-actions"><a class="btn btn-ghost btn-sm" href="#/settings/roaming">查看消息漫游（${roamDays()} 天）</a></div>
       </div>`;
   }
   function bindCache(root, rerender) {
@@ -967,6 +986,13 @@
     const list = Array.isArray(S.get('feedback', [])) ? S.get('feedback', []) : [];
     const types = ['功能建议', '问题反馈', '账号与安全', '内容与社区', '其他'];
     return `
+      <div class="st-card" id="st-chat-help">
+        <h2>对话帮助</h2>
+        <div class="st-list">
+          <div class="st-item"><div class="grow"><div class="t">怎么撤回对话？</div><div class="d">长按你的最新消息可【撤回】（移除该条及其后的对话），长按智能体回复可【回溯】（回溯到该条）；每条消息下方也有操作按钮：智能体消息支持朗读 / 修改 / 重说 / 回溯 / 删除，你的消息支持撤回；「更多 → 撤回我的全部发言」可撤回你的全部发言。</div></div></div>
+          <div class="st-item"><div class="grow"><div class="t">Shenling Yue 背后的技术是什么？</div><div class="d">Shenling Yue 是一款离线优先的智能体聊天应用：内置本地人味叙事引擎（不联网也能对话），在本机 server.py 配置 DeepSeek 后可切换为真实大模型严格模式；语音使用浏览器语音合成或安卓系统 TTS，角色形象为程序化 SVG 头像。它是独立实现的应用，并非《星野》，也未接入星野的模型或数据。</div></div></div>
+        </div>
+      </div>
       <div class="st-card">
         <h2>使用帮助</h2>
         <div class="st-list">
@@ -974,6 +1000,7 @@
           <a class="st-item" href="#/about"><div class="grow"><div class="t">常见问题 FAQ</div><div class="d">下载、安装、隐私、演示说明等常见疑问</div></div><span class="st-chev">${IC.chev}</span></a>
           <a class="st-item" href="#/sync"><div class="grow"><div class="t">双端互联指引</div><div class="d">USB 有线优先、互联码与扫码配对</div></div><span class="st-chev">${IC.chev}</span></a>
           <a class="st-item" href="#/vip"><div class="grow"><div class="t">充值与会员说明</div><div class="d">三档方案、月石与演示支付说明</div></div><span class="st-chev">${IC.chev}</span></a>
+          <a class="st-item" href="#/starcards"><div class="grow"><div class="t">星卡中心（星月卡 / 星辰卡）</div><div class="d">26 项高级会员特权、漫游 120 / 180 天与开通</div></div><span class="st-chev">${IC.chev}</span></a>
         </div>
       </div>
       <div class="st-card">
@@ -1342,11 +1369,27 @@
         if (prune) prune.addEventListener('click', async () => {
           const st = roamStats();
           if (!st.old) return;
-          const ok = await SY.ui.confirm({ title: '整理过期消息？', message: '将清理 ' + st.old + ' 条超过 ' + ROAMING_DAYS + ' 天的旧消息，' + ROAMING_DAYS + ' 天内的聊天记录（' + st.inside + ' 条）完整保留。', okText: '整理旧消息' });
+          const d = roamDays();
+          const ok = await SY.ui.confirm({ title: '整理过期消息？', message: '将清理 ' + st.old + ' 条超过 ' + d + ' 天的旧消息，' + d + ' 天内的聊天记录（' + st.inside + ' 条）完整保留。', okText: '整理旧消息' });
           if (!ok) return;
           const removed = roamPrune();
           SY.ui.toast('已整理 ' + removed + ' 条过期消息，漫游期内消息不受影响', 'success');
           rerender();
+        });
+        const syncBtn = U.query('#roam-sync-all', bodyEl);
+        if (syncBtn) syncBtn.addEventListener('click', () => {
+          if (window.SY && SY.mode && SY.mode.isOffline && SY.mode.isOffline()) { SY.ui.toast('离线模式下无法同步，请先切回在线模式', '', 2400); return; }
+          if (!(window.SY && SY.sync && SY.sync.syncNow)) { SY.ui.toast('当前环境未启用双端互联，无法手动同步', '', 2400); return; }
+          const st = SY.sync.state ? SY.sync.state() : {};
+          if (!st || !st.code) { SY.ui.toast('尚未绑定互联码：请先到「双端互联」创建或加入，再手动同步聊天记录', '', 2800); return; }
+          SY.ui.toast('正在手动同步所有聊天记录…', '', 1600);
+          Promise.resolve(SY.sync.syncNow({ manual: true })).then(r => {
+            if (r && r.ok) SY.ui.toast('已手动同步所有聊天记录', 'success', 2400);
+            else if (r && r.queued) SY.ui.toast('同步进行中，已排队', '', 1800);
+            else if (r && r.error === 'offline_mode') SY.ui.toast('离线模式下无法同步', '', 2200);
+            else if (r && r.error === 'not_bound') SY.ui.toast('尚未绑定互联码', '', 2200);
+            else SY.ui.toast('同步未完成，请稍后重试', '', 2400);
+          }).catch(() => SY.ui.toast('同步未完成，请稍后重试', '', 2400));
         });
       }
       if (panelKey === 'about') {

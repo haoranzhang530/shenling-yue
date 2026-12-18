@@ -404,7 +404,7 @@
     // 消息漫游：仅在 60 天漫游期内保留对话消息（全部过期时保留最后一条，避免会话变空）
     let messages = Array.isArray(conv.messages) ? conv.messages : [];
     try {
-      const days = Number(settings().roamingDays) || 60;
+      const days = (window.SY && SY.membership && typeof SY.membership.roamingDays === 'function') ? SY.membership.roamingDays() : (Number(settings().roamingDays) || 60);
       const cutoff = Date.now() - days * 86400000;
       const kept = messages.filter(m => !(m && Number(m.ts) && Number(m.ts) < cutoff && (m.role === 'user' || m.role === 'assistant' || m.role === 'moment')));
       if (kept.length && kept.length !== messages.length) messages = kept;

@@ -1,7 +1,7 @@
 /* =========================================================
    充值与会员 · 星玥会馆（流水 实现）
    路由 #/vip
-   - 三档方案：凡尘旅人（免费）/ 星玥会员 / 神灵尊享
+   - 三档方案：凡尘旅人（免费）/ 星月卡 / 星辰卡
    - 月石充值（1 月石 ≈ ¥0.1，可用于开通/续费会员）
    - 权益：所有方案上下文限制彻底解除（单条消息上限兆亿字 = 1 万亿字；对话历史完整保留；记忆与自建智能体席位不设上限）；
            专属声线「月华 / 神谕」、徽章与头像光环为会员权益
@@ -25,8 +25,8 @@
       limits: NO_LIMITS
     },
     star: {
-      id: 'star', name: '星玥会员', icon: '✦', badge: '星玥会员', ring: 'star', sub: '¥25/月起',
-      desc: '专属声线「月华」「神谕」、星环头像光环与星玥会员徽章；上下文与创作自由度同样拉满，支持用月石开通 / 续费。',
+      id: 'star', name: '星月卡', icon: '✦', badge: '星月卡', ring: 'star', sub: '¥25/月起',
+      desc: '专属声线「月华」「神谕」、星环头像光环与星月卡徽章；上下文与创作自由度同样拉满，支持用月石开通 / 续费。',
       limits: NO_LIMITS,
       prices: {
         month: { price: 25, days: 30, label: '月付', months: 1 },
@@ -35,13 +35,13 @@
       }
     },
     divine: {
-      id: 'divine', name: '神灵尊享', icon: '♛', badge: '神灵尊享', ring: 'divine', sub: '¥68/月起',
+      id: 'divine', name: '星辰卡', icon: '♛', badge: '星辰卡', ring: 'divine', sub: '¥35/月起',
       desc: '全部专属声线开放，享神域头像光环与尊享徽章；上下文与创作自由度拉满，自建作品与记忆均不设上限。',
       limits: NO_LIMITS,
       prices: {
-        month: { price: 68, days: 30, label: '月付', months: 1 },
-        quarter: { price: 188, days: 90, label: '季付', months: 3 },
-        year: { price: 648, days: 365, label: '年付', months: 12 }
+        month: { price: 35, days: 30, label: '月付', months: 1 },
+        quarter: { price: 90, days: 90, label: '季付', months: 3 },
+        year: { price: 268, days: 365, label: '年付', months: 12 }
       }
     }
   };
@@ -95,6 +95,9 @@
   }
   function limits() { return PLANS[currentPlan()].limits; }
   function contextLimit() { return CONTEXT_LIMIT; }
+  // 消息漫游天数随星卡等级：默认 60 天 / 星月卡 120 天 / 星辰卡 180 天（星野同款权益）
+  const ROAMING_DAYS = { free: 60, star: 120, divine: 180 };
+  function roamingDays(planId) { return ROAMING_DAYS[planId || currentPlan()] || 60; }
   function voiceAllowed(timbre) {
     if (PREMIUM_VOICES.indexOf(timbre) < 0) return true;
     return isActive();
@@ -163,7 +166,7 @@
   SY.membership = {
     PLANS: PLANS, RECHARGE: RECHARGE, PREMIUM_VOICES: PREMIUM_VOICES, METHOD_NAME: METHOD_NAME,
     get: get, save: save, currentPlan: currentPlan, isActive: isActive, daysLeft: daysLeft,
-    limits: limits, contextLimit: contextLimit, CONTEXT_LIMIT: CONTEXT_LIMIT, voiceAllowed: voiceAllowed, planMeta: planMeta,
+    limits: limits, contextLimit: contextLimit, CONTEXT_LIMIT: CONTEXT_LIMIT, roamingDays: roamingDays, ROAMING_DAYS: ROAMING_DAYS, voiceAllowed: voiceAllowed, planMeta: planMeta,
     purchasePlan: purchasePlan, recharge: recharge, promptUpgrade: promptUpgrade
   };
 
@@ -246,15 +249,15 @@
       const perks = id === 'free'
         ? ['上下文限制<b>彻底解除</b> · 单条上限<b>兆亿字</b>', '对话上下文完整保留 · 记忆<b>不限条数</b>', '自建智能体<b>不设席位上限</b>', '基础声线 6 种（清泠 / 温润 / 低沉 / 清甜 / 磁性 / 电子）', '全部内置智能体、社区、工坊与对话']
         : id === 'star'
-          ? ['上下文与创作限制<b>彻底解除</b> · 上限<b>兆亿字</b>', '记忆与自建智能体<b>不限</b>', '专属声线「<b>月华</b>」「<b>神谕</b>」', '<b>星环</b>头像光环 + <b>星玥会员</b>徽章', '支持用月石开通 / 续费', '基础声线 6 种与其余全部功能']
-          : ['上下文与创作限制<b>彻底解除</b> · 上限<b>兆亿字</b>', '记忆与自建智能体<b>不限</b>', '全部专属声线（月华 / 神谕）', '<b>神域</b>头像光环 + <b>神灵尊享</b>徽章', '支持用月石开通 / 续费', '基础声线 6 种与其余全部功能'];
+          ? ['上下文与创作限制<b>彻底解除</b> · 上限<b>兆亿字</b>', '记忆与自建智能体<b>不限</b>', '专属声线「<b>月华</b>」「<b>神谕</b>」', '<b>星环</b>头像光环 + <b>星月卡</b>徽章', '支持用月石开通 / 续费', '基础声线 6 种与其余全部功能']
+          : ['上下文与创作限制<b>彻底解除</b> · 上限<b>兆亿字</b>', '记忆与自建智能体<b>不限</b>', '全部专属声线（月华 / 神谕）', '<b>神域</b>头像光环 + <b>星辰卡</b>徽章', '支持用月石开通 / 续费', '基础声线 6 种与其余全部功能'];
       let btn;
       if (id === 'free') {
         btn = `<button class="btn btn-ghost" type="button" disabled>${cur === 'free' ? '当前方案' : '基础方案'}</button>`;
       } else if (isCur) {
         btn = `<button class="btn ${id === 'star' ? 'btn-gold' : 'btn-primary'}" type="button" data-buy-plan="${id}" data-buy-period="${cyc}">续费${U.esc(p.name)}</button>`;
       } else if (cur === 'star' && id === 'divine') {
-        btn = `<button class="btn btn-gold" type="button" data-buy-plan="${id}" data-buy-period="${cyc}">升级到神灵尊享</button>`;
+        btn = `<button class="btn btn-gold" type="button" data-buy-plan="${id}" data-buy-period="${cyc}">升级到星辰卡</button>`;
       } else if (cur === 'divine' && id === 'star') {
         btn = `<button class="btn btn-ghost" type="button" disabled>已是更高等级</button>`;
       } else {
@@ -306,7 +309,7 @@
 
   function tableHtml() {
     return `<div class="mb-table-wrap" tabindex="0" role="region" aria-label="会员权益对比表"><table class="mb-table">
-      <thead><tr><th>权益</th><th>凡尘旅人</th><th class="star">星玥会员</th><th class="divine">神灵尊享</th></tr></thead>
+      <thead><tr><th>权益</th><th>凡尘旅人</th><th class="star">星月卡</th><th class="divine">星辰卡</th></tr></thead>
       <tbody>${PERK_TABLE.map(row => `<tr><td>${U.esc(row[0])}</td>${row.slice(1).map(v => v === true ? '<td class="yes">✓</td>' : (v === false ? '<td class="no">—</td>' : `<td>${U.esc(v)}</td>`)).join('')}</tr>`).join('')}</tbody>
     </table></div>`;
   }
@@ -417,7 +420,8 @@
           <div>
             <div class="eyebrow">MEMBERSHIP · 星玥会馆</div>
             <h1>充值与会员</h1>
-            <p>自由度直接拉满：所有方案（含免费版）的上下文限制已彻底解除——单条消息上限兆亿字（1 万亿字）、对话历史完整保留、记忆与自建智能体席位均不设上限。开通星玥会员或神灵尊享，解锁专属声线「月华」「神谕」、头像光环与会员徽章；充值月石，可用于开通或续费会员。</p>
+            <p>自由度直接拉满：所有方案（含免费版）的上下文限制已彻底解除——单条消息上限兆亿字（1 万亿字）、对话历史完整保留、记忆与自建智能体席位均不设上限。开通星月卡或星辰卡，解锁专属声线「月华」「神谕」、头像光环与会员徽章；充值月石，可用于开通或续费会员。</p>
+            <div style="margin-top:10px"><a class="btn btn-gold btn-sm" href="#/starcards" id="mb-starcards-link">✦ 星卡中心 · 星月卡 / 星辰卡（26 项特权）</a></div>
           </div>
           <div class="sy-status" id="mb-status"><i></i><span></span></div>
         </div>

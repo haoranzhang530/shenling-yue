@@ -12,7 +12,7 @@
     const mem = (window.SY.membership && SY.membership.isActive()) ? SY.membership : null;
     const cur = mem ? SY.membership.currentPlan() : 'free';
     const ring = cur === 'divine' ? 'av-ring-divine' : (cur === 'star' ? 'av-ring-star' : '');
-    const badge = cur === 'divine' ? '<span class="mb-badge divine">♛ 神灵尊享</span>' : (cur === 'star' ? '<span class="mb-badge star">✦ 星玥会员</span>' : '');
+    const badge = cur === 'divine' ? '<span class="mb-badge divine">♛ 星辰卡</span>' : (cur === 'star' ? '<span class="mb-badge star">✦ 星月卡</span>' : '');
     el.innerHTML = SY.avatar.html(SY.userAvatar(p), 36, ring) +
       '<div class="grow"><div class="su-name ellipsis">' + SY.util.esc(p.name) + '</div>' +
       '<div class="su-sub">' + (badge || 'AIGC 共创旅人') + '</div></div>';
