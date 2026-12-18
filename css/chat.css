@@ -341,3 +341,42 @@
 
 /* 沉浸模式下轻提示移到顶部，避免遮住输入区 */
 body.immersive .toast-root { top: 92px; bottom: auto; flex-direction: column-reverse; }
+
+/* ---------- 时刻卡片（对话中允许触发时刻） ---------- */
+.chat-moment {
+  align-self: center;
+  display: inline-flex; align-items: center; gap: 10px;
+  max-width: min(92%, 560px);
+  padding: 9px 16px 9px 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(232, 193, 122, 0.14), rgba(70, 227, 198, 0.07));
+  border: 1px solid rgba(232, 193, 122, 0.36);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25), 0 0 18px rgba(232, 193, 122, 0.12);
+  animation: chatMomentIn .45s var(--ease) both;
+}
+@keyframes chatMomentIn { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+.chat-moment-ico {
+  width: 34px; height: 34px; border-radius: 12px; flex: none;
+  display: grid; place-items: center; font-size: 17px;
+  background: rgba(8, 12, 22, 0.55); border: 1px solid rgba(232, 193, 122, 0.3);
+}
+.chat-moment-txt { min-width: 0; }
+.chat-moment-txt b { display: block; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; color: var(--gold); line-height: 1.3; }
+.chat-moment-txt span { display: block; font-size: 12px; color: #eadfc6; line-height: 1.55; margin-top: 1px; }
+
+/* ---------- 关闭「始终全屏展示对话」时的普通布局 ---------- */
+body:not(.immersive) .view { padding-top: 18px; }
+body:not(.immersive) .chat-page {
+  position: relative; inset: auto;
+  height: calc(100dvh - 36px); min-height: 520px;
+  max-width: 1120px; margin: 0 auto;
+  border-radius: 24px;
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+body:not(.immersive) .chat-back { display: none; }
+@media (max-width: 960px) {
+  body:not(.immersive) .view { padding: 12px 12px calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 14px); }
+  body:not(.immersive) .chat-page { height: calc(100dvh - var(--tabbar-h) - 74px); min-height: 420px; border-radius: 20px; }
+}

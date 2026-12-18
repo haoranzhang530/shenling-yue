@@ -27,7 +27,9 @@
     renderSideUser();
     SY.on('profile:change', renderSideUser);
     SY.on('membership:change', renderSideUser);
+    SY.on('session:change', function () { if (SY.account && SY.account.ensureGate) SY.account.ensureGate(); });
     SY.router.start();
+    if (SY.account && SY.account.ensureGate) SY.account.ensureGate();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

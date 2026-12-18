@@ -387,7 +387,15 @@
   function getConversation(agentId) { return conversations()[agentId] || null; }
   function saveConversation(agentId, conv) {
     const all = Object.assign({}, conversations());
-    all[agentId] = Object.assign({}, conv, { agentId, updatedAt: Date.now() });
+    // 消息漫游：仅在 60 天漫游期内保留对话消息（全部过期时保留最后一条，避免会话变空）
+    let messages = Array.isArray(conv.messages) ? conv.messages : [];
+    try {
+      const days = Number(settings().roamingDays) || 60;
+      const cutoff = Date.now() - days * 86400000;
+      const kept = messages.filter(m => !(m && Number(m.ts) && Number(m.ts) < cutoff && (m.role === 'user' || m.role === 'assistant' || m.role === 'moment')));
+      if (kept.length && kept.length !== messages.length) messages = kept;
+    } catch (e) {}
+    all[agentId] = Object.assign({}, conv, { agentId, messages: messages, updatedAt: Date.now() });
     write('conversations', all);
     SY.emit('conversations:change', { agentId });
     return all[agentId];
@@ -447,7 +455,15 @@
     return p;
   }
 
-  function settings() { return Object.assign({ tts: true, autoMemory: true }, get('settings', {})); }
+  function settings() {
+    const raw = get('settings', {});
+    const stored = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+    return Object.assign({
+      tts: true, autoMemory: true,
+      fullscreenChat: true, proactiveMsg: true, chatMusic: true, triggerMoments: true, personalizedRec: true,
+      storyCoCreate: 'all', roamingDays: 60
+    }, stored);
+  }
   function saveSettings(patch) { const s = Object.assign(settings(), patch); write('settings', s); SY.emit('settings:change', s); return s; }
 
   SY.store = {

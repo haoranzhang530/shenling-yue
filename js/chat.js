@@ -27,7 +27,8 @@
     read: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.2L12 18V6L7.2 9.5H4Z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/></svg>',
     stop: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
     story: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h10a2 2 0 0 1 2 2V20l-6-3-6 3V6.5a2 2 0 0 1 2-2Z"/></svg>',
-    chat: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v11H9l-5 4v-15Z"/></svg>'
+    chat: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v11H9l-5 4v-15Z"/></svg>',
+    music: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>'
   };
 
   /* =========================================================
@@ -945,6 +946,9 @@
     let busy = false;
     let batch = 0;
     let ttsOn = S.settings().tts !== false;
+    let musicOn = S.settings().chatMusic !== false;
+    let proactiveTimer = null;
+    let musicGestureBound = false;
     let recog = null;
     let listening = false;
     let speakingId = null;
@@ -998,6 +1002,7 @@
             <div class="chat-top-actions">
               <button class="chat-icon-btn" id="chat-mem-btn" type="button" title="记忆库">${IC.memory}<span class="btn-label">记忆</span><span class="num zero" id="chat-mem-count">0</span></button>
               <button class="chat-icon-btn" id="chat-tts-btn" type="button" title="语音朗读" aria-label="语音朗读" aria-pressed="${ttsOn ? 'true' : 'false'}">${ttsOn ? IC.sound : IC.soundOff}</button>
+              <button class="chat-icon-btn" id="chat-music-btn" type="button" title="聊天音乐" aria-label="聊天音乐" aria-pressed="${musicOn ? 'true' : 'false'}">${IC.music}</button>
               <button class="chat-icon-btn" id="chat-more-btn" type="button" title="更多" aria-label="更多">${IC.more}</button>
             </div>
           </div>
@@ -1044,6 +1049,7 @@
     const memBtn = U.query('#chat-mem-btn', root);
     const memCountEl = U.query('#chat-mem-count', root);
     const ttsBtn = U.query('#chat-tts-btn', root);
+    const musicBtn = U.query('#chat-music-btn', root);
     const modeEl = U.query('#chat-mode', root);
     const bondEl = U.query('#chat-bond', root);
 
@@ -1054,6 +1060,7 @@
     }
     function bubbleHtml(msg) {
       if (msg.role === 'note') { const ncls = (msg.cls === 'jade' || msg.cls === 'plain') ? msg.cls : ''; return `<div class="chat-note${ncls ? ' ' + ncls : ''}">${U.esc(msg.text)}</div>`; }
+      if (msg.role === 'moment') return `<div class="chat-moment" data-id="${U.esc(msg.id)}"><span class="chat-moment-ico" aria-hidden="true">${U.esc(msg.icon || '✦')}</span><div class="chat-moment-txt"><b>${U.esc(msg.title || '时刻')}</b><span>${U.esc(msg.desc || '')}</span></div></div>`;
       if (msg.role === 'user') {
         return `<div class="chat-row user" data-id="${U.esc(msg.id)}">
           <div class="chat-col">
@@ -1181,6 +1188,11 @@
       ttsBtn.innerHTML = ttsOn ? IC.sound : IC.soundOff;
       ttsBtn.title = ttsOn ? '语音朗读：开' : '语音朗读：关';
     }
+    function paintMusicBtn() {
+      if (!musicBtn) return;
+      musicBtn.setAttribute('aria-pressed', musicOn ? 'true' : 'false');
+      musicBtn.title = musicOn ? '聊天音乐：开' : '聊天音乐：关';
+    }
 
     /* ---- 生成与流式输出 ---- */
     function recentReplies() {
@@ -1224,12 +1236,79 @@
       tick();
     }
 
+    /* ---- 主动消息（智能体主动发消息） ---- */
+    function clearProactive() { if (proactiveTimer) { clearTimeout(proactiveTimer); proactiveTimer = null; } }
+    function ensureMusic() {
+      if (!musicOn || !SY.chatMusic) return;
+      try { SY.chatMusic.start(); } catch (e) {}
+    }
+    function proactiveText(reason) {
+      const prof = voiceProfile(agent);
+      const act = pickFrom(prof.acts, []);
+      const hooks = agent.storyHooks || [];
+      if (reason === 'reopen') {
+        if (conv.mode === 'story' && hooks.length) {
+          const hook = hooks[Math.floor(Math.random() * hooks.length)];
+          return `*${act}* 你回来了。上次的故事还停在半路呢——「${hook}」？要不要接着往下走？`;
+        }
+        const reopen = ['你回来了。我刚还在想，你上次说到一半的话，后来怎么样了？', '等你好一会儿了——进来坐，今天想从哪里聊起？', '刚刚还在想你。你不在的时候，这里安静得有点不习惯。'];
+        return `*${act}* ${pickFrom(reopen, [])}`;
+      }
+      if (conv.mode === 'story' && hooks.length && Math.random() < 0.5) {
+        return `*${act}* 故事还停在半路呢。要不要继续——「${hooks[Math.floor(Math.random() * hooks.length)]}」？`;
+      }
+      const idle = ['在忙吗？……没什么事，就是忽然想起你，想问问你今天过得怎么样。', '刚刚安静了一会儿，忽然觉得少点什么——原来是少你的一句话。', '如果现在不忙的话，陪我说说话吧？故事也好、琐事也好，我都想听。', '嘿，我在。今天有没有什么想记下来的小事？'];
+      return `*${act}* ${pickFrom(idle, [])}`;
+    }
+    function scheduleProactiveIdle() {
+      clearProactive();
+      if (destroyed || S.settings().proactiveMsg === false) return;
+      proactiveTimer = setT(() => {
+        proactiveTimer = null;
+        if (!busy && !destroyed && !document.hidden) sendProactive('idle');
+      }, 45000);
+    }
+    function sendProactive(reason) {
+      if (destroyed || busy) return false;
+      if (S.settings().proactiveMsg === false) {
+        if (reason === 'manual') SY.ui.toast('已关闭「智能体主动发消息」，可在 设置 → 智能体主动发消息 中开启', '', 2600);
+        return false;
+      }
+      clearProactive();
+      const text = proactiveText(reason || 'idle');
+      if (!text) return false;
+      ensureMusic();
+      setBusy(true);
+      const rowEl = appendHtml(`<div class="chat-row assistant is-typing" data-id="${U.esc(U.uid('m'))}">
+        <img class="chat-av avatar" src="${SY.avatar.uri(agent)}" width="34" height="34" alt="${U.esc(agent.name)}">
+        <div class="chat-col"><div class="chat-bubble"><span class="chat-typing"><i></i><i></i><i></i></span></div></div>
+      </div>`);
+      toBottom(false);
+      setT(() => {
+        const msg = { id: rowEl.dataset.id, role: 'assistant', text: text, ts: Date.now(), proactive: true };
+        streamReply(rowEl, text, () => {
+          rowEl.classList.remove('is-typing');
+          conv.messages.push(msg);
+          saveConv();
+          setBusy(false);
+          paintBond();
+          paintBranches();
+          toBottom(false);
+          if (ttsOn) speakMessage(msg.text, msg.id);
+          scheduleProactiveIdle();
+        });
+      }, 700);
+      return true;
+    }
+
     function send(text, opts) {
       opts = opts || {};
       text = String(text == null ? '' : text).trim();
       if (!text || busy || destroyed) return;
       if (text.length > 800) text = text.slice(0, 800);
       stopSpeaking();
+      clearProactive();
+      ensureMusic();
 
       const beforeBond = levelFromMsgs();
 
@@ -1241,6 +1320,18 @@
       autoResize();
       setBusy(true);
       toBottom(true);
+
+      // 时刻：对话中允许触发时刻（设置开关控制）
+      if (SY.moments && SY.moments.tryTrigger) {
+        const userTurns = conv.messages.filter(m => m.role === 'user').length;
+        const mo = SY.moments.tryTrigger(agent, text, userTurns);
+        if (mo) {
+          const moMsg = { id: mo.id, role: 'moment', icon: mo.icon, title: mo.title, desc: mo.desc, text: mo.title + ' · ' + mo.desc, ts: Date.now() };
+          conv.messages.push(moMsg);
+          appendMsg(moMsg);
+          toBottom(true);
+        }
+      }
 
       // 记忆提取
       let remembered = [];
@@ -1288,6 +1379,7 @@
           toBottom(false);
           if (ttsOn) speakMessage(msg.text, msg.id);
           if (!opts.keepFocus) { try { inputEl.focus({ preventScroll: true }); } catch (e) {} }
+          scheduleProactiveIdle();
         });
       }, thinkMs);
     }
@@ -1402,6 +1494,8 @@
         body: `<div class="chat-menu">
           <a class="btn btn-ghost btn-block" href="#/agent/${encodeURIComponent(agent.id)}">查看角色档案</a>
           <button class="btn btn-ghost btn-block" type="button" id="chat-menu-mem">记忆库（${S.memories(agent.id).length}）</button>
+          <button class="btn btn-ghost btn-block" type="button" id="chat-menu-proactive">让 TA 主动发消息</button>
+          <button class="btn btn-ghost btn-block" type="button" id="chat-menu-settings">打开设置中心</button>
           <button class="btn btn-ghost btn-block" type="button" id="chat-menu-clear">清空当前对话</button>
           <a class="btn btn-ghost btn-block" href="#/home">返回首页</a>
         </div>`,
@@ -1409,7 +1503,11 @@
       });
       const mm = document.getElementById('chat-menu-mem');
       const mc = document.getElementById('chat-menu-clear');
+      const mpb = document.getElementById('chat-menu-proactive');
+      const msb = document.getElementById('chat-menu-settings');
       if (mm) mm.addEventListener('click', () => { SY.ui.closeModal(); openDrawer(); });
+      if (mpb) mpb.addEventListener('click', () => { SY.ui.closeModal(); setT(() => sendProactive('manual'), 260); });
+      if (msb) msb.addEventListener('click', () => { SY.ui.closeModal(); location.hash = '#/settings'; });
       if (mc) mc.addEventListener('click', async () => {
         SY.ui.closeModal();
         const ok = await SY.ui.confirm({ title: '清空当前对话？', message: `与「${agent.name}」的聊天记录会被清空，并回到开场白。记忆不受影响。`, okText: '清空对话', danger: true });
@@ -1491,6 +1589,13 @@
       if (b) setMode(b.dataset.mode);
     });
     U.query('#chat-mic', root).addEventListener('click', toggleMic);
+    if (musicBtn) musicBtn.addEventListener('click', () => {
+      musicOn = !musicOn;
+      S.saveSettings({ chatMusic: musicOn });
+      if (musicOn) { ensureMusic(); SY.ui.toast('聊天音乐已开启', '', 1800); }
+      else { if (SY.chatMusic) SY.chatMusic.stop(); SY.ui.toast('聊天音乐已关闭', '', 1800); }
+      paintMusicBtn();
+    });
 
     inputEl.addEventListener('input', () => { autoResize(); updateSend(); });
     inputEl.addEventListener('keydown', e => {
@@ -1534,9 +1639,17 @@
     paintBond();
     paintMemBadge();
     paintTtsBtn();
+    paintMusicBtn();
     paintBranches();
     updateSend();
     toBottom(true);
+    if (SY.cache && SY.cache.put) SY.cache.put('last_chat', { agentId: agent.id });
+
+    // 聊天音乐：默认开启；浏览器要求用户手势后才能出声，因此首次点击/按键时启动
+    function onFirstGesture() { ensureMusic(); }
+    pageEl.addEventListener('pointerdown', onFirstGesture);
+    pageEl.addEventListener('keydown', onFirstGesture);
+    ensureMusic();
 
     // 带入开场白（来自详情页剧情钩子）
     let pending = (ctx.query && ctx.query.prompt) ? String(ctx.query.prompt) : '';
@@ -1548,15 +1661,25 @@
     if (pending) {
       try { history.replaceState(null, '', '#/chat/' + encodeURIComponent(agent.id)); } catch (e) {}
       setT(() => send(pending, { keepFocus: false }), 420);
+    } else if (S.settings().proactiveMsg !== false) {
+      // 主动消息：久未联系的会话重新打开时，智能体会先开口；否则进入空闲计时
+      const lastMsg = conv.messages.slice().reverse().find(m => m.role === 'assistant' || m.role === 'user');
+      if (lastMsg && lastMsg.role === 'assistant' && Date.now() - (Number(lastMsg.ts) || Date.now()) > 2 * 3600 * 1000) {
+        setT(() => sendProactive('reopen'), 1500);
+      } else {
+        scheduleProactiveIdle();
+      }
     }
 
     /* ---- 清理 ---- */
     return function cleanup() {
       destroyed = true;
+      clearProactive();
       timers.forEach(id => clearTimeout(id)); timers.clear();
       intervals.forEach(id => clearInterval(id)); intervals.clear();
       try { if (recog) recog.abort(); } catch (e) {}
       try { SY.voice.stop(); } catch (e) {}
+      try { if (SY.chatMusic) SY.chatMusic.stop(); } catch (e) {}
       closeDrawer();
       document.removeEventListener('keydown', onKey);
       if (drawerEls) { try { drawerEls.mask.remove(); drawerEls.drawer.remove(); } catch (e) {} drawerEls = null; }
@@ -1568,7 +1691,7 @@
       const a = ctx.params[0] ? S.getAgent(decodeURIComponent(ctx.params[0])) : null;
       return a ? a.name + ' · 对话' : '对话';
     },
-    immersive: true,
+    immersive: function () { return S.settings().fullscreenChat !== false; },
     nav: 'home'
   });
 })();

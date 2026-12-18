@@ -30,9 +30,13 @@
   function enabled() { return !!(state.config && state.config.enabled); }
   function token() { return String(S.get(TOKEN_KEY, '') || ''); }
   function setToken(t) { if (t) S.set(TOKEN_KEY, t); else S.remove(TOKEN_KEY); }
+  function modeAllowsNetwork() {
+    return !(window.SY && SY.mode && !SY.mode.networkAllowed());
+  }
 
   function api(method, path, body, opts) {
     opts = opts || {};
+    if (!modeAllowsNetwork()) return Promise.resolve({ ok: false, status: 0, json: null, error: 'offline_mode' });
     var headers = {};
     if (body != null) headers['Content-Type'] = 'application/json';
     if (!opts.noAuth) {
@@ -62,7 +66,7 @@
   function loadConfig(force) {
     if (!force && state.config && !state.unavailable) return Promise.resolve(state.config);
     if (state.configLoading && !force) return state.configLoading;
-    if (typeof fetch !== 'function' || location.protocol === 'file:' || (document.querySelector && document.querySelector('meta[name="sy-billing-disabled"]'))) {
+    if (!modeAllowsNetwork() || typeof fetch !== 'function' || location.protocol === 'file:' || (document.querySelector && document.querySelector('meta[name="sy-billing-disabled"]'))) {
       state.unavailable = true;
       state.config = { enabled: false, unavailable: true };
       return Promise.resolve(state.config);

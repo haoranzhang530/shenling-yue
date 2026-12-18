@@ -29,7 +29,18 @@
   };
 
   function discoverable() {
-    return S.allAgents().filter(a => !a.custom || a.published !== false);
+    const bl = (window.SY && SY.blacklist && SY.blacklist.isBlocked) ? SY.blacklist : null;
+    return S.allAgents().filter(a => (!a.custom || a.published !== false) && !(bl && bl.isBlocked(a)));
+  }
+  function prefCats() {
+    if (S.settings().personalizedRec === false) return {};
+    const score = {};
+    try {
+      (S.favorites() || []).forEach(id => { const a = S.getAgent(id); if (a && a.category) score[a.category] = (score[a.category] || 0) + 2; });
+      const convs = S.conversations() || {};
+      Object.keys(convs).forEach(id => { const a = S.getAgent(id); if (a && a.category) score[a.category] = (score[a.category] || 0) + 1; });
+    } catch (e) {}
+    return score;
   }
   function catClass(cat) { return CAT_TAG[cat] || ''; }
 
@@ -45,6 +56,12 @@
       const d = new Date();
       const key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
       return pool[U.hashStr(key) % pool.length];
+    }
+    // 个性化推荐：有明确偏好时，偏好分类的角色在随机邂逅中出现权重更高
+    const prefs = prefCats();
+    if (Object.keys(prefs).length) {
+      const weighted = pool.concat(pool.filter(a => prefs[a.category]));
+      return weighted[Math.floor(Math.random() * weighted.length)];
     }
     return pool[Math.floor(Math.random() * pool.length)];
   }
@@ -115,7 +132,17 @@
     }
     if (state.sort === '最热') list = list.slice().sort((a, b) => (b.likes || 0) - (a.likes || 0));
     else if (state.sort === '最新') list = list.slice().sort((a, b) => (b.createdAt || b.updatedAt || 0) - (a.createdAt || a.updatedAt || 0));
+    else if (!q) {
+      const prefs = prefCats();
+      if (Object.keys(prefs).length) list = list.slice().sort((a, b) => (prefs[b.category] || 0) - (prefs[a.category] || 0));
+    }
     return list;
+  }
+  function discoverSubText() {
+    if (S.settings().personalizedRec === false) return '已关闭个性化推荐，按默认顺序展示——万千智能体，总有一款契合你的喜好与想象。';
+    const prefs = prefCats();
+    if (Object.keys(prefs).length) return '已根据你的收藏与对话偏好排序：先看看这些可能合你心意的智能体。';
+    return '海量创作者共建的智能体库，总有一款契合你的喜好与想象。';
   }
 
   function render(root, ctx) {
@@ -163,7 +190,7 @@
           <div class="hm-discover-head">
             <div>
               <h2><span class="dot"></span>邂逅你的智能体</h2>
-              <p>海量创作者共建的智能体库，总有一款契合你的喜好与想象。</p>
+              <p id="hm-discover-sub">${U.esc(discoverSubText())}</p>
             </div>
             <div class="hm-search" id="hm-search-wrap">
               ${ICON.search}
@@ -216,6 +243,9 @@
     }
 
     function paintList() {
+      const subEl = U.query('#hm-discover-sub', root);
+      if (subEl) subEl.textContent = discoverSubText();
+      if (SY.cache && SY.cache.put) SY.cache.put('home', { cat: state.cat, sort: state.sort, ts: Date.now() });
       const list = filteredAgents();
       gridEl.innerHTML = list.length
         ? list.map(cardHtml).join('')
@@ -287,8 +317,15 @@
       paintFeatured(cur, false);
     });
     const off2 = SY.on('favorites:change', () => { if (document.body.contains(gridEl)) paintList(); });
+    const off3 = SY.on('settings:change', () => { if (document.body.contains(gridEl)) paintList(); });
+    const off4 = SY.on('blacklist:change', () => {
+      if (!document.body.contains(gridEl)) return;
+      paintList();
+      const cur = discoverable().find(a => a.id === state.featuredId) || pickFeatured(null, true);
+      paintFeatured(cur, false);
+    });
 
-    return function cleanup() { off1(); off2(); };
+    return function cleanup() { off1(); off2(); off3(); off4(); };
   }
 
   SY.router.register('home', render, { title: '首页 · 邂逅', nav: 'home' });

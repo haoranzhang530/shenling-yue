@@ -19,6 +19,10 @@
   const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const CODE_RE = /^[A-Z0-9_-]{4,16}$/;
 
+  function modeBlocked() {
+    return !!(window.SY && SY.mode && !SY.mode.networkAllowed());
+  }
+
   /* ---------------- 本地设置与设备 ---------------- */
   let syncEpoch = 0;   // 重置数据 / 退出互联 / 切换互联码时递增，使在途同步请求作废
   function getSyncState() {
@@ -65,6 +69,7 @@
 
   /* ---------------- 网络 ---------------- */
   async function api(method, path, body) {
+    if (modeBlocked()) return { ok: false, status: 0, json: null, error: 'offline_mode' };
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 8000) : null;
     try {
@@ -201,6 +206,7 @@
 
   async function syncNow(opts) {
     opts = opts || {};
+    if (modeBlocked()) return { ok: false, error: 'offline_mode' };
     const st = getSyncState();
     if (!st.code) return { ok: false, error: 'not_bound' };
     if (syncing) { queued = true; return { ok: false, queued: true }; }
@@ -288,7 +294,7 @@
 
   function quietSync() {
     const st = getSyncState();
-    if (!st.code || !st.auto || syncing) return;
+    if (!st.code || !st.auto || syncing || modeBlocked()) return;
     syncNow({}).then(res => {
       if (res && res.error === 'cancelled') return;
       lastResult = res || lastResult;
@@ -297,7 +303,7 @@
   }
   function scheduleSync(delay) {
     const st = getSyncState();
-    if (!st.code || !st.auto) return;
+    if (!st.code || !st.auto || modeBlocked()) return;
     clearTimeout(autoTimer);
     autoTimer = setTimeout(quietSync, delay == null ? 1400 : delay);
   }
@@ -542,6 +548,12 @@
       statusEl.classList.remove('online', 'offline', 'busy');
       const span = U.query('span', statusEl);
       if (busy) { statusEl.classList.add('busy'); span.textContent = '正在同步…'; return; }
+      if (window.SY && SY.mode && SY.mode.isOffline()) {
+        statusEl.classList.add('offline'); span.textContent = '离线模式 · 双端互联已暂停'; return;
+      }
+      if (window.SY && SY.mode && !SY.mode.networkAllowed()) {
+        statusEl.classList.add('offline'); span.textContent = '设备网络不可用 · 双端互联待恢复'; return;
+      }
       if (serverOnline === null) { span.textContent = '正在检测互联服务…'; return; }
       if (serverOnline) { statusEl.classList.add('online'); span.textContent = '互联服务已连接 · 可双端同步'; }
       else { statusEl.classList.add('offline'); span.textContent = '未检测到互联服务 · 可扫码访问 / 离线备份'; }
@@ -697,6 +709,13 @@
     /* ---- 服务探测 ---- */
     async function probe(force) {
       if (serverOnline !== null && !force) return;
+      if (window.SY && SY.mode && !SY.mode.networkAllowed()) {
+        serverOnline = false; serverInfo = null;
+        paintStatus(); paintNetwork();
+        if (!getSyncState().accessUrl) { setDefaultUrl(); refreshQr(); }
+        paintBind();
+        return;
+      }
       // 本地应用内（安卓 APK / file://）：没有同源服务，直接进入离线模式，不发请求
       if (location.protocol === 'file:') {
         serverOnline = false; serverInfo = null;
@@ -910,4 +929,10 @@
     syncNow: syncNow,
     exported: { mergeSnap: mergeSnap, snapshot: snapshot, applySnapshot: applySnapshot }
   };
+  if (SY.mode) {
+    SY.on('mode:change', function (ev) {
+      const cur = SY.router && SY.router.current ? SY.router.current() : null;
+      if (ev && ev.mode === 'online' && (!cur || cur.name !== 'sync')) setTimeout(quietSync, 260);
+    });
+  }
 })();

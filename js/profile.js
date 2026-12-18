@@ -133,6 +133,10 @@
     const st = S.settings();
     return `
       <div class="pf-set-row card">
+        <div><b>完整设置中心</b><p>全屏对话、主动消息、自动语音、聊天音乐、时刻、个性化推荐、故事共创权限、创作者权益、黑名单、消息漫游（60 天）、账号安全、缓存与反馈。</p></div>
+        <a class="btn btn-primary btn-sm" href="#/settings">打开设置中心</a>
+      </div>
+      <div class="pf-set-row card">
         <div><b>双端互联（手机 ⇄ 电脑）</b><p>扫码在手机上打开，或用互联码在两台设备间自动同步自建智能体、对话、记忆与收藏。</p></div>
         <a class="btn btn-gold btn-sm" href="#/sync">打开双端互联</a>
       </div>
@@ -249,6 +253,7 @@
             <div class="pf-head-actions">
               <a class="btn btn-gold btn-sm" href="#/vip">${plan === 'free' ? '充值与会员' : '会员中心'}</a>
               <a class="btn btn-ghost btn-sm" href="#/sync">⇄ 双端互联</a>
+              <a class="btn btn-ghost btn-sm" href="#/settings">⚙ 设置</a>
               <button class="btn btn-ghost btn-sm" id="pf-edit" type="button">编辑资料</button>
             </div>
           </div>
