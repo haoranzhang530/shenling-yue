@@ -358,9 +358,22 @@
     } catch (e) { return false; }
   }
   function normalizeBaseUrl(u) {
-    u = String(u || '').trim();
+    u = String(u || '').trim().split('#')[0];
     if (!/^https?:\/\//i.test(u)) return '';
-    return u.endsWith('/') ? u : (u + '/');
+    if (u.endsWith('/')) return u;
+    // 目录地址补斜杠；带文件名的页面地址（如 app.html / index.html）保持原样
+    const last = u.split('/').pop();
+    return last.indexOf('.') >= 0 ? u : (u + '/');
+  }
+  function selfPageUrl() {
+    try {
+      const u = new URL(location.href);
+      u.hash = ''; u.search = '';
+      return u.href;
+    } catch (e) { return ''; }
+  }
+  function pageBaseUrl() {
+    return selfPageUrl().replace(/[^/]*$/, '');
   }
   function wiredUrls(info) {
     return ((info && info.wired) || []).map(normalizeBaseUrl).filter(Boolean);
@@ -369,11 +382,11 @@
     const out = [];
     const add = u => { u = normalizeBaseUrl(u); if (u && out.indexOf(u) < 0) out.push(u); };
     wiredUrls(info).forEach(add);
-    const origin = location.origin && location.origin !== 'null' ? location.origin : '';
     const isLocalOrigin = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|::1)$/i.test(location.hostname || '');
-    if (origin && !isLocalOrigin) add(origin);
+    // 子路径部署（如 GitHub Pages 的 /shenling-yue/app.html）必须保留路径，不能用裸 origin
+    if (!isLocalOrigin) add(selfPageUrl() || pageBaseUrl());
     ((info && info.lan) || []).forEach(add);
-    if (origin) add(origin);
+    add(selfPageUrl() || pageBaseUrl());
     return out;
   }
 
@@ -594,16 +607,16 @@
     function setDefaultUrl() {
       const st = getSyncState();
       if (st.accessUrl) { urlInput.value = st.accessUrl; return; }
-      if (location.protocol === 'file:') { urlInput.value = 'https://haoranzhang530.github.io/shenling-yue/'; return; }
+      if (location.protocol === 'file:') { urlInput.value = 'https://haoranzhang530.github.io/shenling-yue/app.html'; return; }
       const wired = wiredUrls(serverInfo);
       const list = candidateUrls(serverInfo);
-      const origin = location.origin && location.origin !== 'null' ? location.origin + '/' : '';
+      const base = pageBaseUrl();
       const isLocalOrigin = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|::1)$/i.test(location.hostname || '');
       let pick = '';
       if (wired.length) pick = wired[0];
-      else if (!isLocalOrigin && origin) pick = origin;
+      else if (!isLocalOrigin) pick = selfPageUrl() || base;   // 例如 https://…/shenling-yue/app.html#/sync
       else if (list.length) pick = list[0];
-      else pick = origin;
+      else pick = base;
       urlInput.value = pick || '';
     }
 
