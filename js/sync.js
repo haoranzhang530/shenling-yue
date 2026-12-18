@@ -357,13 +357,23 @@
       return /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|::1)$/i.test(h);
     } catch (e) { return false; }
   }
+  function normalizeBaseUrl(u) {
+    u = String(u || '').trim();
+    if (!/^https?:\/\//i.test(u)) return '';
+    return u.endsWith('/') ? u : (u + '/');
+  }
+  function wiredUrls(info) {
+    return ((info && info.wired) || []).map(normalizeBaseUrl).filter(Boolean);
+  }
   function candidateUrls(info) {
     const out = [];
+    const add = u => { u = normalizeBaseUrl(u); if (u && out.indexOf(u) < 0) out.push(u); };
+    wiredUrls(info).forEach(add);
     const origin = location.origin && location.origin !== 'null' ? location.origin : '';
     const isLocalOrigin = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|::1)$/i.test(location.hostname || '');
-    if (origin && !isLocalOrigin) out.push(origin + '/');
-    ((info && info.lan) || []).forEach(u => { if (out.indexOf(u) < 0) out.push(u); });
-    if (origin && out.indexOf(origin + '/') < 0) out.push(origin + '/');
+    if (origin && !isLocalOrigin) add(origin);
+    ((info && info.lan) || []).forEach(add);
+    if (origin) add(origin);
     return out;
   }
 
@@ -456,7 +466,7 @@
           <div>
             <div class="eyebrow">SYNC · 双端互联</div>
             <h1>让手机与电脑，连上同一段故事</h1>
-            <p>用手机扫码打开神灵玥；创建一个互联码，两台设备上的自建智能体、对话、记忆与收藏会自动保持同步。</p>
+            <p>用手机扫码打开神灵玥；创建一个互联码，两台设备上的自建智能体、对话、记忆与收藏会自动保持同步。优先走 USB 有线直连，其次才是 Wi-Fi / 公网。</p>
           </div>
           <div class="sy-status" id="sy-status"><i></i><span>正在检测互联服务…</span></div>
         </div>
@@ -478,7 +488,7 @@
             <section class="sy-card">
               <div class="sy-card-head"><span class="ico">${IC.info}</span><h2>它是怎么工作的</h2></div>
               <div class="sy-note">
-                <p><b>访问地址：</b>电脑与手机需打开<b>同一个网址</b>——同一 Wi-Fi 下可用 <code>./serve.sh</code> 启动后显示的「局域网访问」地址；不在同一网络时，使用已开放的公网地址。</p>
+                <p><b>访问地址：</b>电脑与手机需打开<b>同一个网址</b>——优先用 <b>USB 有线直连</b>（手机「USB 网络共享」后显示的地址；或电脑执行 <code>adb reverse tcp:8080 tcp:8080</code> 后打开 <code>http://127.0.0.1:8080/</code>）；也兼容同一 Wi-Fi 的局域网地址与已开放的公网地址。</p>
                 <p><b>互联码：</b>6 位随机码，只用于把数据归到同一组。任何拿到互联码的人都能读取这组数据，请只分享给信任的设备。</p>
                 <p><b>存储位置：</b>同步数据保存在本机服务器的 <code>sync_data/</code> 目录，不上传任何第三方；每台设备的浏览器里也各自保有一份完整数据。</p>
                 <p><b>合并规则：</b>按修改时间取新——同一智能体或对话以较新的版本为准；收藏与记忆取并集；删除会通过删除标记同步到另一端。</p>
@@ -488,7 +498,8 @@
           <div class="sy-col right">
             <section class="sy-card">
               <div class="sy-card-head"><span class="ico">${IC.qr}</span><h2>扫码在手机上打开</h2></div>
-              <p class="sy-desc">用手机相机或微信扫一扫；已绑定互联码时，扫码后会自动加入同一组数据。</p>
+              <p class="sy-desc">用手机相机或微信扫一扫；检测到 USB / 有线网卡时默认使用有线地址，否则回落 Wi-Fi / 公网地址。</p>
+              <div class="sy-net" id="sy-net" hidden></div>
               <div class="sy-url-row">
                 <input class="input" id="sy-url-input" placeholder="https://…" autocomplete="off" spellcheck="false" aria-label="手机访问地址">
                 <button class="btn btn-ghost btn-sm" id="sy-url-reset" type="button" title="恢复默认地址">默认</button>
@@ -511,6 +522,7 @@
     const qrEl = U.query('#sy-qr', pageEl);
     const qrCap = U.query('#sy-qr-caption', pageEl);
     const urlWarn = U.query('#sy-url-warn', pageEl);
+    const netEl = U.query('#sy-net', pageEl);
 
     /* ---- 状态徽标 ---- */
     function paintStatus() {
@@ -520,6 +532,27 @@
       if (serverOnline === null) { span.textContent = '正在检测互联服务…'; return; }
       if (serverOnline) { statusEl.classList.add('online'); span.textContent = '互联服务已连接 · 可双端同步'; }
       else { statusEl.classList.add('offline'); span.textContent = '未检测到互联服务 · 可扫码访问 / 离线备份'; }
+    }
+
+    /* ---- 有线 / 无线网络状态 ---- */
+    function paintNetwork() {
+      if (!netEl) return;
+      if (!serverOnline || !serverInfo) { netEl.hidden = true; netEl.innerHTML = ''; return; }
+      const wired = wiredUrls(serverInfo);
+      const port = (serverInfo && serverInfo.port) || location.port || '8080';
+      netEl.hidden = false;
+      if (wired.length) {
+        const onWired = wired.indexOf(normalizeBaseUrl(urlInput.value)) >= 0;
+        netEl.className = 'sy-net is-wired';
+        netEl.innerHTML = '<div class="sy-net-head"><span class="sy-net-badge">有线直连</span><b>已检测到 USB / 有线网络</b></div>' +
+          '<div class="sy-net-list">' + wired.map(u => '<code>' + U.esc(u) + '</code>').join('') + '</div>' +
+          '<div class="sy-net-hint">' + (onWired ? '当前地址与二维码已使用有线地址。' : '当前地址框仍是其他网络；可点上方「默认」或把有线地址填入地址框，二维码就会优先用有线。') +
+          '手机与电脑用数据线连接并开启「USB 网络共享」后，流量不再经过 Wi-Fi。</div>';
+      } else {
+        netEl.className = 'sy-net';
+        netEl.innerHTML = '<div class="sy-net-head"><span class="sy-net-badge wifi">无线</span><b>未检测到有线网卡</b></div>' +
+          '<div class="sy-net-hint">想切到有线：用 USB 数据线连接电脑，手机开启「USB 网络共享」后重试。或电脑执行 <code>adb reverse tcp:' + U.esc(port) + ' tcp:' + U.esc(port) + '</code>，再用 <code>http://127.0.0.1:' + U.esc(port) + '/</code> 打开完整版。</div>';
+      }
     }
 
     /* ---- 二维码 ---- */
@@ -551,21 +584,24 @@
         qrEl.className = 'sy-qr';
         qrEl.innerHTML = svg;
       }
-      qrCap.innerHTML = '扫码打开：<b>' + U.esc(base.replace(/^https?:\/\//, '')) + '</b>' +
+      const isWired = wiredUrls(serverInfo).indexOf(normalizeBaseUrl(base)) >= 0;
+      qrCap.innerHTML = (isWired ? '<span class="sy-net-badge inline">有线直连</span> ' : '') + '扫码打开：<b>' + U.esc(base.replace(/^https?:\/\//, '')) + '</b>' +
         (code ? '<br>已绑定互联码 <b>' + U.esc(code) + '</b> · 手机扫码后自动加入并同步' : '<br>绑定互联码后，手机扫码会自动加入同一组数据');
       if (isLoopbackUrl(base)) {
-        urlWarn.innerHTML = '<div class="sy-warn">这个地址只在本机有效（localhost / 127.0.0.1），手机无法直接打开。请改用上方显示的局域网地址，或把已开放的公网访问地址粘贴到上面。</div>';
+        urlWarn.innerHTML = '<div class="sy-warn">这个地址只在本机有效（localhost / 127.0.0.1）；只有通过 <b>USB 调试 + adb reverse</b> 做有线直连时才适合两端使用，否则请改用上方的有线 / 局域网地址。</div>';
       }
     }
     function setDefaultUrl() {
       const st = getSyncState();
       if (st.accessUrl) { urlInput.value = st.accessUrl; return; }
       if (location.protocol === 'file:') { urlInput.value = 'https://haoranzhang530.github.io/shenling-yue/'; return; }
+      const wired = wiredUrls(serverInfo);
       const list = candidateUrls(serverInfo);
       const origin = location.origin && location.origin !== 'null' ? location.origin + '/' : '';
       const isLocalOrigin = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|::1)$/i.test(location.hostname || '');
       let pick = '';
-      if (!isLocalOrigin && origin) pick = origin;
+      if (wired.length) pick = wired[0];
+      else if (!isLocalOrigin && origin) pick = origin;
       else if (list.length) pick = list[0];
       else pick = origin;
       urlInput.value = pick || '';
@@ -652,6 +688,7 @@
       if (location.protocol === 'file:') {
         serverOnline = false; serverInfo = null;
         paintStatus();
+        paintNetwork();
         if (!getSyncState().accessUrl) { setDefaultUrl(); refreshQr(); }
         paintBind();
         return;
@@ -663,6 +700,7 @@
       else { serverOnline = false; serverInfo = null; }
       paintStatus();
       if (!getSyncState().accessUrl) { setDefaultUrl(); refreshQr(); }
+      paintNetwork();
       paintBind();
     }
 
@@ -763,7 +801,7 @@
       }
       if (btn.id === 'sy-export') { exportBackup(); return; }
       if (btn.id === 'sy-import-btn') { const f = U.query('#sy-import-file', pageEl); if (f) { f.value = ''; f.click(); } return; }
-      if (btn.id === 'sy-url-reset') { setSyncState({ accessUrl: '' }); setDefaultUrl(); refreshQr(); return; }
+      if (btn.id === 'sy-url-reset') { setSyncState({ accessUrl: '' }); setDefaultUrl(); refreshQr(); paintNetwork(); return; }
       if (btn.classList && btn.classList.contains('sy-qr')) {
         const url = pairingUrl();
         if (url) copyText(url, '配对链接已复制');
@@ -785,6 +823,7 @@
       if (destroyed) return;
       setSyncState({ accessUrl: urlInput.value.trim() });
       refreshQr();
+      paintNetwork();
     }, 250);
     function onInput(e) {
       if (e.target && e.target.id === 'sy-url-input') onUrlInput();
@@ -815,6 +854,7 @@
     paintStatus();
     setDefaultUrl();
     refreshQr();
+    paintNetwork();
     paintBind();
     const initialProbe = probe(true);
 

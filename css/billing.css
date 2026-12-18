@@ -1,0 +1,79 @@
+/* 神灵玥 Shenling Yue · 真实支付（Stripe 后端收款） */
+.bill-real-flag {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 8px;
+  padding: 2px 9px;
+  border: 1px solid rgba(70, 227, 198, 0.38);
+  border-radius: 999px;
+  background: var(--jade-soft);
+  color: var(--jade);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .04em;
+}
+.mb-honest.bill-real-banner {
+  background: rgba(70, 227, 198, 0.08);
+  border-color: rgba(70, 227, 198, 0.3);
+  color: #c9f5ee;
+}
+.mb-honest.bill-real-banner b { color: var(--jade); }
+.mb-honest.bill-real-banner .i { color: var(--jade); }
+.bill-pay { font-size: 13px; }
+.bill-pay .mb-pay-note { margin-top: 0; }
+.bill-pay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.bill-pay-actions .btn { flex: 1 1 150px; justify-content: center; }
+.bill-pay-err {
+  min-height: 20px;
+  margin-top: 8px;
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.bill-pay-err.is-muted { color: var(--muted); }
+.bill-recovery {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+.bill-recovery summary { cursor: pointer; color: var(--gold); line-height: 1.6; }
+.bill-recovery code {
+  display: block;
+  margin: 8px 0 5px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.26);
+  color: var(--jade);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.bill-recovery p { margin-top: 6px; color: var(--faint); font-size: 11px; line-height: 1.65; }
+.bill-copy { margin-top: 2px; }
+@media (max-width: 430px) {
+  .bill-pay-actions .btn { flex-basis: 100%; }
+  .bill-real-flag { display: inline-block; margin-top: 4px; }
+}
+.bill-restore-link {
+  display: inline;
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--jade);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.bill-restore-link:hover { color: #8ef0df; }
