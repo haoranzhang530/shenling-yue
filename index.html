@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0e19">
+  <meta name="description" content="神灵玥 Shenling Yue —— 开放共创式智能体社区，与万千鲜活智能体缔结伙伴羁绊，自由创作属于你的 AI 角色。">
+  <title>神灵玥 Shenling Yue · 智能体 AI 聊天社区</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/chat.css">
+  <link rel="stylesheet" href="css/workshop.css">
+  <link rel="stylesheet" href="css/community.css">
+  <link rel="stylesheet" href="css/about.css">
+  <link rel="stylesheet" href="css/sync.css">
+</head>
+<body>
+  <div id="app" class="shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#/home" aria-label="神灵玥 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="38" height="38">
+            <defs>
+              <linearGradient id="bm-g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#5ff0d6"/>
+                <stop offset="1" stop-color="#e8c17a"/>
+              </linearGradient>
+            </defs>
+            <circle cx="24" cy="24" r="21" fill="none" stroke="url(#bm-g)" stroke-width="1.6" opacity=".85"/>
+            <circle cx="24" cy="24" r="15.5" fill="none" stroke="url(#bm-g)" stroke-width="1" stroke-dasharray="2 4" opacity=".7"/>
+            <path d="M24 8 C27 16 32 19 40 24 C32 29 27 32 24 40 C21 32 16 29 8 24 C16 19 21 16 24 8 Z" fill="url(#bm-g)" opacity=".92"/>
+            <circle cx="24" cy="24" r="3.6" fill="#0a0e19"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>神灵玥</strong>
+          <small>Shenling Yue</small>
+        </span>
+      </a>
+
+      <nav class="side-nav" aria-label="主导航">
+        <a class="side-link" href="#/home" data-nav="home">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5.5h5V20"/></svg>
+          <span>首页 · 邂逅</span>
+        </a>
+        <a class="side-link" href="#/community" data-nav="community">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="8" r="2.4"/><path d="M15.5 13.6c2.6-.4 4.6 1.2 5 4.4"/></svg>
+          <span>共创社区</span>
+        </a>
+        <a class="side-link" href="#/workshop" data-nav="workshop">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 14.2 9l5.8.4-4.4 3.8 1.4 5.7L12 15.8 7 18.9l1.4-5.7L4 9.4 9.8 9Z"/></svg>
+          <span>智能体工坊</span>
+        </a>
+        <a class="side-link" href="#/about" data-nav="about">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 10.5V17"/><circle cx="12" cy="7.6" r=".9" fill="currentColor"/></svg>
+          <span>应用介绍</span>
+        </a>
+        <a class="side-link" href="#/profile" data-nav="profile">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg>
+          <span>我的</span>
+        </a>
+      </nav>
+
+      <div class="side-cta">
+        <a class="btn btn-primary btn-block" href="#/workshop">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          塑造新智能体
+        </a>
+        <div class="side-user" id="side-user"></div>
+      </div>
+    </aside>
+
+    <main id="view" class="view" tabindex="-1">
+      <div class="boot-loading">正在唤醒神灵玥…</div>
+    </main>
+
+    <nav class="tabbar" aria-label="底部导航">
+      <a class="tab-link" href="#/home" data-nav="home">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>
+        <span>首页</span>
+      </a>
+      <a class="tab-link" href="#/community" data-nav="community">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="8" r="2.4"/><path d="M15.5 13.6c2.6-.4 4.6 1.2 5 4.4"/></svg>
+        <span>社区</span>
+      </a>
+      <a class="tab-link tab-center" href="#/workshop" data-nav="workshop" aria-label="创作工坊">
+        <span class="tab-plus">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </span>
+        <span>工坊</span>
+      </a>
+      <a class="tab-link" href="#/about" data-nav="about">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 10.5V17"/><circle cx="12" cy="7.6" r=".9" fill="currentColor"/></svg>
+        <span>介绍</span>
+      </a>
+      <a class="tab-link" href="#/profile" data-nav="profile">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg>
+        <span>我的</span>
+      </a>
+    </nav>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <script src="js/core.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/workshop.js"></script>
+  <script src="js/detail.js"></script>
+  <script src="js/community.js"></script>
+  <script src="js/about.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/vendor/qrcode.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/init.js"></script>
+</body>
+</html>
