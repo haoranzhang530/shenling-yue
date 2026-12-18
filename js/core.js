@@ -77,10 +77,24 @@
     return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
   }
   /* 轻量文本渲染：转义后支持 **粗体**、*旁白/动作*、换行 */
-  function richText(str) {
+  function styleParens(s) {
+    // 把（括号）与 (半角括号) 包裹的动作 / 旁白渲染成旁白样式；已经位于 *星号* 旁白里的不再重复包裹
+    const parts = s.split(/(<[^>]+>)/);
+    for (let i = 0; i < parts.length; i++) {
+      let seg = parts[i];
+      if (!seg || seg.charAt(0) === '<') continue;
+      if (i > 0 && parts[i - 1] === '<em class="narr">' && i + 1 < parts.length && parts[i + 1] === '</em>') continue;
+      seg = seg.replace(/（([^（）\n]+)）/g, '<em class="narr">（$1）</em>');
+      seg = seg.replace(/\(([^()\n]+)\)/g, '<em class="narr">($1)</em>');
+      parts[i] = seg;
+    }
+    return parts.join('');
+  }
+  function richText(str, opts) {
     let s = esc(str);
     s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em class="narr">$2</em>');
+    if (opts && opts.parens) s = styleParens(s);
     s = s.replace(/\n/g, '<br>');
     return s;
   }

@@ -232,7 +232,7 @@
         '</summary>' +
         '<div class="dt-ex-a">' +
           '<div class="dt-ex-a-head">' + avatarHtml(agent, 28) + '<span>' + esc(agent.name) + '</span></div>' +
-          '<div class="dt-ex-a-text">' + richText(d.a) + '</div>' +
+          '<div class="dt-ex-a-text">' + richText(d.a, { parens: true }) + '</div>' +
           '<button type="button" class="dt-say" data-act="say" data-index="' + i + '">' + ICON_SOUND + '朗读这段</button>' +
         '</div>' +
       '</details>';
@@ -306,19 +306,19 @@
         '<div class="dt-content">' +
           '<section class="card dt-block dt-greeting-block">' +
             '<header class="dt-block-head"><span class="dt-block-num">01</span><div><h2>初遇</h2><p>TA 说的第一句话</p></div></header>' +
-            '<div class="dt-greeting">' + richText(agent.greeting || '……') + '</div>' +
+            '<div class="dt-greeting">' + richText(agent.greeting || '……', { parens: true }) + '</div>' +
             '<div class="dt-greeting-foot"><span>—— ' + esc(agent.name) + '</span><a href="#/chat/' + encodeURIComponent(agent.id) + '">把这句话带入对话 ' + ICON_ARROW + '</a></div>' +
           '</section>' +
 
           (agent.persona ? '<section class="card dt-block">' +
             '<header class="dt-block-head"><span class="dt-block-num">02</span><div><h2>角色档案</h2><p>TA 是谁，从何而来</p></div></header>' +
-            '<div class="dt-prose">' + richText(agent.persona) + '</div>' +
+            '<div class="dt-prose">' + richText(agent.persona, { parens: true }) + '</div>' +
             '<div class="dt-keyline"><span>语气</span><b>' + esc((agent.speech && agent.speech.tone) || '自然') + '</b><span>口头禅</span><b>' + esc((agent.speech && agent.speech.catchphrase) || '——') + '</b></div>' +
           '</section>' : '') +
 
           (agent.world ? '<section class="card dt-block">' +
             '<header class="dt-block-head"><span class="dt-block-num">03</span><div><h2>世界观</h2><p>TA 所在的那片天地</p></div></header>' +
-            '<div class="dt-world"><span class="dt-world-mark" aria-hidden="true">✦</span>' + richText(agent.world) + '</div>' +
+            '<div class="dt-world"><span class="dt-world-mark" aria-hidden="true">✦</span>' + richText(agent.world, { parens: true }) + '</div>' +
           '</section>' : '') +
 
           (abilities ? '<section class="card dt-block">' +

@@ -1089,6 +1089,15 @@
       const d = new Date();
       return `${d.getMonth() + 1} 月 ${d.getDate()} 日 · 与 ${agent.name} 的对话`;
     }
+    function assistantMetaHtml(msgId, ts) {
+      const id = U.esc(msgId);
+      return `<span>${U.clockTime(ts == null ? Date.now() : ts)}</span>` +
+        `<button type="button" data-act="read" data-id="${id}" title="朗读这条回复">${IC.read}<span>朗读</span></button>` +
+        `<button type="button" data-act="edit" data-id="${id}" title="修改这条回复">修改</button>` +
+        `<button type="button" data-act="regen" data-id="${id}" title="重新生成这条回复">重说</button>` +
+        `<button type="button" data-act="rewind" data-id="${id}" title="回溯到这条消息（移除其后消息）">回溯</button>` +
+        `<button type="button" data-act="del" data-id="${id}" title="删除这条回复">删除</button>`;
+    }
     function bubbleHtml(msg) {
       if (msg.role === 'note') { const ncls = (msg.cls === 'jade' || msg.cls === 'plain') ? msg.cls : ''; return `<div class="chat-note${ncls ? ' ' + ncls : ''}">${U.esc(msg.text)}</div>`; }
       if (msg.role === 'moment') return `<div class="chat-moment" data-id="${U.esc(msg.id)}"><span class="chat-moment-ico" aria-hidden="true">${U.esc(msg.icon || '✦')}</span><div class="chat-moment-txt"><b>${U.esc(msg.title || '时刻')}</b><span>${U.esc(msg.desc || '')}</span></div></div>`;
@@ -1096,16 +1105,16 @@
         return `<div class="chat-row user" data-id="${U.esc(msg.id)}">
           <div class="chat-col">
             <div class="chat-bubble">${U.esc(msg.text).replace(/\n/g, '<br>')}</div>
-            <div class="chat-meta"><span>${U.clockTime(msg.ts)}</span></div>
+            <div class="chat-meta"><span>${U.clockTime(msg.ts)}</span><button type="button" data-act="withdraw" data-id="${U.esc(msg.id)}" title="撤回这条消息及其后的对话">↩ 撤回</button></div>
           </div>
         </div>`;
       }
-      const speech = `<button type="button" data-act="read" data-id="${U.esc(msg.id)}" title="朗读这条回复">${IC.read}<span>朗读</span></button>`;
+      const edited = msg.edited ? `<span class="chat-edited" title="已修改">已修改</span>` : '';
       return `<div class="chat-row assistant" data-id="${U.esc(msg.id)}">
         <img class="chat-av avatar" src="${SY.avatar.uri(agent)}" width="34" height="34" alt="${U.esc(agent.name)}">
         <div class="chat-col">
-          <div class="chat-bubble">${U.richText(msg.text)}</div>
-          <div class="chat-meta"><span>${U.clockTime(msg.ts)}</span>${speech}</div>
+          <div class="chat-bubble">${U.richText(msg.text, { parens: true })}</div>
+          <div class="chat-meta">${assistantMetaHtml(msg.id, msg.ts)}${edited}</div>
         </div>
       </div>`;
     }
@@ -1266,12 +1275,13 @@
       // 上下文限制彻底解除：最近回复去重覆盖全部历史（不再只取最近 7 条）
       return conv.messages.filter(m => m.role === 'assistant').map(m => hashShort(stripDecor(m.text)));
     }
-    function generateReply(userText, remembered) {
+    function generateReply(userText, remembered, avoid) {
       const historyAll = conv.messages.filter(m => m.role === 'user' || m.role === 'assistant');
       const userTurns = historyAll.filter(m => m.role === 'user').length;
       try {
+        const avoidHashes = (avoid || []).map(t => hashShort(stripDecor(t)));
         return buildReply({
-          agent, text: userText, prof: voiceProfile(agent), recent: recentReplies(),
+          agent, text: userText, prof: voiceProfile(agent), recent: recentReplies().concat(avoidHashes),
           remembered: remembered || [], allMemories: S.memories(agent.id),
           mode: conv.mode, userTurns, history: historyAll
         });
@@ -1340,7 +1350,7 @@
     }
     /* 真实大模型优先；配置了真实模型时失败直接提示，不再回退本地叙事引擎 */
     function requestReply(rowEl, text, remembered, beforeBond, opts) {
-      const local = () => finishReply(rowEl, generateReply(text, remembered), { engine: 'local' }, beforeBond, opts);
+      const local = () => finishReply(rowEl, generateReply(text, remembered, opts && opts.avoid), { engine: 'local' }, beforeBond, opts);
       if (!(window.SY && SY.llm && SY.llm.config)) { local(); return; }
       const go = (cfg) => {
         if (destroyed) return;
@@ -1380,8 +1390,15 @@
       const meta = U.query('.chat-meta', rowEl);
       const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const finish = () => {
-        bubble.innerHTML = U.richText(text);
-        if (meta) meta.innerHTML = `<span>${U.clockTime(Date.now())}</span><button type="button" data-act="read" data-id="${U.esc(rowEl.dataset.id)}" title="朗读这条回复">${IC.read}<span>朗读</span></button>`;
+        bubble.innerHTML = U.richText(text, { parens: true });
+        let mEl = meta || U.query('.chat-meta', rowEl);
+        if (!mEl) {
+          mEl = document.createElement('div');
+          mEl.className = 'chat-meta';
+          const col = U.query('.chat-col', rowEl);
+          if (col) col.appendChild(mEl);
+        }
+        mEl.innerHTML = assistantMetaHtml(rowEl.dataset.id);
         done();
       };
       if (reduce || text.length < 4) { finish(); return; }
@@ -1390,7 +1407,7 @@
       let i = 0;
       const tick = () => {
         i = Math.min(chars.length, i + step);
-        bubble.innerHTML = U.richText(chars.slice(0, i).join('')) + '<span class="chat-caret"></span>';
+        bubble.innerHTML = U.richText(chars.slice(0, i).join(''), { parens: true }) + '<span class="chat-caret"></span>';
         toBottom(false);
         if (i >= chars.length) { clearI(iv); finish(); }
       };
@@ -1694,6 +1711,57 @@
     }
 
     /* ---- 更多菜单 ---- */
+    /* ---- 消息操作（智能体：删除 / 修改 / 重说 / 回溯；用户：撤回） ---- */
+    function mutatePaint() {
+      stopSpeaking();
+      saveConv();
+      paintMessages(); paintBond(); paintMemBadge(); paintBranches();
+      toBottom(true);
+    }
+    function freshGreetingText() {
+      const prof = voiceProfile(agent);
+      const act = pickFrom(prof.acts, recentReplies());
+      const pool = ['又见面了，我是' + agent.name + '。今天想从哪里聊起？', '刚才那句不算数——重新认识一下，我是' + agent.name + '。', '……嗯，我在这儿。' + agent.name + '，很高兴见到你。'];
+      const cp = prof.catchphrase && Math.random() < 0.5 ? '「' + prof.catchphrase + '」' : '';
+      return '*' + act + '* ' + pickFrom(pool, recentReplies()) + (cp ? ' ' + cp : '');
+    }
+    function regenAssistant(idx) {
+      const old = conv.messages[idx];
+      if (!old || old.role !== 'assistant') return;
+      let prevUserIdx = -1;
+      for (let i = idx - 1; i >= 0; i--) { if (conv.messages[i] && conv.messages[i].role === 'user') { prevUserIdx = i; break; } }
+      if (prevUserIdx < 0) {
+        old.text = freshGreetingText();
+        delete old.edited;
+        mutatePaint();
+        SY.ui.toast('已重新说了一句开场白', 'success');
+        return;
+      }
+      const after = conv.messages.length - idx - 1;
+      const userMsg = conv.messages[prevUserIdx];
+      const oldText = old.text;
+      const doRegen = () => {
+        stopSpeaking();
+        conv.messages = conv.messages.slice(0, idx);
+        saveConv();
+        paintMessages(); paintBond(); paintMemBadge(); paintBranches(); toBottom(true);
+        const rowEl = appendHtml(`<div class="chat-row assistant is-typing" data-id="${U.esc(U.uid('m'))}">
+        <img class="chat-av avatar" src="${SY.avatar.uri(agent)}" width="34" height="34" alt="${U.esc(agent.name)}">
+        <div class="chat-col"><div class="chat-bubble"><span class="chat-typing"><i></i><i></i><i></i></span></div></div>
+      </div>`);
+        toBottom(true);
+        const beforeBond = levelFromMsgs();
+        setBusy(true);
+        requestReply(rowEl, userMsg.text, [], beforeBond, { keepFocus: true, avoid: [oldText] });
+      };
+      if (busy) { SY.ui.toast('正在回复中，请稍候再操作…', '', 2000); return; }
+      if (after > 0) {
+        SY.ui.confirm({ title: '重说这条回复？', message: '将移除这条回复及其后的 ' + after + ' 条消息，并基于你上一条消息「' + U.esc(clip(userMsg.text, 18)) + '」重新生成。', okText: '确认重说', danger: true }).then(ok => { if (ok && !destroyed && !busy) doRegen(); });
+      } else {
+        doRegen();
+      }
+    }
+
     function openMore() {
       SY.ui.modal({
         title: '对话选项',
@@ -1702,6 +1770,7 @@
           <button class="btn btn-ghost btn-block" type="button" id="chat-menu-mem">记忆库（${S.memories(agent.id).length}）</button>
           <button class="btn btn-ghost btn-block" type="button" id="chat-menu-proactive">让 TA 主动发消息</button>
           <button class="btn btn-ghost btn-block" type="button" id="chat-menu-settings">打开设置中心</button>
+          <button class="btn btn-ghost btn-block" type="button" id="chat-menu-withdraw-all">撤回我的全部发言</button>
           <button class="btn btn-ghost btn-block" type="button" id="chat-menu-clear">清空当前对话</button>
           <a class="btn btn-ghost btn-block" href="#/home">返回首页</a>
         </div>`,
@@ -1711,9 +1780,21 @@
       const mc = document.getElementById('chat-menu-clear');
       const mpb = document.getElementById('chat-menu-proactive');
       const msb = document.getElementById('chat-menu-settings');
+      const mwa = document.getElementById('chat-menu-withdraw-all');
       if (mm) mm.addEventListener('click', () => { SY.ui.closeModal(); openDrawer(); });
       if (mpb) mpb.addEventListener('click', () => { SY.ui.closeModal(); setT(() => sendProactive('manual'), 260); });
       if (msb) msb.addEventListener('click', () => { SY.ui.closeModal(); location.hash = '#/settings'; });
+      if (mwa) mwa.addEventListener('click', async () => {
+        SY.ui.closeModal();
+        const firstUserIdx = conv.messages.findIndex(m => m.role === 'user');
+        if (firstUserIdx < 0) { SY.ui.toast('你还没有发过消息，无需撤回', '', 2000); return; }
+        const ok = await SY.ui.confirm({ title: '撤回你的全部发言？', message: '将移除你在本次对话中发出的所有消息及其后的回复，只保留开场白。记忆不受影响。', okText: '全部撤回', danger: true });
+        if (!ok || destroyed) return;
+        const removed = conv.messages.length - firstUserIdx;
+        conv.messages = conv.messages.slice(0, firstUserIdx);
+        mutatePaint();
+        SY.ui.toast('已撤回你的全部发言（' + removed + ' 条消息）', 'success');
+      });
       if (mc) mc.addEventListener('click', async () => {
         SY.ui.closeModal();
         const ok = await SY.ui.confirm({ title: '清空当前对话？', message: `与「${agent.name}」的聊天记录会被清空，并回到开场白。记忆不受影响。`, okText: '清空对话', danger: true });
@@ -1816,20 +1897,87 @@
     });
 
     msgsEl.addEventListener('click', e => {
-      const b = e.target.closest('button[data-act="read"]');
+      const b = e.target.closest('button[data-act]');
       if (!b) return;
+      const act = b.dataset.act;
       const id = b.dataset.id;
-      if (speakingId === id) { stopSpeaking(); return; }
-      const msg = conv.messages.find(m => m.id === id);
-      if (!msg) return;
-      if (!SY.voice.supported()) { SY.ui.toast('当前浏览器不支持语音朗读', '', 2200); return; }
-      stopSpeaking();
-      speakingId = id;
-      markSpeaking(id, true);
-      SY.voice.speak(msg.text, agent.voice || {}, {
-        onend() { if (speakingId === id) { speakingId = null; markSpeaking(null, false); } },
-        onerror() { if (speakingId === id) { speakingId = null; markSpeaking(null, false); } }
-      });
+      if (act === 'read') {
+        if (speakingId === id) { stopSpeaking(); return; }
+        const msg = conv.messages.find(m => m.id === id);
+        if (!msg) return;
+        if (!SY.voice.supported()) { SY.ui.toast('当前浏览器不支持语音朗读', '', 2200); return; }
+        stopSpeaking();
+        speakingId = id;
+        markSpeaking(id, true);
+        SY.voice.speak(msg.text, agent.voice || {}, {
+          onend() { if (speakingId === id) { speakingId = null; markSpeaking(null, false); } },
+          onerror() { if (speakingId === id) { speakingId = null; markSpeaking(null, false); } }
+        });
+        return;
+      }
+      const idx = conv.messages.findIndex(m => m.id === id);
+      if (idx < 0) return;
+      const msg = conv.messages[idx];
+      if (act === 'withdraw' && msg.role === 'user') {
+        if (busy) { SY.ui.toast('正在回复中，请稍候再操作…', '', 2000); return; }
+        const after = conv.messages.length - idx - 1;
+        SY.ui.confirm({ title: '撤回这条消息？', message: '将撤回你发送的这条消息' + (after > 0 ? '，以及它之后的 ' + after + ' 条对话' : '') + '。撤回后不可恢复。', okText: '确认撤回', danger: true }).then(ok => {
+          if (!ok || destroyed) return;
+          const removed = conv.messages.length - idx;
+          conv.messages = conv.messages.slice(0, idx);
+          mutatePaint();
+          SY.ui.toast('已撤回 ' + removed + ' 条消息 · 你的发言已全数撤回', 'success', 2400);
+        });
+        return;
+      }
+      if (msg.role !== 'assistant') return;
+      if (act === 'edit') {
+        if (busy) { SY.ui.toast('正在回复中，请稍候再操作…', '', 2000); return; }
+        SY.ui.modal({
+          title: '修改 TA 的这句话',
+          body: `<div class="field"><label for="chat-edit-text">回复内容（支持 *动作*、（括号）旁白与 **强调**；上限兆亿字）</label><textarea class="textarea" id="chat-edit-text" rows="8" style="min-height:170px">${U.esc(msg.text)}</textarea></div><div class="st-err" id="chat-edit-err" role="alert"></div>`,
+          actions: [
+            { label: '取消', kind: 'ghost' },
+            { label: '保存修改', kind: 'primary', onClick() {
+              const ta = U.query('#chat-edit-text');
+              const v = ta ? ta.value : '';
+              const err = U.query('#chat-edit-err');
+              if (!v.trim()) { if (err) err.textContent = '内容不能为空'; return false; }
+              if (v.length > textLimit()) { if (err) err.textContent = '已超出兆亿字上限（1 万亿字）'; return false; }
+              msg.text = v;
+              msg.edited = true;
+              if (speakingId === msg.id) stopSpeaking();
+              saveConv();
+              paintMessages(); paintBranches(); toBottom(false);
+              SY.ui.toast('已修改这条回复', 'success');
+            } }
+          ]
+        });
+        return;
+      }
+      if (act === 'regen') { regenAssistant(idx); return; }
+      if (act === 'rewind') {
+        if (busy) { SY.ui.toast('正在回复中，请稍候再操作…', '', 2000); return; }
+        const after = conv.messages.length - idx - 1;
+        if (after <= 0) { SY.ui.toast('这条消息已经是最后一条，无需回溯', '', 2000); return; }
+        SY.ui.confirm({ title: '回溯到这条消息？', message: '将移除这条消息之后的 ' + after + ' 条对话，保留这条回复。', okText: '确认回溯', danger: true }).then(ok => {
+          if (!ok || destroyed) return;
+          conv.messages = conv.messages.slice(0, idx + 1);
+          mutatePaint();
+          SY.ui.toast('已回溯到这条消息，移除 ' + after + ' 条后续对话', 'success');
+        });
+        return;
+      }
+      if (act === 'del') {
+        if (busy) { SY.ui.toast('正在回复中，请稍候再操作…', '', 2000); return; }
+        SY.ui.confirm({ title: '删除这条回复？', message: '仅移除这一条回复，其余对话保留。', okText: '确认删除', danger: true }).then(ok => {
+          if (!ok || destroyed) return;
+          conv.messages.splice(idx, 1);
+          mutatePaint();
+          SY.ui.toast('已删除这条回复', 'success');
+        });
+        return;
+      }
     });
 
     function onKey(e) {

@@ -344,20 +344,21 @@
       return form.exampleDialog.map((ex, i) => `
         <div class="ws-ex-item" data-ex-item="${i}">
           <div class="ws-ex-head"><span>示例 ${i + 1}</span>${form.exampleDialog.length > 1 ? `<button type="button" class="ws-ex-del" data-ex-del="${i}">移除此组</button>` : ''}</div>
-          <textarea class="textarea ws-ex-q" data-ex="${i}" data-exkey="q" rows="1" maxlength="80" aria-label="示例 ${i + 1}：用户可能会问或说" placeholder="用户可能会问 / 说…">${U.esc(ex.q)}</textarea>
-          <textarea class="textarea ws-ex-a" data-ex="${i}" data-exkey="a" rows="2" maxlength="240" aria-label="示例 ${i + 1}：角色会怎样回答" placeholder="TA 会怎样回答（可用 *动作* 旁白）…">${U.esc(ex.a)}</textarea>
+          <textarea class="textarea ws-ex-q" data-ex="${i}" data-exkey="q" rows="1" aria-label="示例 ${i + 1}：用户可能会问或说" placeholder="用户可能会问 / 说…">${U.esc(ex.q)}</textarea>
+          <textarea class="textarea ws-ex-a" data-ex="${i}" data-exkey="a" rows="2" aria-label="示例 ${i + 1}：角色会怎样回答" placeholder="TA 会怎样回答（可用 *动作* 或（括号）旁白、**强调**）…">${U.esc(ex.a)}</textarea>
         </div>`).join('');
     }
 
     function renderForm() {
       const av = form.avatar;
       formCol.innerHTML = `
+        <div class="ws-unlimited" id="ws-unlimited" role="note"><b>自由创作 · 字数限制已全部解除</b><span>工坊内所有字段均不再限制字数，单字段上限为兆亿字（1 万亿字）。动作或旁白可用 *星号* 或（括号）包裹，强调可用 **双星号**；对话页会按「开场白」开启第一次见面。</span></div>
         <!-- 01 基础设定 -->
         <section class="ws-step">
           <div class="ws-step-head"><span class="ws-step-num">01</span><span class="ws-step-title">基础设定</span><span class="ws-step-sub">TA 是谁，叫什么名字</span></div>
           <div class="ws-row">
-            ${fld('名字 <span class="req">*</span>', `<input class="input" id="ws-name" data-field="name" maxlength="20" placeholder="例如：沐夏呓" value="${escAttr(form.name)}" autocomplete="off">`, { err: '给 TA 起个名字吧（1–20 字）' })}
-            ${fld('称号', `<input class="input" id="ws-title" data-field="title" maxlength="30" placeholder="例如：夏夜织梦的神明" value="${escAttr(form.title)}" autocomplete="off">`, { opt: '选填' })}
+            ${fld('名字 <span class="req">*</span>', `<input class="input" id="ws-name" data-field="name" placeholder="例如：沐夏呓" value="${escAttr(form.name)}" autocomplete="off">`, { err: '给 TA 起个名字吧' })}
+            ${fld('称号', `<input class="input" id="ws-title" data-field="title" placeholder="例如：夏夜织梦的神明" value="${escAttr(form.title)}" autocomplete="off">`, { opt: '选填' })}
           </div>
           <div class="ws-row">
             ${fld('分类', `<select class="select" id="ws-category" data-field="category">${SY.data.categories.map(c => `<option value="${U.esc(c)}" ${form.category === c ? 'selected' : ''}>${U.esc(c)}</option>`).join('')}</select>`)}
@@ -365,15 +366,15 @@
               <label for="ws-tags">标签 <span class="opt">最多 6 个，用逗号或空格分隔</span></label>
               <div class="ws-tagbox" id="ws-tagbox">
                 <span id="ws-tags-chips" style="display:contents"></span>
-                <input id="ws-tags" data-field="tagsText" maxlength="60" placeholder="古风，治愈，神明…" value="${escAttr(form.tagsText)}" autocomplete="off" aria-label="标签">
+                <input id="ws-tags" data-field="tagsText" placeholder="古风，治愈，神明…" value="${escAttr(form.tagsText)}" autocomplete="off" aria-label="标签">
               </div>
               <div class="ws-hint">标签会显示在档案页与卡片上，帮助别人发现 TA。</div>
             </div>
           </div>
           <div class="ws-field" style="margin-top:13px">
             <label for="ws-desc">一句话简介 <span class="req">*</span> <span class="opt">会显示在首页与社区卡片上</span></label>
-            <textarea class="textarea" id="ws-desc" data-field="desc" maxlength="80" rows="2" placeholder="用一两句话说说 TA 是谁、能陪用户做什么…">${U.esc(form.desc)}</textarea>
-            <div class="ws-counter" id="ws-desc-count">${Array.from(form.desc).length} / 80</div>
+            <textarea class="textarea" id="ws-desc" data-field="desc" rows="2" placeholder="用一两句话说说 TA 是谁、能陪用户做什么…">${U.esc(form.desc)}</textarea>
+            <div class="ws-counter" id="ws-desc-count">${Array.from(form.desc).length} 字 · 上限兆亿字（1 万亿字）</div>
             <div class="ws-err">用一句话介绍 TA 吧（至少 4 个字）</div>
           </div>
         </section>
@@ -385,13 +386,13 @@
           </div>
           <div class="ws-field">
             <label for="ws-persona">人设背景 <span class="req">*</span></label>
-            <textarea class="textarea" id="ws-persona" data-field="persona" rows="4" maxlength="600" placeholder="TA 的性格、经历、说话方式，以及希望给用户带来的感受…">${U.esc(form.persona)}</textarea>
+            <textarea class="textarea" id="ws-persona" data-field="persona" rows="4" placeholder="TA 的性格、经历、说话方式，以及希望给用户带来的感受…">${U.esc(form.persona)}</textarea>
             <div class="ws-hint">越具体，对话里的 TA 越像「活着的人」。可以写：身份、性格、在意的事、小习惯。</div>
             <div class="ws-err">写下 TA 的人设背景吧（至少 10 个字）</div>
           </div>
           <div class="ws-field">
             <label for="ws-world">世界观 <span class="opt">选填</span></label>
-            <textarea class="textarea" id="ws-world" data-field="world" rows="3" maxlength="400" placeholder="故事发生在哪里？有什么规则或秘密？">${U.esc(form.world)}</textarea>
+            <textarea class="textarea" id="ws-world" data-field="world" rows="3" placeholder="故事发生在哪里？有什么规则或秘密？">${U.esc(form.world)}</textarea>
           </div>
           <div class="ws-row">
             <div class="ws-field">
@@ -406,7 +407,7 @@
           </div>
           <div class="ws-row">
             ${fld('语气', `<select class="select" id="ws-tone" data-field="tone">${TONES.map(t => `<option value="${U.esc(t)}" ${form.tone === t ? 'selected' : ''}>${U.esc(t)}</option>`).join('')}</select>`, { opt: '影响对话语感' })}
-            ${fld('口头禅', `<input class="input" id="ws-catch" data-field="catchphrase" maxlength="20" placeholder="例如：梦里见" value="${escAttr(form.catchphrase)}" autocomplete="off">`, { opt: '选填' })}
+            ${fld('口头禅', `<input class="input" id="ws-catch" data-field="catchphrase" placeholder="例如：梦里见" value="${escAttr(form.catchphrase)}" autocomplete="off">`, { opt: '选填' })}
           </div>
         </section>
 
@@ -432,8 +433,8 @@
           <div class="ws-step-head"><span class="ws-step-num">04</span><span class="ws-step-title">对话与剧情</span><span class="ws-step-sub">第一句话，与故事的起点</span></div>
           <div class="ws-field">
             <label for="ws-greeting">开场白 <span class="opt">留空将根据名字与分类自动生成</span></label>
-            <textarea class="textarea" id="ws-greeting" data-field="greeting" rows="3" maxlength="300" placeholder="*动作或景物旁白*&#10;第一句想对用户说的话…">${U.esc(form.greeting)}</textarea>
-            <div class="ws-hint">用 *星号* 包裹动作或旁白，用 **双星号** 强调。对话页会按这里的文字开启第一次见面。</div>
+            <textarea class="textarea" id="ws-greeting" data-field="greeting" rows="3" placeholder="*动作或景物旁白*&#10;第一句想对用户说的话…">${U.esc(form.greeting)}</textarea>
+            <div class="ws-hint">用 *星号* 或（括号）包裹动作或旁白，用 **双星号** 强调。对话页会按这里的文字开启第一次见面；字数限制已全部解除（上限兆亿字 = 1 万亿字）。</div>
           </div>
           <div class="ws-field">
             <span class="label" style="font-size:13px;color:var(--text-2);font-weight:600">示例对话 <span class="opt" style="font-size:11px;color:var(--faint);font-weight:400">对话引擎会参考这些示范来贴合 TA 的口吻（最多 4 组）</span></span>
@@ -443,7 +444,7 @@
           <div class="ws-field" style="margin-bottom:0">
             <span class="label" style="font-size:13px;color:var(--text-2);font-weight:600">剧情开场分支 <span class="opt" style="font-size:11px;color:var(--faint);font-weight:400">剧情模式下的前几个行动选项（最多 3 条）</span></span>
             <div class="ws-row three" style="gap:8px">
-              ${[0, 1, 2].map(i => `<input class="input ws-hook" data-hook="${i}" maxlength="40" placeholder="分支 ${i + 1}：例如，推开门看看里面有什么" value="${escAttr(form.storyHooks[i] || '')}" autocomplete="off" aria-label="剧情分支 ${i + 1}">`).join('')}
+              ${[0, 1, 2].map(i => `<input class="input ws-hook" data-hook="${i}" placeholder="分支 ${i + 1}：例如，推开门看看里面有什么" value="${escAttr(form.storyHooks[i] || '')}" autocomplete="off" aria-label="剧情分支 ${i + 1}">`).join('')}
             </div>
             <div class="ws-hint">留空也可以：剧情模式会自动使用与分类匹配的通用分支。</div>
           </div>
@@ -533,7 +534,7 @@
             ${form.catchphrase.trim() ? `<span class="pill">口头禅 <b>「${U.esc(form.catchphrase.trim())}」</b></span>` : ''}
             <span class="pill">声线 <b>${U.esc(form.voice.timbre || '温润')}</b> · ${Number(form.voice.pitch).toFixed(2)} / ${Number(form.voice.rate).toFixed(2)}</span>
           </div>
-          <div class="ws-pv-greet"><span class="k">开场白</span>${U.richText(greeting)}</div>
+          <div class="ws-pv-greet"><span class="k">开场白</span>${U.richText(greeting, { parens: true })}</div>
           ${abil.length ? `<div class="ws-pv-abil">${abil.slice(0, 5).map(a => `<span class="tag">${U.esc(a)}</span>`).join('')}</div>` : ''}
           <div class="ws-pv-foot">
             <span>创作者 · ${U.esc(S.profile().name || '云游客')}</span>
@@ -599,6 +600,12 @@
       check('#ws-name', form.name.trim().length >= 1);
       check('#ws-desc', form.desc.trim().length >= 4);
       check('#ws-persona', form.persona.trim().length >= 10);
+      // 字数限制已彻底解除：仅保留「兆亿字」（1 万亿字）物理上限校验
+      const lim = (window.SY && SY.membership && typeof SY.membership.contextLimit === 'function') ? SY.membership.contextLimit() : 1e12;
+      const tooLong = ['name', 'title', 'desc', 'persona', 'world', 'rules', 'greeting', 'catchphrase', 'tagsText', 'abilitiesText'].some(k => String(form[k] || '').length > lim)
+        || form.exampleDialog.some(x => String(x.q || '').length > lim || String(x.a || '').length > lim)
+        || form.storyHooks.some(x => String(x || '').length > lim);
+      if (tooLong) { SY.ui.toast('已超出兆亿字上限（1 万亿字），请删减后再保存', 'error', 3000); return false; }
       if (problems.length) {
         const first = problems[0];
         try { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); first.focus({ preventScroll: true }); } catch (e) {}
@@ -785,7 +792,7 @@
         if (f === 'tagsText') paintTagChips();
         if (f === 'desc') {
           const c = U.query('#ws-desc-count', formCol);
-          if (c) c.textContent = Array.from(t.value).length + ' / 80';
+          if (c) c.textContent = Array.from(t.value).length + ' 字 · 上限兆亿字（1 万亿字）';
         }
         if (f === 'tone' || f === 'category') { /* select 用 change，也兼容 input */ }
         paintPreview();

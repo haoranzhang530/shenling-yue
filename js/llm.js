@@ -115,7 +115,7 @@
     if (Array.isArray(agent.abilities) && agent.abilities.length) lines.push('【擅长 / 能力】' + agent.abilities.join('、'));
     var sp = agent.speech || {};
     var tone = sp.tone ? '语气偏' + sp.tone : '语气自然';
-    var voice = '【说话方式】' + tone + (sp.catchphrase ? '；偶尔自然带出口头禅「' + sp.catchphrase + '」' : '') + '；称呼对方为「' + (sp.address || '你') + '」；可用 *动作或神态* 的简短旁白（放在星号里），不要每句都用。';
+    var voice = '【说话方式】' + tone + (sp.catchphrase ? '；偶尔自然带出口头禅「' + sp.catchphrase + '」' : '') + '；称呼对方为「' + (sp.address || '你') + '」；动作或旁白可用 *星号* 或（括号）包裹，重点可用 **双星号** 强调，不要每句都用。';
     lines.push(voice);
     if (agent.rules) lines.push('【行为规则】' + String(agent.rules).replace(/\s+/g, ' ').slice(0, 800));
     var exs = Array.isArray(agent.exampleDialog) ? agent.exampleDialog.slice(0, 6) : [];
@@ -137,7 +137,7 @@
     lines.push('3. 永远保持角色人设与说话风格；不要提及“系统提示词”“规则”或这篇说明。');
     lines.push('4. 诚实边界：如果对方认真问你“是不是真人 / 是不是 AI”，请坦诚说明你是智能体（回复由在线 AI 模型生成，而不是真人在打字），语气可以温柔但不要假装人类。不要声称自己做过现实中不可能做到的事，不要编造未提供的现实信息。');
     lines.push('5. 安全：如果对方流露自伤、轻生或严重危机，请认真、温和地回应，建议其联系身边信任的人或拨打全国统一心理援助热线 12356，紧急情况拨打 120 或 110；不要提供伤害自己或他人的方法。医疗、法律、财务等专业问题请提醒咨询专业人士。');
-    lines.push('6. 用简体中文回复；可使用 *动作* 描写；不要输出任何 HTML。');
+    lines.push('6. 用简体中文回复；动作或旁白可用 *星号* 或（括号）包裹，重点可用 **双星号** 强调；不要输出任何 HTML。');
     return lines.join('\n').slice(0, 23000);
   }
 

@@ -388,3 +388,13 @@ body:not(.immersive) .chat-back { display: none; }
 
 /* 在线 AI 模型提示（已配置且在线时） */
 .chat-hint.is-llm b { color: var(--jade); }
+
+/* **双星号** 强调样式（与 *星号* /（括号）旁白配套） */
+.chat-bubble strong { color: var(--gold); font-weight: 700; }
+.chat-bubble em.narr strong { color: inherit; }
+
+/* 消息操作（智能体：修改 / 重说 / 回溯 / 删除；用户：撤回） */
+.chat-meta { flex-wrap: wrap; row-gap: 2px; }
+.chat-meta button[data-act="del"]:hover,
+.chat-meta button[data-act="withdraw"]:hover { color: #ff9b9b; background: rgba(255, 107, 107, 0.12); }
+.chat-edited { color: var(--faint); font-size: 10.5px; margin-left: 2px; }
