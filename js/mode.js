@@ -15,6 +15,7 @@
   var activePagePaint = null;
   var state = {
     mode: S.get(KEY, 'online') === 'offline' ? 'offline' : 'online',
+    auto: S.get('net_mode_auto', false) === true,
     browserOnline: (typeof navigator === 'undefined') ? true : navigator.onLine !== false,
     service: 'unknown',
     serviceDetail: '',
@@ -46,6 +47,9 @@
 
   function setStored(mode) {
     try { S.set(KEY, mode); } catch (e) {}
+  }
+  function setAuto(v) {
+    try { S.set('net_mode_auto', !!v); } catch (e) {}
   }
 
   function serviceTitle() {
@@ -144,13 +148,17 @@
     opts = opts || {};
     if (mode !== 'online' && mode !== 'offline') return false;
     var prev = state.mode;
+    var auto = !!opts.auto;
     if (prev === mode) {
+      if (!auto) { state.auto = false; setAuto(false); }
       if (mode === 'online') refreshService({ force: true });
       updateAll();
       return true;
     }
     state.mode = mode;
+    state.auto = auto;
     setStored(mode);
+    setAuto(auto);
     if (mode === 'offline') {
       state.service = 'paused';
       state.serviceDetail = '离线模式已开启';
@@ -162,9 +170,11 @@
       state.serviceDetail = '尚未检测';
     }
     updateAll();
-    SY.emit('mode:change', { mode: mode, from: prev, offline: mode === 'offline', networkAllowed: networkAllowed() });
+    SY.emit('mode:change', { mode: mode, from: prev, offline: mode === 'offline', networkAllowed: networkAllowed(), auto: auto, reason: opts.reason || (auto ? 'auto' : 'manual') });
     if (opts.toast !== false) {
-      if (mode === 'offline') SY.ui.toast('已切换到离线模式 · 网络服务已暂停', 'success', 2400);
+      if (auto) {
+        SY.ui.toast(opts.toastText || (mode === 'offline' ? '网络已断开，已自动切入离线模式 · 本地功能照常' : '网络已恢复，已自动切入在线模式'), mode === 'online' ? 'success' : '', 2600);
+      } else if (mode === 'offline') SY.ui.toast('已切换到离线模式 · 网络服务已暂停', 'success', 2400);
       else SY.ui.toast('已切换到在线模式 · 联网服务已启用', 'success', 2400);
     }
     if (mode === 'online') refreshService({ force: true });
@@ -327,6 +337,7 @@
             <div><dt>在线服务</dt><dd id="mode-kv-service">—</dd></div>
             <div><dt>双端互联</dt><dd id="mode-kv-sync">—</dd></div>
             <div><dt>真实支付</dt><dd id="mode-kv-pay">—</dd></div>
+            <div><dt>自动切换</dt><dd id="mode-kv-auto">—</dd></div>
           </dl>
           <div class="mode-card-actions">
             <button class="btn btn-ghost btn-sm" id="mode-probe" type="button">重新检测在线服务</button>
@@ -338,6 +349,7 @@
           <ul class="mode-list">
             <li><b>在线模式</b>：双端互联、真实支付（需后端配置）与在线服务检测可用。</li>
             <li><b>离线模式</b>：拦截 API 网络请求；聊天、创作、社区、收藏、设置与本地数据照常。</li>
+            <li><b>自动切换</b>：在线模式时设备断网会自动切入离线模式；离线模式下设备网络恢复会自动切回在线模式；随时可以手动切换。</li>
             <li><b>你的数据</b>：两种模式共用同一份本机数据，切换不会丢失或清空。</li>
           </ul>
           <div class="mode-note">当前对话仍由本地叙事引擎生成；在线模式开启的是联网服务，不是云端大模型。真实支付需配置 Stripe 后端。</div>
@@ -372,6 +384,8 @@
     if (syn) syn.textContent = offline ? '暂停（离线模式）' : (state.service === 'connected' ? '可用' : '仅在在线服务连接时可用');
     var pay = document.getElementById('mode-kv-pay');
     if (pay) pay.textContent = offline ? '暂停（离线模式）' : '在线模式可用 · 配置后端后启用';
+    var au = document.getElementById('mode-kv-auto');
+    if (au) au.textContent = offline ? (state.auto ? '自动离线（设备断网），联网后自动切回在线' : '手动离线；设备网络恢复时自动切回在线') : '在线模式 · 断网时自动切入离线模式';
     var probe = document.getElementById('mode-probe');
     if (probe) {
       probe.disabled = !!state.checking;
@@ -404,6 +418,7 @@
     get: function () { return state.mode; },
     set: setMode,
     toggle: toggle,
+    auto: function () { return !!state.auto; },
     isOffline: isOffline,
     isOnline: isOnline,
     networkAllowed: networkAllowed,
@@ -432,19 +447,26 @@
   window.addEventListener('online', function () {
     state.lastBrowserOnline = false;
     state.browserOnline = true;
-    updateAll();
-    if (isOnline()) {
-      SY.ui.toast('网络已恢复，在线服务已启用', 'success', 2400);
-      refreshService({ force: true });
+    if (isOffline()) {
+      // 离线模式下设备网络恢复 → 自动切入在线模式并探测服务
+      setMode('online', { auto: true, reason: 'network-online', toastText: '网络已恢复，已自动切入在线模式' });
+      updateAll();
+      return;
     }
+    updateAll();
+    SY.ui.toast('网络已恢复，在线服务已启用', 'success', 2400);
+    refreshService({ force: true });
   });
   window.addEventListener('offline', function () {
     state.lastBrowserOnline = true;
     state.browserOnline = false;
     if (isOnline()) {
-      state.service = 'offline';
-      state.serviceDetail = '设备当前没有网络';
-      SY.ui.toast('网络已断开，本地功能仍可使用', '', 3000);
+      // 在线模式下设备断网 → 自动切入离线模式（并记住这是自动切换，联网恢复后自动切回）
+      setMode('offline', { auto: true, reason: 'network-offline', toastText: '网络已断开，已自动切入离线模式 · 本地功能照常' });
+      state.service = 'paused';
+      state.serviceDetail = '网络已断开（自动离线）';
+      updateAll();
+      return;
     }
     updateAll();
   });
@@ -461,6 +483,19 @@
   });
 
   function init() {
+    // 启动时按真实网络状态自动校正：在线断网 → 离线；自动离线且网络已恢复 → 在线
+    if (isOnline() && !state.browserOnline) {
+      state.mode = 'offline'; state.auto = true;
+      setStored('offline'); setAuto(true);
+      state.service = 'paused'; state.serviceDetail = '设备当前没有网络';
+      SY.emit('mode:change', { mode: 'offline', from: 'online', offline: true, networkAllowed: false, auto: true, reason: 'network-offline-boot' });
+    } else if (isOffline() && state.auto && state.browserOnline) {
+      state.mode = 'online'; state.auto = false;
+      setStored('online'); setAuto(false);
+      state.service = 'unknown'; state.serviceDetail = '尚未检测';
+      SY.emit('mode:change', { mode: 'online', from: 'offline', offline: false, networkAllowed: networkAllowed(), auto: true, reason: 'network-online-boot' });
+      setTimeout(function () { try { SY.ui.toast('网络已恢复，已自动切入在线模式', 'success', 2400); } catch (e) {} }, 500);
+    }
     injectGlobal();
     updateAll();
     if (location.hash.indexOf('#/mode') === 0 && isOnline() && state.browserOnline) refreshService();

@@ -336,10 +336,16 @@
           <button class="btn btn-primary btn-block btn-lg" id="gate-submit" type="button">进入神灵玥</button>
           <div class="gate-alt">数据只保存在本机浏览器；绑定密码 / 手机号后可开启账号安全验证</div>`;
       }
+      const oauthBlock = (window.SY && SY.oauth) ? `<div class="gate-oauth">
+        <div class="gate-oauth-title"><span>其他登录方式</span></div>
+        <div class="gate-oauth-row">${SY.oauth.providers().map(pr => `<button type="button" class="oauth-btn oauth-${pr.id}" data-oauth-login="${pr.id}" aria-label="使用${esc(pr.name)}授权登录（演示）"><span class="oauth-ico">${pr.icon}</span><b>${esc(pr.name)}</b></button>`).join('')}</div>
+        <div class="gate-oauth-note">第三方授权为演示流程 · 不连接真实开放平台</div>
+      </div>` : '';
       el.innerHTML = `<div class="gate-card">
         <div class="gate-brand"><span class="logo">${IC.brand}</span><h2>神灵玥</h2><p>${esc(hint)}</p></div>
         ${hasTabs ? `<div class="gate-tabs" role="tablist" aria-label="登录方式">${modes.map(m => `<button type="button" data-mode="${m}" class="${m === mode ? 'active' : ''}" role="tab" aria-selected="${m === mode}">${m === 'password' ? '密码登录' : '手机号验证码'}</button>`).join('')}</div>` : ''}
         ${form}
+        ${oauthBlock}
       </div>`;
       bind();
     }
@@ -367,7 +373,14 @@
       });
       const submit = U.query('#gate-submit', el);
       if (submit) submit.addEventListener('click', doSubmit);
-      el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doSubmit(); } });
+      U.queryAll('[data-oauth-login]', el).forEach(b => b.addEventListener('click', () => {
+        if (!SY.oauth) return;
+        SY.oauth.authorize(b.dataset.oauthLogin, { purpose: 'login' }).then(r => {
+          if (!r || !r.ok) return;
+          completeOauthLogin(r.provider, r.account);
+        });
+      }));
+      el.addEventListener('keydown', e => { if (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('[data-oauth-login]'))) { e.preventDefault(); doSubmit(); } });
     }
     function doSubmit() {
       const err = U.query('#gate-err', el);
@@ -402,6 +415,17 @@
     if (isLoggedIn()) { gateClose(); return; }
     if (!gateEl) gateOpen();
   }
+  function completeOauthLogin(provider, account) {
+    const prov = provider || { id: '', name: '第三方' };
+    const p = S.profile();
+    if (!p.name || p.name === '云游客') S.saveProfile({ name: account.nick });
+    S.set('last_login', { method: 'oauth', provider: prov.id, at: Date.now() });
+    setSession(true);
+    gateClose();
+    SY.ui.toast('已通过' + prov.name + '授权登录（演示）· 欢迎，' + S.profile().name, 'success', 2600);
+    try { if (SY.router && SY.router.refresh) SY.router.refresh(); } catch (e) {}
+    SY.emit('route:change', SY.router.current());
+  }
 
   /* =========================================================
      设置页渲染
@@ -426,6 +450,7 @@
   function mainListHtml() {
     const st = S.settings();
     const sec = getSec();
+    const oauthBound = (window.SY && SY.oauth && SY.oauth.boundList) ? SY.oauth.boundList().length : 0;
     const pwdVal = sec.password ? '<span class="st-val ok">已绑定</span>' : '<span class="st-val">未绑定</span>';
     const phoneVal = sec.phone ? `<span class="st-val ok">${esc(maskPhone(sec.phone.number))}</span>` : '<span class="st-val">未绑定</span>';
     const rnVal = sec.realname ? '<span class="st-val ok">已认证</span>' : '<span class="st-val">未认证</span>';
@@ -447,6 +472,7 @@
         <a class="st-row" href="#/settings/password"><span class="st-main st-label">密码绑定</span>${pwdVal}<span class="st-chev">${IC.chev}</span></a>
         <a class="st-row" href="#/settings/phone"><span class="st-main st-label">绑定手机号</span>${phoneVal}<span class="st-chev">${IC.chev}</span></a>
         <a class="st-row" href="#/settings/realname"><span class="st-main st-label">实名认证</span>${rnVal}<span class="st-chev">${IC.chev}</span></a>
+        <a class="st-row" href="#/settings/oauth"><span class="st-main st-label">第三方账号</span><span class="st-val${oauthBound ? ' ok' : ''}">${oauthBound ? '已绑定 ' + oauthBound + ' 个' : '未绑定'}</span><span class="st-chev">${IC.chev}</span></a>
         <a class="st-row" href="#/settings/cache"><span class="st-main"><span class="st-label">缓存空间</span><span class="st-subtxt">清理应用缓存，不会清理聊天记录</span></span><span class="st-val">${esc(fmtBytes(cacheSize()))}</span><span class="st-chev">${IC.chev}</span></a>
       </div>
       <div class="st-group" role="group" aria-label="帮助与关于">
@@ -1080,6 +1106,72 @@
     });
   }
 
+  /* ---------- 子面板：第三方账号（微信 / QQ / 抖音，演示授权） ---------- */
+  function panelOAuth() {
+    const list = (window.SY && SY.oauth) ? SY.oauth.list() : [];
+    const sec = getSec();
+    const bound = list.filter(x => x.bound).length;
+    const methods = [
+      ['旅人昵称', '随时可用（未绑定其他凭证时的默认进入方式）', true],
+      ['登录密码', sec.password ? '已绑定 · 退出后可密码验证进入' : '未绑定 · 可在「密码绑定」中设置', !!sec.password],
+      ['手机号验证码', sec.phone ? '已绑定 ' + maskPhone(sec.phone.number) : '未绑定 · 可在「绑定手机号」中设置', !!sec.phone],
+      ['第三方账号', bound ? '已绑定 ' + bound + ' 个（' + list.filter(x => x.bound).map(x => x.name).join(' / ') + '）' : '未绑定 · 可在下方授权绑定', bound > 0]
+    ];
+    return `
+      <div class="st-card">
+        <h2>第三方登录账号</h2>
+        <p class="st-hint">绑定后可在登录页使用对应方式进入（本机演示授权）。解绑不影响账号资料、聊天记录与会员权益。</p>
+        <div class="st-list oauth-list" style="margin-top:10px">
+          ${list.map(x => `<div class="st-item oauth-item" data-provider="${esc(x.id)}">
+            <span class="oauth-ico" aria-hidden="true">${x.icon}</span>
+            <div class="grow"><div class="t">${esc(x.name)} ${x.bound ? '<span class="st-status ok">已绑定</span>' : '<span class="st-status off">未绑定</span>'}</div><div class="d">${x.bound ? esc(x.account.nick) + ' · ' + esc(x.account.uid) + ' · ' + esc(fmtTime(x.account.boundAt)) + ' 绑定' : '点击右侧按钮，通过演示授权在本机生成账号并建立绑定'}</div></div>
+            <div class="st-item-right">${x.bound ? `<button class="btn btn-ghost btn-sm" type="button" data-oauth-unbind="${esc(x.id)}">解除绑定</button>` : `<button class="btn btn-primary btn-sm" type="button" data-oauth-bind="${esc(x.id)}">绑定${esc(x.name)}</button>`}</div>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="st-card">
+        <h2>可用登录方式</h2>
+        <div class="st-list">
+          ${methods.map(m => `<div class="st-item"><div class="grow"><div class="t">${esc(m[0])} <span class="st-status ${m[2] ? 'ok' : 'off'}">${m[2] ? '可用' : '未开启'}</span></div><div class="d">${esc(m[1])}</div></div></div>`).join('')}
+        </div>
+        <div class="st-hint" style="margin-top:10px">退出登录后，登录页会按以上方式提供入口：已绑定密码 / 手机号时可通过验证码或密码登录，任何情况下都可用微信 / QQ / 抖音演示授权一键登录，或直接填写昵称进入。</div>
+      </div>
+      <div class="st-card">
+        <h2>关于第三方登录的诚实说明</h2>
+        <p class="st-hint">本应用是零依赖离线静态应用，未接入微信开放平台、QQ 互联或抖音开放平台，无法完成真实 OAuth 授权；点击「同意授权」只会在本机生成演示账号标识并记录绑定关系，不会访问对应平台服务器，也不会读取你的真实平台账号信息。若需接入真实第三方登录，需要后端服务、各平台应用凭证与回调域名。离线模式下该演示授权仍可使用（因为不发起任何网络请求）。</p>
+      </div>`;
+  }
+  function bindOAuth(root, rerender) {
+    root.addEventListener('click', e => {
+      const b = e.target.closest('[data-oauth-bind]');
+      if (b) {
+        if (!window.SY || !SY.oauth) return;
+        const id = b.dataset.oauthBind;
+        SY.oauth.authorize(id, { purpose: 'bind' }).then(r => {
+          if (!r || !r.ok) return;
+          SY.ui.toast('已绑定' + r.provider.name + '账号（演示）：' + r.account.nick, 'success', 2400);
+          rerender();
+        });
+        return;
+      }
+      const u = e.target.closest('[data-oauth-unbind]');
+      if (u) {
+        const id = u.dataset.oauthUnbind;
+        const info = (window.SY && SY.oauth && SY.oauth.provider(id)) || { name: '第三方' };
+        SY.ui.confirm({
+          title: '解除' + info.name + '绑定？',
+          message: '解除后登录页仍会显示' + info.name + '授权登录按钮，但需要重新授权才能进入。聊天记录、资料与会员权益不受影响。',
+          okText: '解除绑定', danger: true
+        }).then(ok => {
+          if (!ok) return;
+          if (SY.oauth) SY.oauth.unbind(id);
+          SY.ui.toast('已解除' + info.name + '绑定', 'success');
+          rerender();
+        });
+      }
+    });
+  }
+
   /* =========================================================
      视图
      ========================================================= */
@@ -1096,6 +1188,7 @@
     'help': { title: '反馈与帮助', html: panelHelp, bind: bindHelp },
     'email': { title: '反馈邮箱', html: panelEmail, bind: bindEmail },
     'about': { title: '关于应用', html: panelAbout, bind: bindAbout },
+    'oauth': { title: '第三方账号', html: panelOAuth, bind: bindOAuth },
     'close': { title: '注销账号', html: panelCloseAccount, bind: bindCloseAccount }
   };
 
