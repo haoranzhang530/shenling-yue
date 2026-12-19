@@ -508,6 +508,10 @@
             <div class="ans">模型主代号为 <b>Xingyan V1.2 Pro</b>（超大型多模态智能聊天模型）。本机运行 <code>server.py</code> 并配置 DeepSeek 密钥（<code>SY_LLM_API_KEY</code>）时，对话会经 <code>/api/chat</code> 调用 DeepSeek 的 <code>/chat/completions</code>，由<b>真实大模型</b>生成，密钥只在服务端；严格模式下失败/离线会明确提示，不拿本地引擎冒充。模型体系中的 <b>Tiny LM（约 35 万参数）</b> 与 <b>Omni-Lite 多模态教学组件</b> 可在 <code>#/lab</code> 星玥训练场真实训练与观察。当前 GitHub Pages 静态站与 APK 不带密钥，属于离线演示，对话由本地演示引擎生成；语音使用浏览器语音合成或安卓系统 TTS，角色形象为程序化 SVG 生成。Xingyan V1.2 Pro 的 888,888,888 兆亿参数 / 8,888,888 层 / 888,888,888 头 / 888,888,888 上下文是名义规格；内部主字典收集总计登记为 888888888兆亿余字（本机核心可运行词表 88,888 槽位）；“极慢”因为思考时间太长——思考越长，品质与结果越好（名义规格说明）。真实可运行的是 88,888 核心字海词典与 2,861,824 参数缩比实例，详见 <a href="xingyan.html">xingyan.html</a>。</div>
           </details>
           <details class="reveal">
+            <summary><span>对话中如何手动切换 AI 聊天模型？</span><span class="pm">+</span></summary>
+            <div class="ans">在本机 <code>server.py</code> + 在线模式下，进入任意智能体的对话页，模式栏会出现「模型」下拉；可选择 <b>Xingyan V1.2 Pro</b>（默认）、<b>Shenling Yue V1.2.3</b>（兼容别名）、<b>DeepSeek Chat</b> 或 <b>DeepSeek Reasoner</b>（深度思考）。切换后提示与 system 立即更新，下一轮 <code>/api/chat</code> 请求会携带所选模型；选择按当前会话保存，刷新后仍保持。离线部署、未配置真实模型或静态 GitHub Pages 页面仍使用本地演绎/演示模式，不能切换到真实上游。</div>
+          </details>
+          <details class="reveal">
             <summary><span>收费吗？充值与会员会真实扣费吗？</span><span class="pm">+</span></summary>
             <div class="ans">不收费。官网网页版与 APK 中的「充值与会员」是<b>演示收银台</b>（模拟微信 / 支付宝 / 月石余额 + 演示二维码），不会产生任何真实扣费。项目完整版在配置 Stripe 密钥并运行 <code>server.py</code> 后，可由后端创建真实订单并通过 Webhook 验签后发放权益；GitHub Pages 静态官网已明确关闭真实支付。</div>
           </details>
