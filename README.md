@@ -8,6 +8,7 @@
 - 网页离线包：`download/shenling-yue-v1.1.2.zip`
 - 版本自动更新清单：`version.json`（网页版 / APK 启动后自动检查）
 - 星玥训练场（从零训练 Tiny LM × Omni-Lite）：`app.html#/lab`
+- **API 开放服务平台**：`platform.html` —— Shenling Yue 品牌 API Key 控制台、OpenAI 兼容接口文档与 Playground；在静态站点中作为文档页，创建 Key / 调用接口需在本机运行主项目 `server.py`（`./serve.sh`，访问 `http://127.0.0.1:8080/platform.html`）
 - 资源：`official.css` / `official.js` / `agents.js`（角色数据）/ `avatars/`（角色头像 SVG）/ `shots/`（真实应用截图）/ `css/` `js/`（网页版应用）
 
 ## 说明

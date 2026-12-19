@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05070f">
+  <meta name="description" content="Shenling Yue API 开放服务平台 —— 创建 Shenling Yue 品牌 API Key，通过 OpenAI 兼容接口调用 Shenling Yue V1.2.3 多模态智能聊天模型。">
+  <title>Shenling Yue API 开放服务平台 · Shenling Yue V1.2.3</title>
+  <link rel="icon" href="css/brand-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/platform.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="p-bg" aria-hidden="true"></div>
+
+  <header class="p-header">
+    <div class="p-head-in">
+      <a class="p-brand" href="index.html">
+        <img src="css/brand-icon.svg" width="38" height="38" alt="">
+        <span class="p-brand-text"><strong>Shenling Yue</strong><small>API PLATFORM</small></span>
+      </a>
+      <nav class="p-nav" aria-label="平台导航">
+        <a href="#console">密钥控制台</a>
+        <a href="#quickstart">快速开始</a>
+        <a href="#docs">接口文档</a>
+        <a href="#playground">在线调试</a>
+      </nav>
+      <div class="p-head-actions">
+        <span id="svc-pill" class="svc-pill checking"><i></i><span>正在检测服务</span></span>
+        <a class="pbtn pbtn-ghost pbtn-sm" href="index.html">主官网</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="p-hero" id="top">
+      <div class="p-wrap p-hero-in">
+        <div class="p-hero-copy">
+          <span class="p-eyebrow reveal"><i></i>Shenling Yue · OPEN API · 品牌开放服务</span>
+          <h1 class="reveal">让 <span class="grad">Shenling Yue</span><br>接入你的每一次想象</h1>
+          <p class="p-lead reveal">Shenling Yue 品牌 API Key 开放服务平台。创建一把专属 API Key，通过 <b>OpenAI 兼容接口</b>调用 <b>Shenling Yue V1.2.3</b> 多模态智能聊天模型；支持非流式与 SSE 流式返回，密钥与用量管理全部在一个页面完成。</p>
+          <div class="p-hero-actions reveal">
+            <a class="pbtn pbtn-gold pbtn-lg" href="#console">✦ 创建我的 API Key</a>
+            <a class="pbtn pbtn-ghost pbtn-lg" href="#quickstart">查看快速开始</a>
+          </div>
+          <div class="p-hero-note reveal">
+            <span class="p-dot"></span>
+            <span>本平台为 Shenling Yue 本地服务器上的开放服务；在静态 GitHub Pages 页面中请运行 <code>./serve.sh</code> 后打开 <code>http://127.0.0.1:8080/platform.html</code> 管理密钥。</span>
+          </div>
+        </div>
+
+        <div class="p-hero-card reveal" aria-label="API 快速调用示例">
+          <div class="p-code-top"><span class="dots"><i></i><i></i><i></i></span><span>quickstart.sh</span><button class="copy-code" type="button" data-copy="code-curl" aria-label="复制 cURL 示例">复制</button></div>
+          <pre class="p-code" id="code-curl" tabindex="0" aria-label="cURL 调用示例"></pre>
+          <div class="p-code-foot"><span>API Base</span><code data-api-base-label>/v1</code></div>
+        </div>
+      </div>
+
+      <div class="p-wrap p-metrics" aria-label="平台指标">
+        <div class="p-metric"><span>模型主代号</span><b>Shenling Yue V1.2.3</b><small>多模态智能聊天模型</small></div>
+        <div class="p-metric"><span>兼容协议</span><b>OpenAI v1</b><small>chat.completions / models</small></div>
+        <div class="p-metric"><span>认证方式</span><b>Bearer</b><small>Authorization: Bearer sk-sy-…</small></div>
+        <div class="p-metric"><span>返回方式</span><b>JSON / SSE</b><small>stream: false / true</small></div>
+      </div>
+    </section>
+
+    <section class="p-section" id="console">
+      <div class="p-wrap">
+        <div class="p-sec-head reveal">
+          <span class="p-sec-num">01 — KEY CONSOLE</span>
+          <h2>你的 <span class="grad">API Key</span>，一页掌控</h2>
+          <p>创建、查看、吊销 Shenling Yue 开放服务 API Key。明文 Key 只在创建成功时显示一次，服务端只保存 SHA-256 摘要。</p>
+        </div>
+
+        <div class="p-console-grid">
+          <article class="p-panel p-create reveal">
+            <div class="p-panel-head"><div><h3>创建 API Key</h3><p>给这把 Key 一个用途名称，例如「我的应用」「测试项目」。</p></div><span class="p-ico">＋</span></div>
+            <form id="key-create-form" class="p-form" autocomplete="off">
+              <label for="key-name">Key 名称</label>
+              <div class="p-inline-field">
+                <input id="key-name" class="p-input" type="text" maxlength="64" placeholder="例如：我的聊天应用" autocomplete="off">
+                <button id="key-create" class="pbtn pbtn-primary" type="submit">创建 Key</button>
+              </div>
+            </form>
+            <p class="p-note" id="create-note">创建后可在下方控制台查看请求数、token 用量与最近使用时间。</p>
+            <div id="key-reveal" class="key-reveal" hidden>
+              <div class="key-reveal-head"><b>新 API Key 已创建</b><span>只显示这一次</span></div>
+              <code id="key-reveal-value"></code>
+              <div class="key-reveal-actions">
+                <button id="key-reveal-copy" class="pbtn pbtn-gold pbtn-sm" type="button">复制 Key</button>
+                <button id="key-reveal-use" class="pbtn pbtn-ghost pbtn-sm" type="button">填入在线调试</button>
+              </div>
+              <p>请立即保存。离开或刷新页面后无法再次查看完整 Key。</p>
+            </div>
+          </article>
+
+          <article class="p-panel p-connect reveal">
+            <div class="p-panel-head"><div><h3>服务连接</h3><p>默认使用同源本地服务；静态站可填写自己的 API 服务地址。</p></div><span class="p-ico">◎</span></div>
+            <label for="api-base">API 服务地址</label>
+            <div class="p-inline-field">
+              <input id="api-base" class="p-input" type="url" placeholder="留空 = 同源 / http://127.0.0.1:8080" autocomplete="off">
+              <button id="api-base-save" class="pbtn pbtn-ghost" type="button">连接</button>
+            </div>
+            <div id="service-detail" class="svc-detail" aria-live="polite">正在检测…</div>
+            <div class="p-connect-actions">
+              <button id="refresh-keys" class="pbtn pbtn-ghost pbtn-sm" type="button">刷新密钥列表</button>
+              <a class="p-link" href="#docs">查看 API 文档 →</a>
+            </div>
+            <div class="p-status-note" id="status-note"></div>
+          </article>
+        </div>
+
+        <article class="p-panel p-keys reveal" id="keys-panel">
+          <div class="p-panel-head"><div><h3>API Keys</h3><p id="keys-summary">尚无 Key</p></div><button id="refresh-keys-2" class="pbtn pbtn-ghost pbtn-sm" type="button">刷新</button></div>
+          <div id="keys-list" class="keys-list" aria-live="polite"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="p-section p-section-alt" id="quickstart">
+      <div class="p-wrap">
+        <div class="p-sec-head reveal">
+          <span class="p-sec-num">02 — QUICK START</span>
+          <h2>三步接入 <span class="grad">Shenling Yue</span></h2>
+          <p>拿到 API Key 后，复制下面任一语言的示例，把 Key 填到 Authorization 请求头即可。</p>
+        </div>
+        <div class="p-steps reveal">
+          <div class="p-step"><b>01</b><h3>创建 Key</h3><p>在上方控制台创建一把 <code>sk-sy-</code> 开头的 API Key，并妥善保存。</p></div>
+          <div class="p-step"><b>02</b><h3>请求接口</h3><p>向 <code>/v1/chat/completions</code> 发送 OpenAI 兼容 JSON，模型填写 <code>shenling-yue-v1.2.3</code>。</p></div>
+          <div class="p-step"><b>03</b><h3>读取回复</h3><p>非流式读取 <code>choices[0].message.content</code>；流式设置 <code>stream: true</code> 读取 SSE。</p></div>
+        </div>
+        <div class="p-code-tabs reveal">
+          <div class="p-tabs" role="tablist" aria-label="示例语言">
+            <button type="button" class="p-tab active" data-code-tab="curl" role="tab" aria-selected="true">cURL</button>
+            <button type="button" class="p-tab" data-code-tab="python" role="tab" aria-selected="false">Python</button>
+            <button type="button" class="p-tab" data-code-tab="js" role="tab" aria-selected="false">JavaScript</button>
+          </div>
+          <div class="p-tab-pane" data-code-pane="curl"><div class="p-code-top"><span>cURL</span><button class="copy-code" type="button" data-copy="quick-curl">复制</button></div><pre class="p-code" id="quick-curl" tabindex="0"></pre></div>
+          <div class="p-tab-pane" data-code-pane="python" hidden><div class="p-code-top"><span>Python · requests</span><button class="copy-code" type="button" data-copy="quick-python">复制</button></div><pre class="p-code" id="quick-python" tabindex="0"></pre></div>
+          <div class="p-tab-pane" data-code-pane="js" hidden><div class="p-code-top"><span>JavaScript · fetch</span><button class="copy-code" type="button" data-copy="quick-js">复制</button></div><pre class="p-code" id="quick-js" tabindex="0"></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="p-section" id="docs">
+      <div class="p-wrap">
+        <div class="p-sec-head reveal">
+          <span class="p-sec-num">03 — API REFERENCE</span>
+          <h2>开放接口 <span class="grad">一览</span></h2>
+          <p>协议兼容 OpenAI Chat Completions；请求、响应与错误码均为可直接对接的 JSON。</p>
+        </div>
+        <div class="p-endpoints reveal">
+          <article class="p-endpoint"><span class="verb post">POST</span><code>/v1/chat/completions</code><p>对话补全。支持 messages、model、temperature、max_tokens 与 stream。</p></article>
+          <article class="p-endpoint"><span class="verb get">GET</span><code>/v1/models</code><p>返回当前可用的 Shenling Yue 模型。</p></article>
+          <article class="p-endpoint"><span class="verb get">GET</span><code>/api/keys</code><p>查看 API Key 元数据与用量（管理接口，不返回明文 Key）。</p></article>
+          <article class="p-endpoint"><span class="verb post">POST</span><code>/api/keys</code><p>创建 API Key；明文只响应一次。</p></article>
+          <article class="p-endpoint"><span class="verb del">DELETE</span><code>/api/keys/{id}</code><p>吊销 API Key；吊销后立即无法再调用 /v1 接口。</p></article>
+          <article class="p-endpoint"><span class="verb get">GET</span><code>/api/platform/config</code><p>查看平台服务状态、模型、限流与配额信息。</p></article>
+        </div>
+
+        <div class="p-doc-grid reveal">
+          <article class="p-panel">
+            <h3>对话请求体</h3>
+            <div class="p-table-wrap"><table class="p-table">
+              <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td><code>model</code></td><td>string</td><td>固定为 <code>shenling-yue-v1.2.3</code>（也兼容 <code>deepseek-chat</code> 别名）。</td></tr>
+                <tr><td><code>messages</code></td><td>array</td><td>OpenAI 格式消息，role 支持 system / user / assistant，只支持文本内容。</td></tr>
+                <tr><td><code>temperature</code></td><td>number</td><td>0–2，默认 0.9。</td></tr>
+                <tr><td><code>max_tokens</code></td><td>integer</td><td>1–4096，默认 1024。</td></tr>
+                <tr><td><code>stream</code></td><td>boolean</td><td>true 时以 <code>text/event-stream</code> 返回 SSE 分片。</td></tr>
+              </tbody>
+            </table></div>
+          </article>
+          <article class="p-panel">
+            <h3>响应与错误码</h3>
+            <div class="p-table-wrap"><table class="p-table">
+              <thead><tr><th>状态</th><th>code</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td>200</td><td>—</td><td>成功；返回 chat.completion 或 SSE chunk。</td></tr>
+                <tr><td>400</td><td><code>invalid_request_error</code></td><td>请求体、messages、model 等校验失败。</td></tr>
+                <tr><td>401</td><td><code>invalid_api_key</code></td><td>缺少、无效或已吊销的 API Key。</td></tr>
+                <tr><td>404</td><td><code>model_not_found</code></td><td>模型 ID 不存在。</td></tr>
+                <tr><td>413</td><td><code>context_too_large</code></td><td>上下文或单条消息超出单次上限。</td></tr>
+                <tr><td>429</td><td><code>rate_limit_exceeded</code> / <code>quota_exceeded</code></td><td>请求限流或 Key 的 token 配额用尽。</td></tr>
+                <tr><td>502 / 504</td><td><code>upstream_*</code></td><td>上游模型服务异常或超时。</td></tr>
+              </tbody>
+            </table></div>
+          </article>
+        </div>
+
+        <div class="p-callout reveal">
+          <span class="p-callout-ico">✦</span>
+          <div>
+            <b>关于模型与上游</b>
+            <p><b>Shenling Yue V1.2.3</b> 是 Shenling Yue 的多模态智能聊天模型主代号。API 平台的对话推理由服务器上 <code>server.py</code> 配置的 <b>DeepSeek 真实大模型</b>提供（可通过 <code>SY_LLM_*</code> 环境变量配置）；Shenling Yue 品牌 API Key 只访问本平台接口，<b>上游密钥不会发送给客户端</b>。星玥训练场中的 Tiny LM（约 35 万参数）与多模态 Omni-Lite 是同一模型体系下可运行、可复现的自研教学组件，见主应用 <code>#/lab</code>。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="p-section p-section-alt" id="playground">
+      <div class="p-wrap">
+        <div class="p-sec-head reveal">
+          <span class="p-sec-num">04 — PLAYGROUND</span>
+          <h2>在线 <span class="grad">Playground</span></h2>
+          <p>直接使用你创建的 API Key 调一次完整接口，结果与真实应用走同一条 /v1/chat/completions 链路。</p>
+        </div>
+        <div class="p-play-grid reveal">
+          <article class="p-panel">
+            <label for="pg-key">API Key</label>
+            <input id="pg-key" class="p-input" type="password" placeholder="sk-sy-…（创建后会自动填入）" autocomplete="off" spellcheck="false">
+            <div class="p-form-row">
+              <div><label for="pg-model">模型</label><select id="pg-model" class="p-input"><option value="shenling-yue-v1.2.3">shenling-yue-v1.2.3</option></select></div>
+              <div><label for="pg-temperature">温度 <span id="pg-temp-val">0.90</span></label><input id="pg-temperature" type="range" min="0" max="1.5" step="0.05" value="0.9"></div>
+            </div>
+            <label for="pg-prompt">你的消息</label>
+            <textarea id="pg-prompt" class="p-input p-textarea" rows="6" placeholder="例如：用两句温柔的话，回应一个刚度过漫长一天的人。">用两句温柔的话，回应一个刚度过漫长一天的人。</textarea>
+            <div class="p-play-actions">
+              <label class="p-check"><input id="pg-stream" type="checkbox" checked> 使用 SSE 流式输出</label>
+              <button id="playground-send" class="pbtn pbtn-gold" type="button">发送请求</button>
+            </div>
+          </article>
+          <article class="p-panel p-output-panel">
+            <div class="p-panel-head"><div><h3>返回结果</h3><p id="pg-meta">等待请求</p></div><span class="p-ico">✦</span></div>
+            <pre id="playground-output" class="p-output" tabindex="0" aria-live="polite">在上方填入 API Key 后，这里会显示 Shenling Yue 的回复。</pre>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="p-footer">
+    <div class="p-wrap p-foot-in">
+      <div><b>Shenling Yue API Platform</b><p>Shenling Yue V1.2.3 · 多模态智能聊天模型开放服务</p></div>
+      <div class="p-foot-links"><a href="index.html">主官网</a><a href="#docs">接口文档</a><a href="#console">密钥控制台</a></div>
+      <span class="p-foot-note">本地开放服务 / 平台页面版本 <span data-app-version>v1.1.2</span></span>
+    </div>
+  </footer>
+
+  <div id="toast" class="p-toast" role="status" aria-live="polite"></div>
+  <script src="js/platform.js"></script>
+</body>
+</html>
