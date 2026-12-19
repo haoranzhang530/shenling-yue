@@ -1018,6 +1018,8 @@
     }
     if (ctx.query.mode === 'free' || ctx.query.mode === 'story') conv.mode = ctx.query.mode;
 
+    let selectedModelId = conv.model || '';
+
     function saveConv() {
       conv.updatedAt = Date.now();
       S.saveConversation(agent.id, conv);
@@ -1052,6 +1054,12 @@
               <button type="button" data-mode="story" class="${conv.mode === 'story' ? 'active' : ''}">${IC.story} 剧情模式</button>
               <button type="button" data-mode="free" class="${conv.mode === 'free' ? 'active' : ''}">${IC.chat} 自由交流</button>
             </div>
+            <label class="chat-model-pick" for="chat-model-select" title="手动切换本对话使用的 AI 聊天模型">
+              <span class="chat-model-k">模型</span>
+              <select id="chat-model-select" class="chat-model-select" aria-label="手动切换本对话使用的 AI 聊天模型" disabled>
+                <option value="">读取模型…</option>
+              </select>
+            </label>
             <div class="chat-bond" id="chat-bond" title="多聊天、告诉它关于你的事，羁绊会慢慢加深">
               <b>羁绊 Lv.1 · 初遇</b>
               <span class="chat-bond-bar"><i style="width:4%"></i></span>
@@ -1107,6 +1115,7 @@
     const ttsBtn = U.query('#chat-tts-btn', root);
     const musicBtn = U.query('#chat-music-btn', root);
     const modeEl = U.query('#chat-mode', root);
+    const modelSelectEl = U.query('#chat-model-select', root);
     const bondEl = U.query('#chat-bond', root);
     const moodEl = U.query('#chat-mood', root);
 
@@ -1350,19 +1359,61 @@
       musicBtn.setAttribute('aria-pressed', musicOn ? 'true' : 'false');
       musicBtn.title = musicOn ? '聊天音乐：开' : '聊天音乐：关';
     }
+    function modelOptions(cfg) {
+      try { return (window.SY && SY.llm && SY.llm.models) ? SY.llm.models(cfg) : []; } catch (e) { return []; }
+    }
+    function currentModelEntry(cfg) {
+      var list = modelOptions(cfg);
+      if (!list.length) return null;
+      var wanted = selectedModelId || (cfg && cfg.defaultModel) || 'xingyan-v1.2-pro';
+      var hit = list.find(function (m) { return m.id === wanted; });
+      if (!hit) hit = list.find(function (m) { return m.id === ((cfg && cfg.defaultModel) || 'xingyan-v1.2-pro'); }) || list[0];
+      if (hit && selectedModelId !== hit.id) selectedModelId = hit.id;
+      return hit;
+    }
+    function paintModelSelect(cfg) {
+      if (!modelSelectEl) return;
+      var list = modelOptions(cfg);
+      var off = !!(window.SY && SY.mode && SY.mode.isOffline && SY.mode.isOffline());
+      modelSelectEl.replaceChildren();
+      if (!cfg || !cfg.enabled || off || !list.length) {
+        var localOpt = document.createElement('option');
+        localOpt.value = '';
+        localOpt.textContent = off ? '离线 · 本地演绎' : '本地演绎 · 演示模式';
+        modelSelectEl.appendChild(localOpt);
+        modelSelectEl.disabled = true;
+        modelSelectEl.title = '当前为离线/本地演示模式；配置真实大模型后可手动切换模型';
+        return;
+      }
+      var current = currentModelEntry(cfg);
+      list.forEach(function (m) {
+        var opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = m.name || m.label || m.id;
+        if (m.description) opt.title = m.description;
+        modelSelectEl.appendChild(opt);
+      });
+      if (current) modelSelectEl.value = current.id;
+      modelSelectEl.disabled = list.length < 2;
+      modelSelectEl.title = current ? '当前对话模型：' + (current.name || current.id) + (current.upstreamModel ? '（上游 ' + current.upstreamModel + '）' : '') + '；可手动切换' : '手动切换本对话使用的 AI 聊天模型';
+    }
     function paintEngineHint(cfg) {
       if (!hintEl) return;
+      paintModelSelect(cfg);
       const off = !!(window.SY && SY.mode && SY.mode.isOffline && SY.mode.isOffline());
       const required = !!(cfg && cfg.required) || !!(window.SY && SY.llm && SY.llm.peek && SY.llm.peek() && SY.llm.peek().required);
-      const brand = (cfg && cfg.brand) || (window.SY && SY.llm && SY.llm.MODEL_BRAND) || 'Xingyan V1.2 Pro';
+      const productBrand = (cfg && cfg.brand) || (window.SY && SY.llm && SY.llm.MODEL_BRAND) || 'Xingyan V1.2 Pro';
+      const picked = currentModelEntry(cfg);
+      const brand = (picked && (picked.name || picked.label || picked.id)) || productBrand;
+      const upstream = (picked && (picked.upstreamModel || picked.model)) || (cfg && cfg.model) || '';
       if (cfg && cfg.enabled && !off) {
-        hintEl.innerHTML = `<b class="jade">${U.esc(brand)} · 真实大模型${cfg.model ? ' · ' + U.esc(cfg.model) : ''}</b>：回复由本机 server.py 转发的真实大模型生成；请求失败会明确提示并保留你的消息，不再用本地叙事引擎顶替<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span>`;
+        hintEl.innerHTML = `<b class="jade">${U.esc(brand)} · 真实大模型${upstream ? ' · ' + U.esc(upstream) : ''}</b>：回复由本机 server.py 转发的真实大模型生成；请求失败会明确提示并保留你的消息，不再用本地叙事引擎顶替<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span>`;
         hintEl.classList.add('is-llm');
-        if (subEl) subEl.innerHTML = `<span class="demo-dot"></span>${U.esc(brand)} · 真实大模型<span class="sub-extra"> · ${U.esc(cfg.model || 'server.py 转发')}</span>`;
+        if (subEl) subEl.innerHTML = `<span class="demo-dot"></span>${U.esc(brand)} · 真实大模型<span class="sub-extra"> · ${U.esc(upstream || 'server.py 转发')}</span>`;
       } else if (required) {
-        hintEl.innerHTML = `<b>${U.esc(brand)} · 真实大模型未连接</b>：请保留在线模式并检查本机 serve.sh 的 SY_LLM_API_KEY / 网络；本次不会用本地模拟回复顶替<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span>`;
+        hintEl.innerHTML = `<b>${U.esc(productBrand)} · 真实大模型未连接</b>：请保留在线模式并检查本机 serve.sh 的 SY_LLM_API_KEY / 网络；本次不会用本地模拟回复顶替<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span>`;
         hintEl.classList.remove('is-llm');
-        if (subEl) subEl.innerHTML = `<span class="demo-dot"></span>${U.esc(brand)} · 真实大模型未连接<span class="sub-extra"> · 请检查 serve.sh 与网络</span>`;
+        if (subEl) subEl.innerHTML = `<span class="demo-dot"></span>${U.esc(productBrand)} · 真实大模型未连接<span class="sub-extra"> · 请检查 serve.sh 与网络</span>`;
       } else {
         hintEl.innerHTML = `<b>本地演绎 · 演示模式</b>：回复由本地叙事引擎生成，并非真实大模型输出<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span>`;
         hintEl.classList.remove('is-llm');
@@ -1427,6 +1478,7 @@
       const map = {
         offline: '当前处于离线模式，真实大模型需要联网',
         llm_not_configured: '服务端尚未配置真实大模型（SY_LLM_API_KEY）',
+        invalid_model: '所选聊天模型不可用，请切换到列表中的模型',
         multimodal_not_configured: '服务端尚未配置多模态模型（SY_MM_BASE_URL / SY_MM_API_KEY / SY_MM_MODEL）；纯文本对话不受影响',
         not_configured: '服务端尚未配置真实大模型（SY_LLM_API_KEY）',
         llm_auth: '模型服务鉴权失败，请检查服务端密钥',
@@ -1475,10 +1527,13 @@
         }
         const history = conv.messages.filter(m => m.role === 'user' || m.role === 'assistant');
         const userTurns = history.filter(m => m.role === 'user').length;
+        const picked = currentModelEntry(cfg);
         SY.llm.reply({
           agent: agent, mode: conv.mode, userTurns: userTurns,
           memories: S.memories(agent.id), history: history, userText: text,
           narr: !!(opts && opts.narr),
+          model: selectedModelId || (picked && picked.id) || undefined,
+          modelLabel: picked && picked.id !== ((cfg && cfg.defaultModel) || 'xingyan-v1.2-pro') ? (picked.name || picked.label || picked.id) : '',
           mood: (window.SY && SY.mood) ? SY.mood.promptFor(agent.id) : '',
           temperature: (window.SY && SY.mood) ? SY.mood.temperature(agent.id) : undefined,
           images: (opts && opts.image) ? [opts.image] : undefined
@@ -1625,9 +1680,12 @@
         }
         const history = conv.messages.filter(m => m.role === 'user' || m.role === 'assistant');
         const userTurns = history.filter(m => m.role === 'user').length;
+        const picked = currentModelEntry(cfg);
         SY.llm.reply({
           agent: agent, mode: conv.mode, userTurns: userTurns, memories: S.memories(agent.id),
           history: history, proactive: true,
+          model: selectedModelId || (picked && picked.id) || undefined,
+          modelLabel: picked && picked.id !== ((cfg && cfg.defaultModel) || 'xingyan-v1.2-pro') ? (picked.name || picked.label || picked.id) : '',
           mood: (window.SY && SY.mood) ? SY.mood.promptFor(agent.id) : '',
           temperature: (window.SY && SY.mood) ? SY.mood.temperature(agent.id) : undefined,
           userText: '（此刻没有新的用户消息。请以角色身份，主动发一条简短、自然、有温度的消息，承接你们上一次对话；不要解释这条提示。）'
@@ -2037,6 +2095,18 @@
     modeEl.addEventListener('click', e => {
       const b = e.target.closest('[data-mode]');
       if (b) setMode(b.dataset.mode);
+    });
+    if (modelSelectEl) modelSelectEl.addEventListener('change', () => {
+      const id = modelSelectEl.value;
+      if (!id || id === selectedModelId) return;
+      selectedModelId = id;
+      conv.model = id;
+      saveConv();
+      const cfg = window.SY && SY.llm && SY.llm.peek ? SY.llm.peek() : null;
+      paintEngineHint(cfg);
+      const picked = currentModelEntry(cfg);
+      const name = picked ? (picked.name || picked.label || picked.id) : id;
+      SY.ui.toast('已切换聊天模型：' + name, 'success');
     });
     U.query('#chat-mic', root).addEventListener('click', toggleMic);
     if (musicBtn) musicBtn.addEventListener('click', () => {

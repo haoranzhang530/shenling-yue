@@ -66,7 +66,7 @@
       return r.json();
     }).then(function (j) {
       setRequired(!!(j && j.required));
-      var cfg = (j && j.enabled) ? { enabled: true, model: j.model || '', provider: j.provider || 'deepseek', brand: j.brand || MODEL_BRAND, maxTokens: j.maxTokens || 1024, required: !!j.required } : disabled((j && j.reason) || 'not_configured');
+      var cfg = (j && j.enabled) ? { enabled: true, model: j.model || '', provider: j.provider || 'deepseek', brand: j.brand || MODEL_BRAND, maxTokens: j.maxTokens || 1024, required: !!j.required, models: Array.isArray(j.models) ? j.models.filter(function (m) { return m && typeof m.id === 'string' && m.id; }).slice(0, 24) : [], defaultModel: j.defaultModel || 'xingyan-v1.2-pro' } : disabled((j && j.reason) || 'not_configured');
       state.config = cfg;
       state.checkedAt = Date.now();
       var key = cfg.enabled + '|' + cfg.model;
@@ -103,6 +103,12 @@
     if ((cfg && cfg.required) || requiredFlag()) return MODEL_BRAND + ' 未连接';
     return '离线演示引擎';
   }
+  function modelsFor(cfg) {
+    cfg = cfg || state.config;
+    if (cfg && Array.isArray(cfg.models) && cfg.models.length) return cfg.models.slice();
+    if (cfg && cfg.enabled) return [{ id: cfg.defaultModel || 'xingyan-v1.2-pro', name: cfg.brand || MODEL_BRAND, label: cfg.brand || MODEL_BRAND, upstreamModel: cfg.model || '', brand: true, legacy: false, description: '默认模型' }];
+    return [];
+  }
 
   /* 构造人设系统提示词：人设 + 世界观 + 说话方式 + 长期记忆 + 对话要求（含诚实与安全边界） */
   function buildSystem(agent, opts) {
@@ -112,6 +118,7 @@
     var cat = agent.category || '原创角色';
     lines.push('你是「' + (agent.name || '智能体') + '」（' + (agent.title || cat) + '），' + (agent.desc || '一个有个性的智能体伙伴') + '。');
     lines.push('【模型主代号】你属于《Shenling Yue多模态系列》的「Xingyan V1.2 Pro」多模态智能聊天模型体系；本次回复由服务端真实大模型生成。被问及模型名字时，回答“Xingyan V1.2 Pro”，可补充说明系列为 Shen Ling Yue 多模态系列；上一代代号 Shenling Yue V1.2.3 仍作为兼容别名。');
+    if (opts.modelLabel && String(opts.modelLabel) !== MODEL_BRAND) lines.push('【本次会话所选聊天模型】' + String(opts.modelLabel).slice(0, 80) + '。若被问及当前所用模型，请如实说明本次选择的是该模型，并可通过 Xingyan V1.2 Pro 平台网关路由；不要把它误称为其他模型。');
     if (agent.persona) lines.push('【人设】' + agent.persona);
     if (agent.world) lines.push('【世界观】' + agent.world);
     if (Array.isArray(agent.abilities) && agent.abilities.length) lines.push('【擅长 / 能力】' + agent.abilities.join('、'));
@@ -199,6 +206,7 @@
         system: buildSystem(opts.agent, opts),
         messages: buildMessages(opts.history, opts.userText, opts)
       };
+      if (opts.model && typeof opts.model === 'string') body.model = opts.model.slice(0, 80);
       if (typeof opts.temperature === 'number' && isFinite(opts.temperature)) {
         body.temperature = Math.max(0, Math.min(2, opts.temperature));
       }
@@ -214,7 +222,7 @@
         if (timer) clearTimeout(timer);
         return r.json().catch(function () { return { ok: false, error: 'bad_response' }; }).then(function (j) {
           if (j && j.ok && typeof j.text === 'string' && j.text.trim()) {
-            return { ok: true, text: j.text.trim(), model: j.model || cfg.model, engine: 'llm' };
+            return { ok: true, text: j.text.trim(), model: j.model || cfg.model, selectedModel: j.selectedModel || opts.model || null, engine: 'llm' };
           }
           state.lastError = (j && j.error) || ('http_' + (r ? r.status : 0));
           return { ok: false, error: state.lastError };
@@ -228,7 +236,7 @@
   }
 
   SY.llm = {
-    config: config, refresh: refresh, peek: peek, reply: reply, MODEL_BRAND: MODEL_BRAND,
+    config: config, refresh: refresh, peek: peek, reply: reply, MODEL_BRAND: MODEL_BRAND, models: modelsFor,
     buildSystem: buildSystem, buildMessages: buildMessages, label: label,
     state: state, _limits: { MAX_MESSAGES: MAX_MESSAGES, MAX_TOTAL_CHARS: MAX_TOTAL_CHARS }
   };
