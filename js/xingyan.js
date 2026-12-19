@@ -20,6 +20,7 @@
   function stat(name) { return (V.stats && V.stats[name]) != null ? V.stats[name] : '—'; }
 
   function fillStatic() {
+    textAll('[data-main-lexicon]', S.mainLexiconDisplay);
     textAll('[data-resource="weightFp16"]', sciStr(S.weightBytesFp16) + ' 字节');
     textAll('[data-resource="kvCache"]', sciStr(S.kvCacheFullContextBytes) + ' 字节');
     textAll('[data-resource="weightFp16Exact"]', bigStr(S.weightBytesFp16));

@@ -167,7 +167,7 @@
             <a class="btn btn-ghost btn-lg" href="#lab-sft">SFT + LoRA 人格</a>
             <a class="btn btn-ghost btn-lg" href="#lab-ref">参考与边界</a>
           </div>
-          <div class="lab-honest"><b>诚实说明：</b>这里是 35 万参数级（可扩展 141 万参数星曜配置）的教学小模型，不是 0.1B 级 MiniMind-O，也不是本机从零训练的千亿参数超大型模型，没有实时打断 / 音色克隆 / 流式语音；Omni-Lite 用固定特征函数代替预训练 ViT / audio codec。它们用于把原理跑通、把数字摆出来；Xingyan V1.2 Pro 的 8888 字海词典与 8888 词表缩比实例见 <code>training/xingyan-specimen.js</code>（本页不宣称实例化 888,888,888 兆亿参数本体）；在线对话仍由 server.py 配置的真实大模型承担。</div>
+          <div class="lab-honest"><b>诚实说明：</b>这里是 35 万参数级（可扩展 141 万参数星曜配置）的教学小模型，不是 0.1B 级 MiniMind-O，也不是本机从零训练的千亿参数超大型模型，没有实时打断 / 音色克隆 / 流式语音；Omni-Lite 用固定特征函数代替预训练 ViT / audio codec。它们用于把原理跑通、把数字摆出来；Xingyan V1.2 Pro 的内部主字典按发布口径为 888888888兆亿余字，本机可运行核心词表为 8888 槽位，8888 词表缩比实例见 <code>training/xingyan-specimen.js</code>（本页不宣称实例化 888,888,888 兆亿参数本体或 888888888兆亿余字完整主字典）；在线对话仍由 server.py 配置的真实大模型承担。</div>
         </div>
         <div class="lab-hero-vis" aria-hidden="true">
           <div class="lab-node n1"><b>文字</b><span>87 分词 + 3 特殊符</span></div>

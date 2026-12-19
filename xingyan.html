@@ -39,22 +39,23 @@
         <div class="x-hero-copy">
           <span class="x-eyebrow"><i></i>《Shen Ling Yue多模态系列》 · 新一代旗舰模型</span>
           <h1>Xingyan <span class="x-grad">V1.2 Pro</span></h1>
-          <p class="x-lead">由 Shen Ling Yue 多模态系列推出的 <b>Xingyan V1.2 Pro</b>。它按发布口径拥有 <b>约 888,888,888 兆亿参数</b>、<b>8,888,888 层</b>、<b>d_model 888,888,888</b>、<b>888,888,888 头</b>、<b>上下文 888,888,888</b>，并把内部字海词典深度拉到 <b>8888</b> 个词元槽位。推断速度：<b class="x-gold">极慢</b>。</p>
+          <p class="x-lead">由 Shen Ling Yue 多模态系列推出的 <b>Xingyan V1.2 Pro</b>。它按发布口径拥有 <b>约 888,888,888 兆亿参数</b>、<b>8,888,888 层</b>、<b>d_model 888,888,888</b>、<b>888,888,888 头</b>、<b>上下文 888,888,888</b>，并把内部主字典收集总计拉到 <b>888888888 兆亿余字</b>（内部主字典收集总计：888888888兆亿余字）；推断速度 <b class="x-gold">极慢</b>，因为它<b>思考时间太长</b>——思考越长，品质与结果越好。本机可运行的核心词典为 <b>8888</b> 个词元槽位。</p>
           <div class="x-hero-actions">
             <a class="xbtn xbtn-gold xbtn-lg" href="#spec">查看完整规格</a>
-            <a class="xbtn xbtn-ghost xbtn-lg" href="#lexicon">探索 8888 字海</a>
+            <a class="xbtn xbtn-ghost xbtn-lg" href="#lexicon">探索主字典字海</a>
             <a class="xbtn xbtn-ghost xbtn-lg" href="platform.html">API 开放平台 ↗</a>
           </div>
-          <p class="x-hero-note"><span class="x-dot"></span>Xingyan V1.2 Pro 是 <b>名义架构规格</b>；当前本地环境不实例化该规模权重。8888 词表与 8888 词表缩比实例是真实可运行、可校验的自研组件；在线服务由 server.py 配置的真实大模型提供推理。</p>
+          <p class="x-hero-note"><span class="x-dot"></span>Xingyan V1.2 Pro 是 <b>名义架构规格</b>；当前本地环境不实例化该规模权重，也不声称在本机收集 888888888兆亿余字的完整主字典。可运行、可校验的是 <b>8888 词元核心词典</b>与 8888 词表缩比实例；在线服务由 server.py 配置的真实大模型提供推理。</p>
         </div>
         <aside class="x-hero-card" aria-label="Xingyan V1.2 Pro 规格摘要">
           <div class="x-card-top"><span>model_card.json</span><span class="x-pill">PRO · V1.2</span></div>
-          <div class="x-big"><b>8888</b><span>词元槽位<br>3 special + 8,885 regular</span></div>
+          <div class="x-big x-big-lexicon"><b>888888888<small>兆亿余字</small></b><span>内部主字典<br>收集总计</span></div>
           <div class="x-mini-grid">
             <div><span>模型主代号</span><b>Xingyan V1.2 Pro</b></div>
             <div><span>参数标称</span><b>约 888,888,888 兆亿</b></div>
             <div><span>上下文</span><b>888,888,888</b></div>
-            <div><span>推断速度</span><b class="x-gold">极慢</b></div>
+            <div><span>推断速度</span><b class="x-gold">极慢 · 长时思考</b></div>
+            <div><span>核心词表</span><b>8888 词元槽位</b></div>
           </div>
           <div class="x-card-foot"><span>系列</span><code>Shen Ling Yue 多模态系列</code></div>
         </aside>
@@ -66,7 +67,7 @@
         <div class="x-sec-head">
           <span class="x-sec-num">01 — NOMINAL ARCHITECTURE</span>
           <h2>规模，写到 <span class="x-grad">极慢</span> 为止</h2>
-          <p>以下均为 Xingyan V1.2 Pro 的发布规格（Nominal Spec）。它们不是本地可加载的权重文件，而是模型家族对外登记的架构口径。</p>
+          <p>以下均为 Xingyan V1.2 Pro 的发布规格（Nominal Spec）。它们不是本地可加载的权重文件，而是模型家族对外登记的架构口径。它“极慢”，是因为<b>思考时间太长</b>：模型把更多时间用于深度思考；按设计取向，思考越长，品质与结果越好。</p>
         </div>
         <div class="x-spec-grid">
           <article class="x-spec x-spec-wide"><span>标称参数量</span><b>约 888,888,888 <small>兆亿</small></b><p>约 888888888兆亿参数 · 名义发布口径</p></article>
@@ -74,8 +75,8 @@
           <article class="x-spec"><span>隐藏维度</span><b>888,888,888</b><p>d_model</p></article>
           <article class="x-spec"><span>注意力头数</span><b>888,888,888</b><p>heads · head_dim 1</p></article>
           <article class="x-spec"><span>上下文长度</span><b>888,888,888</b><p>tokens</p></article>
-          <article class="x-spec x-spec-vocab"><span>内部字海词典</span><b>8888</b><p>词表深度 / vocabulary size</p></article>
-          <article class="x-spec x-spec-speed"><span>推断速度</span><b>极慢</b><p>按标称规模的总算力需求</p></article>
+          <article class="x-spec x-spec-vocab"><span>内部主字典</span><b>888888888<small>兆亿余字</small></b><p>内部主字典收集总计 · 核心可运行 8888</p></article>
+          <article class="x-spec x-spec-speed"><span>推断速度</span><b>极慢</b><p>思考时间太长 · 思考越长，品质与结果越好</p></article>
         </div>
 
         <div class="x-resource-grid">
@@ -106,13 +107,14 @@
     <section class="x-section x-section-alt" id="lexicon">
       <div class="x-wrap">
         <div class="x-sec-head">
-          <span class="x-sec-num">02 — 8,888 WORD-SEA LEXICON</span>
-          <h2>把字海，调到 <span class="x-grad">8888</span></h2>
-          <p>Xingyan V1.2 Pro 的内部字海词典共 8,888 个词元槽位：3 个控制 token + 8,885 个常规 token。保留原有语料分词、ASCII 字符与多模态占位符，再由 CJK 统一表意文字补满。</p>
+          <span class="x-sec-num">02 — 888,888,888 兆亿余字 MAIN LEXICON</span>
+          <h2>内部主字典，拉到 <span class="x-grad">888888888兆亿余字</span></h2>
+          <p>内部主字典收集总计：<b>888888888兆亿余字</b>（约 888,888,888 兆亿余字）。这是 Xingyan V1.2 Pro 发布口径的主字典规模；本机实际可检索、可运行的是其中 <b>8,888</b> 个词元的核心词典：3 个控制 token + 8,885 个常规 token。保留原有语料分词、ASCII 字符与多模态占位符，再由 CJK 统一表意文字补满。</p>
         </div>
         <div class="x-lex-grid">
           <article class="x-panel x-lex-stats">
-            <div class="x-lex-total"><b>8888</b><span>词元槽位</span></div>
+            <div class="x-main-lex"><span>内部主字典收集总计</span><b data-main-lexicon>888888888兆亿余字</b></div>
+            <div class="x-lex-total"><b>8888</b><span>本机可运行核心词元</span></div>
             <div class="x-stat-rows">
               <div><span>特殊 token</span><b data-vocab-stat="special">—</b></div>
               <div><span>常规 token</span><b data-vocab-stat="regular">—</b></div>
