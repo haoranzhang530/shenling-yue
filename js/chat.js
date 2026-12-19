@@ -1057,6 +1057,7 @@
               <span class="chat-bond-bar"><i style="width:4%"></i></span>
               <span class="lvup-hint">本地记忆</span>
             </div>
+            <button type="button" class="chat-mood" id="chat-mood" title="心情参数随对话变化，并影响语气与采样温度">心情 · 平静 / 适中</button>
           </div>
         </div>
 
@@ -1073,7 +1074,10 @@
                 <span class="slash-desc">旁白 / 动作描写：推进场景与画面，不作为角色对白</span>
               </button>
             </div>
+            <div class="chat-img-preview hidden" id="chat-img-preview" aria-live="polite"></div>
             <div class="chat-input-row" id="chat-input-row">
+              <button class="chat-mic" id="chat-img-btn" type="button" title="添加图片（多模态适配）" aria-label="添加图片"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.6"/><circle cx="8.5" cy="10" r="1.4"/><path d="m5 17 4.5-4.5 3 3 2.2-2.2L19 17"/></svg></button>
+              <input type="file" id="chat-img-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
               <button class="chat-mic" id="chat-mic" type="button" title="语音输入" aria-label="语音输入">${IC.mic}</button>
               <textarea class="chat-input" id="chat-input" rows="1" placeholder="${conv.mode === 'story' ? '写下你的行动或回应…' : '说点什么吧…'}" aria-label="输入消息"></textarea>
               <button class="chat-send" id="chat-send" type="button" title="发送" aria-label="发送" disabled>${IC.send}</button>
@@ -1093,6 +1097,10 @@
     const countEl = U.query('#chat-count', root);
     const sendEl = U.query('#chat-send', root);
     const inputRow = U.query('#chat-input-row', root);
+    const imgBtn = U.query('#chat-img-btn', root);
+    const imgInput = U.query('#chat-img-input', root);
+    const imgPreview = U.query('#chat-img-preview', root);
+    let pendingImage = null;
     const branchesEl = U.query('#chat-branches', root);
     const memBtn = U.query('#chat-mem-btn', root);
     const memCountEl = U.query('#chat-mem-count', root);
@@ -1100,6 +1108,7 @@
     const musicBtn = U.query('#chat-music-btn', root);
     const modeEl = U.query('#chat-mode', root);
     const bondEl = U.query('#chat-bond', root);
+    const moodEl = U.query('#chat-mood', root);
 
     /* ---- 消息渲染 ---- */
     function dayLabel() {
@@ -1127,9 +1136,10 @@
         </div>`;
       }
       if (msg.role === 'user') {
+        const safeImg = (typeof msg.image === 'string' && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/.test(msg.image)) ? `<img class="chat-user-img" src="${U.esc(msg.image)}" alt="我发送的图片">` : '';
         return `<div class="chat-row user" data-id="${U.esc(msg.id)}">
           <div class="chat-col">
-            <div class="chat-bubble">${U.esc(msg.text).replace(/\n/g, '<br>')}</div>
+            <div class="chat-bubble">${safeImg}${U.esc(msg.text).replace(/\n/g, '<br>')}</div>
             <div class="chat-meta"><span>${U.clockTime(msg.ts)}</span><button type="button" data-act="withdraw" data-id="${U.esc(msg.id)}" title="撤回这条消息及其后的对话">↩ 撤回</button></div>
           </div>
         </div>`;
@@ -1165,6 +1175,27 @@
       bondEl.innerHTML = `<b>羁绊 Lv.${info.level} · ${info.name}</b><span class="chat-bond-bar"><i style="width:${info.pct}%"></i></span><span class="lvup-hint">本地记忆</span>`;
       return info;
     }
+    function paintMood() {
+      if (!moodEl || !(window.SY && SY.mood)) return;
+      const m = SY.mood.get(agent.id);
+      const d = SY.mood.describe(m);
+      moodEl.innerHTML = `<span class="chat-mood-ico" aria-hidden="true">◈</span>心情 · ${U.esc(d.short)}`;
+      moodEl.title = `心情参数：愉悦 ${m.p} · 唤醒 ${m.a} · 亲密 ${m.f} · 精力 ${m.e}（点击重置为基线 50）`;
+      moodEl.setAttribute('aria-label', `心情 · ${d.short}（${d.label}，点击重置）`);
+    }
+    if (moodEl) {
+      moodEl.addEventListener('click', () => {
+        if (!(window.SY && SY.mood)) return;
+        const ok = SY.ui.confirm ? SY.ui.confirm({ title: '重置心情？', message: '将「' + agent.name + '」的心情参数恢复为初始基线（愉悦/唤醒/亲密/精力均为 50）。', okText: '重置心情' }) : Promise.resolve(true);
+        Promise.resolve(ok).then(yes => {
+          if (!yes) return;
+          SY.mood.reset(agent.id);
+          paintMood();
+          SY.ui.toast('心情已重置为基线', 'success');
+        });
+      });
+    }
+    const offMoodEvt = SY.on('mood:change', () => { if (!destroyed) paintMood(); });
     function levelFromMsgs() {
       return bondInfo(conv, S.memories(agent.id).length);
     }
@@ -1272,7 +1303,7 @@
     }
     function updateSend() {
       const over = inputEl.value.length > textLimit();
-      sendEl.disabled = busy || !inputEl.value.trim() || over;
+      sendEl.disabled = busy || (!inputEl.value.trim() && !pendingImage) || over;
     }
     function setBusy(v) {
       busy = v;
@@ -1349,16 +1380,19 @@
       // 上下文限制彻底解除：最近回复去重覆盖全部历史（不再只取最近 7 条）
       return conv.messages.filter(m => m.role === 'assistant').map(m => hashShort(stripDecor(m.text)));
     }
-    function generateReply(userText, remembered, avoid, narr) {
+    function generateReply(userText, remembered, avoid, narr, image) {
       const historyAll = conv.messages.filter(m => m.role === 'user' || m.role === 'assistant');
       const userTurns = historyAll.filter(m => m.role === 'user').length;
       try {
         const avoidHashes = (avoid || []).map(t => hashShort(stripDecor(t)));
-        return buildReply({
+        const moodNow = (window.SY && SY.mood) ? SY.mood.get(agent.id) : null;
+        const out = buildReply({
           agent, text: userText, prof: voiceProfile(agent), recent: recentReplies().concat(avoidHashes),
           remembered: remembered || [], allMemories: S.memories(agent.id),
-          mode: conv.mode, userTurns, history: historyAll, narr: !!narr
+          mode: conv.mode, userTurns, history: historyAll, narr: !!narr, mood: moodNow
         });
+        const flavored = (window.SY && SY.mood && SY.mood.flavor) ? SY.mood.flavor(out, agent.id) : out;
+        return image ? (flavored + '\n（说明：当前是离线演示引擎，不能真正读取图片；连接服务端多模态模型后我才能一起看这张图。）') : flavored;
       } catch (e) {
         console.error('[SY chat] reply engine error', e);
         return `*${pickFrom(voiceProfile(agent).acts, [])}* 我听见了。再多说一点吧？`;
@@ -1393,6 +1427,7 @@
       const map = {
         offline: '当前处于离线模式，真实大模型需要联网',
         llm_not_configured: '服务端尚未配置真实大模型（SY_LLM_API_KEY）',
+        multimodal_not_configured: '服务端尚未配置多模态模型（SY_MM_BASE_URL / SY_MM_API_KEY / SY_MM_MODEL）；纯文本对话不受影响',
         not_configured: '服务端尚未配置真实大模型（SY_LLM_API_KEY）',
         llm_auth: '模型服务鉴权失败，请检查服务端密钥',
         llm_billing: '模型服务账户余额不足',
@@ -1424,7 +1459,7 @@
     }
     /* 真实大模型优先；配置了真实模型时失败直接提示，不再回退本地叙事引擎 */
     function requestReply(rowEl, text, remembered, beforeBond, opts) {
-      const local = () => finishReply(rowEl, generateReply(text, remembered, opts && opts.avoid, opts && opts.narr), { engine: 'local' }, beforeBond, opts);
+      const local = () => finishReply(rowEl, generateReply(text, remembered, opts && opts.avoid, opts && opts.narr, opts && opts.image), { engine: 'local' }, beforeBond, opts);
       if (!(window.SY && SY.llm && SY.llm.config)) { local(); return; }
       const go = (cfg) => {
         if (destroyed) return;
@@ -1443,7 +1478,10 @@
         SY.llm.reply({
           agent: agent, mode: conv.mode, userTurns: userTurns,
           memories: S.memories(agent.id), history: history, userText: text,
-          narr: !!(opts && opts.narr)
+          narr: !!(opts && opts.narr),
+          mood: (window.SY && SY.mood) ? SY.mood.promptFor(agent.id) : '',
+          temperature: (window.SY && SY.mood) ? SY.mood.temperature(agent.id) : undefined,
+          images: (opts && opts.image) ? [opts.image] : undefined
         }).then(res => {
           if (destroyed) return;
           if (res && res.ok && res.text) finishReply(rowEl, res.text, { engine: 'llm', model: res.model }, beforeBond, opts);
@@ -1590,6 +1628,8 @@
         SY.llm.reply({
           agent: agent, mode: conv.mode, userTurns: userTurns, memories: S.memories(agent.id),
           history: history, proactive: true,
+          mood: (window.SY && SY.mood) ? SY.mood.promptFor(agent.id) : '',
+          temperature: (window.SY && SY.mood) ? SY.mood.temperature(agent.id) : undefined,
           userText: '（此刻没有新的用户消息。请以角色身份，主动发一条简短、自然、有温度的消息，承接你们上一次对话；不要解释这条提示。）'
         }).then(res => {
           if (destroyed) return;
@@ -1611,10 +1651,41 @@
       return true;
     }
 
+    function paintPendingImage() {
+      if (!imgPreview) return;
+      imgPreview.innerHTML = '';
+      if (!pendingImage) { imgPreview.classList.add('hidden'); updateSend(); return; }
+      const im = document.createElement('img'); im.src = pendingImage; im.alt = '待发送图片预览';
+      const cap = document.createElement('span'); cap.textContent = '多模态图片 · 将随下一条消息发送';
+      const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'chat-img-clear'; rm.setAttribute('aria-label', '移除待发送图片'); rm.textContent = '✕';
+      rm.addEventListener('click', () => { pendingImage = null; if (imgInput) imgInput.value = ''; paintPendingImage(); });
+      imgPreview.appendChild(im); imgPreview.appendChild(cap); imgPreview.appendChild(rm);
+      imgPreview.classList.remove('hidden'); updateSend();
+    }
+    if (imgBtn && imgInput) {
+      imgBtn.addEventListener('click', () => imgInput.click());
+      imgInput.addEventListener('change', () => {
+        const f = imgInput.files && imgInput.files[0];
+        if (!f) return;
+        if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type || '')) { SY.ui.toast('仅支持 PNG / JPEG / WebP / GIF 图片', 'warn', 2400); imgInput.value = ''; return; }
+        if (f.size > 1.8 * 1024 * 1024) { SY.ui.toast('图片过大：单张上限 1.8MB', 'warn', 2400); imgInput.value = ''; return; }
+        const rd = new FileReader();
+        rd.onload = () => {
+          const data = String(rd.result || '');
+          if (!/^data:image\/(png|jpeg|webp|gif);base64,/.test(data)) { SY.ui.toast('图片读取失败', 'warn'); return; }
+          pendingImage = data; paintPendingImage();
+          SY.ui.toast('已添加图片：将随下一条消息发送（需服务端配置多模态适配）', 'success', 2600);
+        };
+        rd.onerror = () => SY.ui.toast('图片读取失败', 'warn');
+        rd.readAsDataURL(f);
+      });
+    }
+
     function send(text, opts) {
       opts = opts || {};
       text = String(text == null ? '' : text).trim();
-      if (!text || busy || destroyed) return;
+      if ((!text && !pendingImage) || busy || destroyed) return;
+      if (!text && pendingImage) text = '请看看这张图片。';
       hideSlashMenu();
       // “/” 旁白指令：/旁白 内容（兼容 / 旁白、／旁白：内容）→ 作为旁白发送
       let narr = false;
@@ -1636,12 +1707,19 @@
       ensureMusic();
 
       const beforeBond = levelFromMsgs();
+      if (!narr && window.SY && SY.mood && SY.mood.applyUserMessage) {
+        SY.mood.applyUserMessage(agent.id, text);
+        paintMood();
+      }
 
+      const imageToSend = narr ? null : pendingImage;
       const userMsg = { id: U.uid('m'), role: 'user', text, ts: Date.now() };
       if (opts.branch) userMsg.branch = true;
       if (narr) userMsg.narr = true;
+      if (imageToSend) userMsg.image = imageToSend;
       conv.messages.push(userMsg);
       appendMsg(userMsg);
+      pendingImage = null; if (imgInput) imgInput.value = ''; paintPendingImage();
       inputEl.value = '';
       autoResize();
       paintCount();
@@ -1688,7 +1766,7 @@
       const thinkMs = 420 + Math.min(900, text.length * 16) + Math.random() * 320;
       setT(() => {
         if (destroyed) return;
-        requestReply(rowEl, text, remembered, beforeBond, Object.assign({}, opts, { narr: narr }));
+        requestReply(rowEl, text, remembered, beforeBond, Object.assign({}, opts, { narr: narr, image: imageToSend }));
       }, thinkMs);
     }
 
@@ -1985,7 +2063,7 @@
       }
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy && inputEl.value.trim()) { hideSlashMenu(); send(inputEl.value); } }
     });
-    sendEl.addEventListener('click', () => { if (!busy && inputEl.value.trim()) { hideSlashMenu(); send(inputEl.value); } });
+    sendEl.addEventListener('click', () => { if (!busy && (inputEl.value.trim() || pendingImage)) { hideSlashMenu(); send(inputEl.value); } });
 
     branchesEl.addEventListener('click', e => {
       if (e.target.closest('#chat-branch-refresh')) { batch++; paintBranches(); return; }
@@ -2147,6 +2225,7 @@
     /* ---- 初始绘制 ---- */
     paintMessages();
     paintBond();
+    paintMood();
     paintMemBadge();
     paintTtsBtn();
     paintMusicBtn();
@@ -2189,7 +2268,7 @@
     return function cleanup() {
       destroyed = true;
       clearProactive();
-      try { offModeEvt(); offLlmEvt(); } catch (e) {}
+      try { offModeEvt(); offLlmEvt(); offMoodEvt(); } catch (e) {}
       timers.forEach(id => clearTimeout(id)); timers.clear();
       intervals.forEach(id => clearInterval(id)); intervals.clear();
       try { if (recog) recog.abort(); } catch (e) {}

@@ -96,6 +96,52 @@
       '</div>'
     ) : '';
 
+    var loraRep = D.loraReport;
+    var loraReportHtml = '';
+    if (loraRep && loraRep.personas && Object.keys(loraRep.personas).length) {
+      var lkeys = Object.keys(loraRep.personas);
+      var firstKey = lkeys[0];
+
+      loraReportHtml = `
+      <section class="lab-sec" id="lab-sft">
+        <div class="lab-sec-head"><span class="lab-sec-num">04</span><h2>SFT + LoRA 人格微调：傲娇 / 病娇 / 元气 / 笨蛋娇</h2><p>完整复刻「加载基座 → 准备对话数据 → 配置 LoRA → 实际训练 → 效果测试」流程：星玥 full 基座（346,624 参数）全部冻结，只在注意力 Q/K/V/O 与 FFN W1/W2 上训练低秩适配器（rank ${loraRep.rank} · alpha ${loraRep.alpha}），每组人格一个独立 LoRA。</p></div>
+        <article class="lab-card lab-lora-card">
+          <div class="lab-lora-meta">
+            <div><b>${(loraRep.personas[firstKey].loraTrainable || 32768).toLocaleString('en-US')}</b><span>LoRA 可训练参数 / 人（基座 ${((loraRep.personas[firstKey].baseParams) || 346624).toLocaleString('en-US')} 冻结）</span></div>
+            <div><b>${loraRep.rank} / ${loraRep.alpha}</b><span>rank / alpha（缩放 ${(loraRep.alpha / loraRep.rank).toFixed(1)}）</span></div>
+            <div><b>${esc((loraRep.targets || []).join(' · '))}</b><span>LoRA 注入的线性层</span></div>
+            <div><b>${loraRep.steps} 步</b><span>lr ${loraRep.lr} · 每组留出 3 条对话严格评估</span></div>
+          </div>
+          <div class="lab-table lab-lora-table" aria-label="SFT + LoRA 人格微调留出集实测">
+            <div class="lab-lora-tr head"><span>人格（原创对话）</span><span>基座损失</span><span>LoRA 损失</span><span>下降</span><span>LoRA 续写（你 好 吗）</span></div>
+            ${lkeys.map(function (k) {
+              var p = loraRep.personas[k];
+              var out = (p.loraSamples && p.loraSamples[0] && p.loraSamples[0].output) || '';
+              return '<div class="lab-lora-tr"><span><b>' + esc(p.name) + '</b><small>' + esc(p.tag || '') + ' · 训练 ' + p.trainPairs + ' / 验证 ' + p.evalPairs + '</small></span><span>' + fmt(p.baseEvalLoss, 3) + '</span><span>' + fmt(p.loraEvalLoss, 3) + '</span><span class="' + (p.evalDelta > 0 ? 'good' : 'bad') + '">' + (p.evalDelta > 0 ? '−' : '+') + fmt(Math.abs(p.evalDelta), 3) + '</span><span class="lab-lora-sample">' + esc(out) + '</span></div>';
+            }).join('')}
+          </div>
+          <div class="lab-lora-live">
+            <div class="lab-lora-live-head"><b>动手测试：切换人格适配器，实机对比冻结基座与 LoRA 续写</b><span id="lora-status" aria-live="polite">选择人格后点击「用 LoRA 生成」；首次会懒加载基座量化权重与 4 个适配器（约 0.6 MB）</span></div>
+            <div class="lab-omni-chips" id="lora-personas" role="group" aria-label="选择 LoRA 人格适配器">
+              ${lkeys.map(function (k, i) { var p = loraRep.personas[k]; return '<button type="button" class="lab-omni-chip' + (i === 0 ? ' active' : '') + '" data-lora-persona="' + esc(k) + '" aria-pressed="' + (i === 0) + '">' + esc(p.name) + ' · ' + esc(p.tag || '') + '</button>'; }).join('')}
+            </div>
+            <div class="lab-lora-controls">
+              <div class="field grow"><label for="lora-prompt">给模型的同一句提示</label><input class="input" id="lora-prompt" maxlength="40" value="你 好 吗" autocomplete="off"></div>
+              <button type="button" class="btn btn-gold" id="lora-gen">✦ 用 LoRA 生成并对比</button>
+            </div>
+            <div class="lab-lora-quick">
+              ${['你 好 吗', '今天 我们 一起 学习 吧', '你 在 看 星星 吗', '你 会 陪伴 我 吗', '你 要 走 吗'].map(function (q) { return '<button type="button" class="chip" data-lora-prompt="' + esc(q) + '">' + esc(q.replace(/ /g, '')) + '</button>'; }).join('')}
+            </div>
+            <div class="lab-gen-box">
+              <div class="lab-gen-row"><span class="lab-gen-tag">冻结基座（无 LoRA）</span><div class="lab-gen-out before" id="lora-base-out">（点击生成查看基座输出）</div></div>
+              <div class="lab-gen-row"><span class="lab-gen-tag jade">基座 + LoRA 人格适配器</span><div class="lab-gen-out" id="lora-out" aria-live="polite">（切换人格后点击生成）</div></div>
+            </div>
+          </div>
+          <p class="lab-note"><b>诚实边界：</b>这是 34.7 万参数教学级 Tiny LM 的真实 LoRA 微调（rank ${loraRep.rank}、alpha ${loraRep.alpha}，冻结基座仅训练 ${(loraRep.personas[firstKey].loraTrainable || 32768).toLocaleString('en-US')} 个低秩参数），不是对 7B 开源大模型的微调，也没有修改 DeepSeek 等第三方模型的内部权重；线上 DeepSeek 对话通过心情参数（system 提示 + 采样温度）实现人格化。四人格对话为原创数据（不包含任何受版权保护的动漫角色台词），训练脚本、留出集损失与适配器权重保存在 <code>training/</code>。</p>
+        </article>
+      </section>`;
+    }
+
     var lrRows = '';
     if (D.lrExperiment && Array.isArray(D.lrExperiment.result)) {
       lrRows = D.lrExperiment.result.map(function (r) {
@@ -118,6 +164,7 @@
           <div class="lab-hero-actions">
             <a class="btn btn-primary btn-lg" href="#lab-train">开始训练</a>
             <a class="btn btn-ghost btn-lg" href="#lab-omni">多模态 Omni-Lite</a>
+            <a class="btn btn-ghost btn-lg" href="#lab-sft">SFT + LoRA 人格</a>
             <a class="btn btn-ghost btn-lg" href="#lab-ref">参考与边界</a>
           </div>
           <div class="lab-honest"><b>诚实说明：</b>这里是 35 万参数级（可扩展 141 万参数星曜配置）的教学小模型，不是 0.1B 级 MiniMind-O，也不是本机从零训练的千亿参数超大型模型，没有实时打断 / 音色克隆 / 流式语音；Omni-Lite 用固定特征函数代替预训练 ViT / audio codec。它们用于把原理跑通、把数字摆出来；Shenling Yue V1.2.3 的在线对话仍由 server.py 配置的真实大模型承担。</div>
@@ -339,8 +386,10 @@
         </article>
       </section>
 
+      ${loraReportHtml}
+
       <section class="lab-sec" id="lab-ref">
-        <div class="lab-sec-head"><span class="lab-sec-num">04</span><h2>参考、实测记录与诚实边界</h2><p>下面的参考视频 / 项目只作为学习资料；本站所有代码、语料与像素素材均为原创实现，未复制它们的代码、权重或素材。</p></div>
+        <div class="lab-sec-head"><span class="lab-sec-num">05</span><h2>参考、实测记录与诚实边界</h2><p>下面的参考视频 / 项目只作为学习资料；本站所有代码、语料与像素素材均为原创实现，未复制它们的代码、权重或素材。</p></div>
         <div class="lab-ref-grid">${refCards}</div>
         <div class="lab-why-grid">
           <div class="lab-card">
@@ -916,6 +965,110 @@
     on(omniEls.trainBtn, 'click', trainOmni);
     on(omniEls.resetBtn, 'click', function () { if (omniBusy) return; resetOmni(); SY.ui.toast('Omni-Lite 已重置为随机初始化', 'success'); });
     on(omniEls.playBtn, 'click', playOmniAudio);
+
+    /* ================= SFT + LoRA 人格适配器（懒加载基座 + 4 个适配器） ================= */
+    var loraBaseModel = null, loraModels = {}, loraSelected = (loraRep && loraRep.personas) ? Object.keys(loraRep.personas)[0] : 'tsundere', loraLoading = null, loraBusy = false;
+    var loraStatus = q('#lora-status'), loraOut = q('#lora-out'), loraBaseOut = q('#lora-base-out'), loraPrompt = q('#lora-prompt');
+    function decodeInt8Tensor(b64, len, scale) {
+      var raw = atob(b64 || '');
+      var arr = new Float64Array(len);
+      for (var i = 0; i < len; i++) {
+        var b = raw.charCodeAt(i); if (b > 127) b -= 256;
+        arr[i] = b * scale;
+      }
+      return arr;
+    }
+    function buildLoraModels(data) {
+      if (loraBaseModel) return;
+      var baseParams = {};
+      // base64 整段解码一次再按张量切片
+      var rawAll = atob(data.base.data);
+      var off = 0;
+      for (var bi = 0; bi < data.base.names.length; bi++) {
+        var nm = data.base.names[bi], len = data.base.lengths[bi], sc = data.base.scales[bi];
+        var arr = new Float64Array(len);
+        for (var j = 0; j < len; j++) { var v = rawAll.charCodeAt(off + j); if (v > 127) v -= 256; arr[j] = v * sc; }
+        off += len; baseParams[nm] = arr;
+      }
+      loraBaseModel = LM.createModel({ key: 'full' }, { seed: 20261219 });
+      loraBaseModel.setParams(baseParams);
+      var pkeys = Object.keys(data.personas);
+      for (var pi = 0; pi < pkeys.length; pi++) {
+        var pk = pkeys[pi], p = data.personas[pk];
+        var m = LM.createModel({ key: 'full' }, { seed: 20261219, lora: { rank: p.rank, alpha: p.alpha, targets: p.targets } });
+        m.setParams(baseParams);
+        var rawP = atob(p.data), o2 = 0, lp = {};
+        for (var k = 0; k < p.names.length; k++) {
+          var ln = p.lengths[k], scale = p.scales[k], a = new Float64Array(ln);
+          for (var z = 0; z < ln; z++) { var vv = rawP.charCodeAt(o2 + z); if (vv > 127) vv -= 256; a[z] = vv * scale; }
+          o2 += ln; lp[p.names[k]] = a;
+        }
+        m.setLoraParams(lp);
+        loraModels[pk] = m;
+      }
+    }
+    function ensureLoraData() {
+      if (window.SY && SY.loraData) { buildLoraModels(SY.loraData); return Promise.resolve(SY.loraData); }
+      if (loraLoading) return loraLoading;
+      loraLoading = new Promise(function (resolve, reject) {
+        var sc = document.createElement('script');
+        try { sc.src = new URL('js/lora-data.js', location.href).href; } catch (e) { sc.src = 'js/lora-data.js'; }
+        sc.onload = function () {
+          try {
+            if (!(window.SY && SY.loraData)) throw new Error('适配器数据缺失');
+            buildLoraModels(SY.loraData); resolve(SY.loraData);
+          } catch (e) { loraLoading = null; reject(e); }
+        };
+        sc.onerror = function () { loraLoading = null; reject(new Error('加载 js/lora-data.js 失败')); };
+        document.head.appendChild(sc);
+      });
+      return loraLoading;
+    }
+    function loraGen(model, prompt) {
+      var pids = tokenizer.encode(prompt);
+      var ids = model.generate(pids, { temperature: 0.5, topK: 5, maxNew: 16, blockBos: 4, seed: 20261219 + prompt.length });
+      return prompt + tokenizer.decode(ids, { skipSpecial: true }).replace(/\n/g, ' ');
+    }
+    function paintLoraPersona() {
+      qa('#lora-personas [data-lora-persona]').forEach(function (b) {
+        var on = b.dataset.loraPersona === loraSelected;
+        b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    function generateLora() {
+      if (loraBusy) return; loraBusy = true;
+      var prompt = String((loraPrompt && loraPrompt.value) || '').trim();
+      if (!prompt) { loraBusy = false; SY.ui.toast('先写一句提示词吧', 'warn'); return; }
+      if (loraStatus) loraStatus.textContent = '正在加载星玥基座权重与「' + (loraRep.personas[loraSelected] ? loraRep.personas[loraSelected].name : loraSelected) + '」LoRA 适配器并推理…';
+      ensureLoraData().then(function () {
+        var baseTxt = '', loraTxt = '';
+        try { baseTxt = loraGen(loraBaseModel, prompt); } catch (e) { baseTxt = '（基座生成失败：' + e.message + '）'; }
+        try { loraTxt = loraGen(loraModels[loraSelected], prompt); } catch (e2) { loraTxt = '（LoRA 生成失败：' + e2.message + '）'; }
+        if (loraBaseOut) { loraBaseOut.textContent = baseTxt; loraBaseOut.dataset.done = '1'; }
+        if (loraOut) { loraOut.textContent = loraTxt; loraOut.dataset.done = '1'; }
+        var rp = loraRep.personas[loraSelected] || {};
+        if (loraStatus) loraStatus.textContent = '完成：' + (rp.name || loraSelected) + ' LoRA 留出损失 ' + fmt(rp.baseEvalLoss, 3) + ' → ' + fmt(rp.loraEvalLoss, 3) + '（Δ ' + fmt(rp.evalDelta, 3) + '）；对照同一提示词下冻结基座与 LoRA 续写。';
+        loraBusy = false;
+      }, function (err) {
+        loraBusy = false;
+        if (loraStatus) loraStatus.textContent = '加载失败：' + (err && err.message || '未知错误') + '。请确认 js/lora-data.js 随应用一起发布。';
+        SY.ui.toast('LoRA 数据加载失败', 'warn', 2400);
+      });
+    }
+    on(q('#lora-personas'), 'click', function (e) {
+      var b = e.target.closest('[data-lora-persona]'); if (!b) return;
+      loraSelected = b.dataset.loraPersona || 'tsundere'; paintLoraPersona();
+      if (loraOut) { loraOut.textContent = '（已切换为「' + ((loraRep.personas[loraSelected] && loraRep.personas[loraSelected].name) || loraSelected) + '」，点击生成）'; loraOut.dataset.done = '0'; }
+      if (loraBaseOut) { loraBaseOut.textContent = '（点击生成查看基座输出）'; loraBaseOut.dataset.done = '0'; }
+      if (loraStatus) loraStatus.textContent = '已选择人格：' + ((loraRep.personas[loraSelected] && loraRep.personas[loraSelected].name) || loraSelected) + '；点击「用 LoRA 生成并对比」。';
+    });
+    on(q('#lora-gen'), 'click', generateLora);
+    on(q('#lora-prompt'), 'keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); generateLora(); } });
+    on(q('.lab-lora-quick'), 'click', function (e) {
+      var b = e.target.closest('[data-lora-prompt]'); if (!b) return;
+      if (loraPrompt) loraPrompt.value = b.dataset.loraPrompt;
+      generateLora();
+    });
 
     /* ================= 尺寸变化重绘 ================= */
     var resizeTimer = null;

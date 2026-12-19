@@ -316,9 +316,82 @@
     reg('lng', D, function () { return 1; });
     reg('lnb', D, function () { return 0; });
 
+    // LoRA（SFT 微调）：冻结全部基础权重，只训练低秩矩阵 A/B
+    var lora = null;
+    if (opts.lora && Number(opts.lora.rank) > 0) {
+      var lr0 = Math.max(1, Math.floor(Number(opts.lora.rank)));
+      var alpha = opts.lora.alpha != null ? Number(opts.lora.alpha) : lr0 * 2;
+      var targets = Array.isArray(opts.lora.targets) && opts.lora.targets.length ? opts.lora.targets.slice() : ['Wq', 'Wk', 'Wv', 'Wo', 'W1', 'W2'];
+      lora = { rank: lr0, alpha: alpha, targets: targets, scale: alpha / lr0 };
+      var LDIMS = { Wq: [D, D], Wk: [D, D], Wv: [D, D], Wo: [D, D], W1: [D, F], W2: [F, D] };
+      for (var li0 = 0; li0 < L; li0++) {
+        var lp = 'l' + li0 + '.';
+        for (var ti = 0; ti < targets.length; ti++) {
+          var tn = targets[ti]; if (!LDIMS[tn]) continue;
+          var din0 = LDIMS[tn][0], dout0 = LDIMS[tn][1];
+          reg(lp + 'loraA_' + tn, lr0 * din0, function () { return gauss(rng) * 0.02; });
+          reg(lp + 'loraB_' + tn, dout0 * lr0, function () { return 0; });
+        }
+      }
+    }
+
     var names = Object.keys(params);
-    var totalParams = 0;
-    names.forEach(function (n) { totalParams += params[n].length; });
+    var totalParams = 0, trainableParams = 0;
+    names.forEach(function (n) { totalParams += params[n].length; if (!lora || n.indexOf('.loraA_') >= 0 || n.indexOf('.loraB_') >= 0) trainableParams += params[n].length; });
+    function isLoraOn(key) { return !!(lora && lora.targets.indexOf(key) >= 0); }
+    function loraScale() { return lora ? lora.scale : 1; }
+
+    // 带 LoRA 的线性层前向（无 LoRA 时与 linearFwd 完全一致）
+    function linFwdL(c, key, X, N, Din, W, b, Dout) {
+      var Y = linearFwd(X, N, Din, W, b, Dout);
+      if (!isLoraOn(key)) return Y;
+      var A = params[c.pfx + 'loraA_' + key], B = params[c.pfx + 'loraB_' + key];
+      var r = lora.rank, sc = lora.scale, mid = new Float64Array(N * r);
+      var n, k, i, o;
+      for (n = 0; n < N; n++) {
+        for (k = 0; k < r; k++) { var s0 = 0, ak = k * Din, xn = n * Din; for (i = 0; i < Din; i++) s0 += X[xn + i] * A[ak + i]; mid[n * r + k] = s0; }
+      }
+      for (n = 0; n < N; n++) {
+        for (o = 0; o < Dout; o++) { var s1 = 0, bo = o * r, yn = n * Dout + o; for (k = 0; k < r; k++) s1 += mid[n * r + k] * B[bo + k]; Y[yn] += s1 * sc; }
+      }
+      c.lp[key] = { mid: mid };
+      return Y;
+    }
+    // 带 LoRA 的线性层反向：基础权重冻结（不累加 dW/db），只更新 A/B；dX 始终累积
+    function linBwdL(c, key, dY, X, N, Din, W, dX, dW, db, Dout, addToDX) {
+      if (!isLoraOn(key)) { linearBwd(dY, X, W, dX, dW, db, N, Din, Dout, addToDX); return; }
+      var A = params[c.pfx + 'loraA_' + key], B = params[c.pfx + 'loraB_' + key];
+      var gA = grads[c.pfx + 'loraA_' + key], gB = grads[c.pfx + 'loraB_' + key];
+      var r = lora.rank, sc = lora.scale, mid = c.lp[key].mid;
+      var n, k, i, o;
+      for (n = 0; n < N; n++) {
+        var xn = n * Din, yn = n * Dout;
+        for (o = 0; o < Dout; o++) {
+          var g = dY[yn + o]; if (g === 0) continue;
+          var wo = o * Din;
+          for (i = 0; i < Din; i++) dX[xn + i] += g * W[wo + i];
+          var bo = o * r;
+          for (k = 0; k < r; k++) gB[bo + k] += g * mid[n * r + k] * sc;
+        }
+      }
+      var dMid = new Float64Array(N * r);
+      for (n = 0; n < N; n++) {
+        var yn2 = n * Dout;
+        for (k = 0; k < r; k++) {
+          var s = 0;
+          for (o = 0; o < Dout; o++) s += dY[yn2 + o] * B[o * r + k];
+          dMid[n * r + k] = s * sc;
+        }
+      }
+      for (n = 0; n < N; n++) {
+        var xn2 = n * Din;
+        for (k = 0; k < r; k++) {
+          var dm = dMid[n * r + k]; if (dm === 0) continue;
+          var ak = k * Din;
+          for (i = 0; i < Din; i++) { gA[ak + i] += dm * X[xn2 + i]; dX[xn2 + i] += dm * A[ak + i]; }
+        }
+      }
+    }
 
     // Adam 状态
     var opt = { t: 0, beta1: 0.9, beta2: 0.999, eps: 1e-8, m: {}, v: {} };
@@ -343,25 +416,25 @@
       var layers = [];
       for (var li = 0; li < L; li++) {
         var p = 'l' + li + '.';
-        var c = {};
+        var c = { pfx: p, lp: {} };
         c.x = x;
         c.a = new Float64Array(N * D); c.aHat = new Float64Array(N * D); c.aInv = new Float64Array(N);
         lnFwd(x, N, D, params[p + 'ln1g'], params[p + 'ln1b'], c.a, c.aHat, c.aInv);
-        c.q = linearFwd(c.a, N, D, params[p + 'Wq'], params[p + 'bq'], D);
-        c.k = linearFwd(c.a, N, D, params[p + 'Wk'], params[p + 'bk'], D);
-        c.v = linearFwd(c.a, N, D, params[p + 'Wv'], params[p + 'bv'], D);
+        c.q = linFwdL(c, 'Wq', c.a, N, D, params[p + 'Wq'], params[p + 'bq'], D);
+        c.k = linFwdL(c, 'Wk', c.a, N, D, params[p + 'Wk'], params[p + 'bk'], D);
+        c.v = linFwdL(c, 'Wv', c.a, N, D, params[p + 'Wv'], params[p + 'bv'], D);
         c.cat = new Float64Array(N * D);
         c.p = new Float64Array(B * H * Tn * Tn);
         attnFwd(c.q, c.k, c.v, c.cat, c.p, B, Tn, H, DH, D);
-        c.o = linearFwd(c.cat, N, D, params[p + 'Wo'], params[p + 'bo'], D);
+        c.o = linFwdL(c, 'Wo', c.cat, N, D, params[p + 'Wo'], params[p + 'bo'], D);
         c.x1 = new Float64Array(N * D);
         for (n = 0; n < N * D; n++) c.x1[n] = x[n] + c.o[n];
         c.m = new Float64Array(N * D); c.mHat = new Float64Array(N * D); c.mInv = new Float64Array(N);
         lnFwd(c.x1, N, D, params[p + 'ln2g'], params[p + 'ln2b'], c.m, c.mHat, c.mInv);
-        c.pre = linearFwd(c.m, N, D, params[p + 'W1'], params[p + 'b1'], F);
+        c.pre = linFwdL(c, 'W1', c.m, N, D, params[p + 'W1'], params[p + 'b1'], F);
         c.act = new Float64Array(N * F);
         for (n = 0; n < N * F; n++) c.act[n] = c.pre[n] > 0 ? c.pre[n] : 0;
-        c.ff = linearFwd(c.act, N, F, params[p + 'W2'], params[p + 'b2'], D);
+        c.ff = linFwdL(c, 'W2', c.act, N, F, params[p + 'W2'], params[p + 'b2'], D);
         x = new Float64Array(N * D);
         for (n = 0; n < N * D; n++) x[n] = c.x1[n] + c.ff[n];
         layers.push(c);
@@ -418,13 +491,13 @@
           if (g === 0) continue;
           var wo2 = v * D;
           for (d = 0; d < D; d++) {
-            dwte[wo2 + d] += g * f.xn[xo3 + d];
+            if (!lora) dwte[wo2 + d] += g * f.xn[xo3 + d];
             dXn[xo3 + d] += g * params.wte[wo2 + d];
           }
         }
       }
       var dX = new Float64Array(N * D);
-      lnBwd(dXn, f.xHat, f.inv, params.lng, dX, grads.lng, grads.lnb, N, D, false);
+      lnBwd(dXn, f.xHat, f.inv, params.lng, dX, lora ? null : grads.lng, lora ? null : grads.lnb, N, D, false);
 
       // 2) 逐层反向
       var dQ = new Float64Array(N * D), dK = new Float64Array(N * D), dV = new Float64Array(N * D);
@@ -434,36 +507,38 @@
         // FFN 分支（残差）
         var dX1 = new Float64Array(dX);
         var dAct = new Float64Array(N * F);
-        linearBwd(dX, c.act, params[p + 'W2'], dAct, grads[p + 'W2'], grads[p + 'b2'], N, F, D, false);
+        linBwdL(c, 'W2', dX, c.act, N, F, params[p + 'W2'], dAct, grads[p + 'W2'], grads[p + 'b2'], D);
         var dPre = new Float64Array(N * F);
         for (i = 0; i < N * F; i++) dPre[i] = c.pre[i] > 0 ? dAct[i] : 0;
         var dM = new Float64Array(N * D);
-        linearBwd(dPre, c.m, params[p + 'W1'], dM, grads[p + 'W1'], grads[p + 'b1'], N, D, F, false);
-        lnBwd(dM, c.mHat, c.mInv, params[p + 'ln2g'], dX1, grads[p + 'ln2g'], grads[p + 'ln2b'], N, D, true);
+        linBwdL(c, 'W1', dPre, c.m, N, D, params[p + 'W1'], dM, grads[p + 'W1'], grads[p + 'b1'], F);
+        lnBwd(dM, c.mHat, c.mInv, params[p + 'ln2g'], dX1, lora ? null : grads[p + 'ln2g'], lora ? null : grads[p + 'ln2b'], N, D, true);
 
         // Attention 分支（残差）
         var dCat = new Float64Array(N * D);
-        linearBwd(dX1, c.cat, params[p + 'Wo'], dCat, grads[p + 'Wo'], grads[p + 'bo'], N, D, D, false);
+        linBwdL(c, 'Wo', dX1, c.cat, N, D, params[p + 'Wo'], dCat, grads[p + 'Wo'], grads[p + 'bo'], D);
         zero(dQ); zero(dK); zero(dV);
         attnBwd(dCat, c.q, c.k, c.v, c.p, dQ, dK, dV, B, Tn, H, DH, D);
         var dA = new Float64Array(N * D);
-        linearBwd(dQ, c.a, params[p + 'Wq'], dA, grads[p + 'Wq'], grads[p + 'bq'], N, D, D, false);
-        linearBwd(dK, c.a, params[p + 'Wk'], dA, grads[p + 'Wk'], grads[p + 'bk'], N, D, D, true);
-        linearBwd(dV, c.a, params[p + 'Wv'], dA, grads[p + 'Wv'], grads[p + 'bv'], N, D, D, true);
+        linBwdL(c, 'Wq', dQ, c.a, N, D, params[p + 'Wq'], dA, grads[p + 'Wq'], grads[p + 'bq'], D);
+        linBwdL(c, 'Wk', dK, c.a, N, D, params[p + 'Wk'], dA, grads[p + 'Wk'], grads[p + 'bk'], D);
+        linBwdL(c, 'Wv', dV, c.a, N, D, params[p + 'Wv'], dA, grads[p + 'Wv'], grads[p + 'bv'], D);
         var dX0 = new Float64Array(dX1);
-        lnBwd(dA, c.aHat, c.aInv, params[p + 'ln1g'], dX0, grads[p + 'ln1g'], grads[p + 'ln1b'], N, D, true);
+        lnBwd(dA, c.aHat, c.aInv, params[p + 'ln1g'], dX0, lora ? null : grads[p + 'ln1g'], lora ? null : grads[p + 'ln1b'], N, D, true);
         dX = dX0;
       }
 
-      // 3) Embedding 反向
+      // 3) Embedding 反向（LoRA 模式下基础词嵌入 / 位置编码冻结）
       var dwpe = grads.wpe;
-      for (b = 0; b < B; b++) {
-        for (t = 0; t < Tn; t++) {
-          n = b * Tn + t;
-          var tok = ids[n], eo2 = tok * D, po2 = t * D, xo4 = n * D;
-          for (d = 0; d < D; d++) {
-            dwte[eo2 + d] += dX[xo4 + d];
-            dwpe[po2 + d] += dX[xo4 + d];
+      if (!lora) {
+        for (b = 0; b < B; b++) {
+          for (t = 0; t < Tn; t++) {
+            n = b * Tn + t;
+            var tok = ids[n], eo2 = tok * D, po2 = t * D, xo4 = n * D;
+            for (d = 0; d < D; d++) {
+              dwte[eo2 + d] += dX[xo4 + d];
+              dwpe[po2 + d] += dX[xo4 + d];
+            }
           }
         }
       }
@@ -580,7 +655,27 @@
         var p = 'l' + i + '.';
         layers.push({ Wq: params[p + 'Wq'].length, Wk: params[p + 'Wk'].length, Wv: params[p + 'Wv'].length, Wo: params[p + 'Wo'].length, W1: params[p + 'W1'].length, W2: params[p + 'W2'].length });
       }
-      return { config: cfg, params: totalParams, paramNames: names.slice(), layers: layers };
+      return { config: cfg, params: totalParams, trainableParams: trainableParams, lora: lora ? { rank: lora.rank, alpha: lora.alpha, targets: lora.targets.slice(), scale: lora.scale } : null, paramNames: names.slice(), layers: layers };
+    }
+    function getLoraParams() {
+      var out = {};
+      for (var k = 0; k < names.length; k++) { var n = names[k]; if (n.indexOf('.loraA_') >= 0 || n.indexOf('.loraB_') >= 0) out[n] = params[n].slice(); }
+      return out;
+    }
+    function setLoraParams(obj) {
+      if (!obj) return;
+      for (var n in obj) {
+        if (params[n] && (n.indexOf('.loraA_') >= 0 || n.indexOf('.loraB_') >= 0) && obj[n].length === params[n].length) params[n].set(obj[n]);
+      }
+    }
+    function resetLora(seed) {
+      if (!lora) return;
+      var rr = mulberry32(seed != null ? seed : 777);
+      for (var k = 0; k < names.length; k++) {
+        var n = names[k];
+        if (n.indexOf('.loraA_') >= 0) { var a = params[n]; for (var i = 0; i < a.length; i++) a[i] = gauss(rr) * 0.02; }
+        else if (n.indexOf('.loraB_') >= 0) { zero(params[n]); }
+      }
     }
 
     // 导出 / 载入（Float32 数组 → base64 可选；供训练脚本保存权重）
@@ -598,6 +693,8 @@
       forward: forward, lossAndGrad: lossAndGrad, step: step, evalLoss: evalLoss, evalMetrics: evalMetrics,
       adamStep: adamStep, resetOptimizer: resetOptimizer, generate: generate,
       exportStats: exportStats, getParams: getParams, setParams: setParams,
+      lora: lora, trainableParamCount: trainableParams,
+      getLoraParams: getLoraParams, setLoraParams: setLoraParams, resetLora: resetLora,
       state: function () { return { t: opt.t }; }
     };
   }

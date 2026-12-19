@@ -117,6 +117,7 @@
     if (Array.isArray(agent.abilities) && agent.abilities.length) lines.push('【擅长 / 能力】' + agent.abilities.join('、'));
     var sp = agent.speech || {};
     var tone = sp.tone ? '语气偏' + sp.tone : '语气自然';
+    if (opts.mood) lines.push('【当前心情参数】' + String(opts.mood).slice(0, 600) + ' 请自然体现，不要直接报出分数或提及这段说明。');
     var voice = '【说话方式】' + tone + (sp.catchphrase ? '；偶尔自然带出口头禅「' + sp.catchphrase + '」' : '') + '；称呼对方为「' + (sp.address || '你') + '」；动作或旁白可用 *星号* 或（括号）包裹，重点可用 **双星号** 强调，不要每句都用。';
     lines.push(voice);
     if (agent.rules) lines.push('【行为规则】' + String(agent.rules).replace(/\s+/g, ' ').slice(0, 800));
@@ -198,6 +199,12 @@
         system: buildSystem(opts.agent, opts),
         messages: buildMessages(opts.history, opts.userText, opts)
       };
+      if (typeof opts.temperature === 'number' && isFinite(opts.temperature)) {
+        body.temperature = Math.max(0, Math.min(2, opts.temperature));
+      }
+      if (Array.isArray(opts.images) && opts.images.length) {
+        body.images = opts.images.slice(0, 4).filter(function (x) { return typeof x === 'string' && /^(data:image\/|https?:\/\/)/.test(x); });
+      }
       var ctrl = null;
       try { ctrl = new AbortController(); } catch (e) {}
       var fopts = { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(body) };

@@ -745,6 +745,184 @@
       "文字图像声音吧一个小猫"
     ]
   },
+  "loraReport": {
+    "base": "tinylm-full",
+    "rank": 8,
+    "alpha": 16,
+    "steps": 360,
+    "lr": 0.01,
+    "targets": [
+      "Wq",
+      "Wk",
+      "Wv",
+      "Wo",
+      "W1",
+      "W2"
+    ],
+    "note": "真实 LoRA 微调（冻结基座，仅训练低秩适配器）；教学级 34.7 万参数 Tiny LM，不是 7B 开源模型。",
+    "personas": {
+      "tsundere": {
+        "name": "傲娇",
+        "tag": "嘴硬心软、口是心非",
+        "trainPairs": 13,
+        "evalPairs": 3,
+        "loraTrainable": 32768,
+        "baseParams": 346624,
+        "baseEvalLoss": 5.1328085784807955,
+        "loraEvalLoss": 3.2413117112108076,
+        "evalDelta": 1.891496867269988,
+        "elapsedMs": 53232,
+        "baseSamples": [
+          {
+            "prompt": "你 好 吗",
+            "output": "你 好 吗变成月光在月光"
+          },
+          {
+            "prompt": "你 想 我 了 吗",
+            "output": "你 想 我 了 吗一个星星在月光"
+          },
+          {
+            "prompt": "今天 我们 一起 学习 吧",
+            "output": "今天 我们 一起 学习 吧吧了了了"
+          }
+        ],
+        "loraSamples": [
+          {
+            "prompt": "你 好 吗",
+            "output": "你 好 吗吧吗吗我想你看的里里训练好你听你听"
+          },
+          {
+            "prompt": "你 想 我 了 吗",
+            "output": "你 想 我 了 吗我是给你听你听星星吧我听星星吗我是看"
+          },
+          {
+            "prompt": "今天 我们 一起 学习 吧",
+            "output": "今天 我们 一起 学习 吧我想你想你听星星吗里你想我听你想了"
+          }
+        ]
+      },
+      "yandere": {
+        "name": "病娇",
+        "tag": "独占执念、紧盯不放",
+        "trainPairs": 10,
+        "evalPairs": 3,
+        "loraTrainable": 32768,
+        "baseParams": 346624,
+        "baseEvalLoss": 4.620976311663987,
+        "loraEvalLoss": 3.9174287672717165,
+        "evalDelta": 0.7035475443922703,
+        "elapsedMs": 59463,
+        "baseSamples": [
+          {
+            "prompt": "你 好 吗",
+            "output": "你 好 吗变成月光在月光"
+          },
+          {
+            "prompt": "你 想 我 了 吗",
+            "output": "你 想 我 了 吗一个星星在月光"
+          },
+          {
+            "prompt": "今天 我们 一起 学习 吧",
+            "output": "今天 我们 一起 学习 吧吧了了了"
+          }
+        ],
+        "loraSamples": [
+          {
+            "prompt": "你 好 吗",
+            "output": "你 好 吗里只只能有我的梦里也不能有我"
+          },
+          {
+            "prompt": "你 想 我 了 吗",
+            "output": "你 想 我 了 吗你的心我"
+          },
+          {
+            "prompt": "今天 我们 一起 学习 吧",
+            "output": "今天 我们 一起 学习 吧你的心里走吗你的心里走我一起吗你的"
+          }
+        ]
+      },
+      "genki": {
+        "name": "元气",
+        "tag": "明亮热情、一起做任何事",
+        "trainPairs": 14,
+        "evalPairs": 3,
+        "loraTrainable": 32768,
+        "baseParams": 346624,
+        "baseEvalLoss": 3.180148751110625,
+        "loraEvalLoss": 2.842714574991786,
+        "evalDelta": 0.33743417611883864,
+        "elapsedMs": 57759,
+        "baseSamples": [
+          {
+            "prompt": "你 好 吗",
+            "output": "你 好 吗变成月光在月光"
+          },
+          {
+            "prompt": "你 想 我 了 吗",
+            "output": "你 想 我 了 吗一个星星在月光"
+          },
+          {
+            "prompt": "今天 我们 一起 学习 吧",
+            "output": "今天 我们 一起 学习 吧吧了了了"
+          }
+        ],
+        "loraSamples": [
+          {
+            "prompt": "你 好 吗",
+            "output": "你 好 吗想了我们一起看吧"
+          },
+          {
+            "prompt": "你 想 我 了 吗",
+            "output": "你 想 我 了 吗我我吗很好很好你的我很好你的风吗"
+          },
+          {
+            "prompt": "今天 我们 一起 学习 吧",
+            "output": "今天 我们 一起 学习 吧很好好好"
+          }
+        ]
+      },
+      "dork": {
+        "name": "笨蛋娇",
+        "tag": "迷糊嘴硬、怕被笑",
+        "trainPairs": 13,
+        "evalPairs": 3,
+        "loraTrainable": 32768,
+        "baseParams": 346624,
+        "baseEvalLoss": 5.210282945272192,
+        "loraEvalLoss": 2.97555559404354,
+        "evalDelta": 2.2347273512286523,
+        "elapsedMs": 74918,
+        "baseSamples": [
+          {
+            "prompt": "你 好 吗",
+            "output": "你 好 吗变成月光在月光"
+          },
+          {
+            "prompt": "你 想 我 了 吗",
+            "output": "你 想 我 了 吗一个星星在月光"
+          },
+          {
+            "prompt": "今天 我们 一起 学习 吧",
+            "output": "今天 我们 一起 学习 吧吧了了了"
+          }
+        ],
+        "loraSamples": [
+          {
+            "prompt": "你 好 吗",
+            "output": "你 好 吗我里有我吗我不会不要吗我在画猫我"
+          },
+          {
+            "prompt": "你 想 我 了 吗",
+            "output": "你 想 我 了 吗我想你不要我不要笑我不要笑我里有"
+          },
+          {
+            "prompt": "今天 我们 一起 学习 吧",
+            "output": "今天 我们 一起 学习 吧我会我一起一起学习吧的心里有我们一起学习吧一起"
+          }
+        ]
+      }
+    }
+  },
   "evalReport": {
     "generatedAt": "2026-12-19",
     "dataset": {
