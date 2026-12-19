@@ -3,326 +3,461 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#05070f">
-  <meta name="description" content="Shenling Yue API 开放服务平台 2.0 —— 创建、管理、轮换与观测 Shenling Yue 品牌 API Key，通过 OpenAI 兼容接口调用 Xingyan V1.2 Pro、Shenling Yue V1.2.3 与真实上游模型；近 36 项实用升级。">
-  <title>Shenling Yue API 开放服务平台 2.0 · Xingyan V1.2 Pro</title>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Shenling Yue 品牌 API 开放服务平台 —— 简约的用量信息、API Key 管理、在线调试与 OpenAI 兼容接口文档。支持 Xingyan V1.2 Pro 与 Shenling Yue V1.2.3。">
+  <title>Shenling Yue 开放平台 · Xingyan V1.2 Pro</title>
   <link rel="icon" href="css/brand-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/platform.css">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到主要内容</a>
-  <div class="p-bg" aria-hidden="true"></div>
 
-  <header class="p-header">
-    <div class="p-head-in">
-      <a class="p-brand" href="index.html">
-        <img src="css/brand-icon.svg" width="38" height="38" alt="">
-        <span class="p-brand-text"><strong>Shenling Yue</strong><small>API PLATFORM</small></span>
-      </a>
-      <nav class="p-nav" aria-label="平台导航">
-        <a href="#console">密钥控制台</a>
-        <a href="#quickstart">快速开始</a>
-        <a href="#docs">接口文档</a>
-        <a href="#playground">在线调试</a>
-      </nav>
-      <div class="p-head-actions">
-        <span id="svc-pill" class="svc-pill checking"><i></i><span>正在检测服务</span></span>
-        <a class="pbtn pbtn-ghost pbtn-sm" href="index.html">主官网</a>
-      </div>
+  <div class="ds-announce" id="ds-announce" role="region" aria-label="平台公告">
+    <p><b>Xingyan V1.2 Pro</b> 现已全面升级，双旗舰模型与 API Platform 2.0 开放服务上线，欢迎体验与反馈。 <button type="button" class="ds-announce-link" data-view="docs">点击查看详情</button></p>
+    <button type="button" class="ds-announce-x" id="ds-announce-x" aria-label="关闭公告">×</button>
+  </div>
+
+  <header class="ds-header">
+    <button type="button" class="ds-menu-btn" id="nav-toggle" aria-label="打开导航菜单" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a class="ds-logo" href="#usage" data-view="usage" aria-label="Shenling Yue 开放平台">
+      <span class="ds-logo-word">shenling yue</span>
+      <span class="ds-logo-badge">开放平台</span>
+    </a>
+    <div class="ds-head-right">
+      <span id="svc-pill" class="svc-pill checking"><i></i><span>正在检测服务</span></span>
     </div>
   </header>
 
-  <main id="main">
-    <section class="p-hero" id="top">
-      <div class="p-wrap p-hero-in">
-        <div class="p-hero-copy">
-          <span class="p-eyebrow reveal"><i></i>Shenling Yue · OPEN API 2.0 · 品牌开放服务</span>
-          <h1 class="reveal">让 <span class="grad">Shenling Yue</span><br>接入你的每一次想象</h1>
-          <p class="p-lead reveal">Shenling Yue 品牌 API Key 开放服务平台 <b>2.0 重榜大更新</b>：一把 Key 完成创建、编辑、轮换、启停、过期、用量与日志管理，通过 <b>OpenAI 兼容接口</b>调用 <b>Xingyan V1.2 Pro</b> 与 <b>Shenling Yue V1.2.3</b>；支持非流式与 SSE、模型切换与 <b>近 36 项实用升级</b>。</p>
-          <div class="p-hero-actions reveal">
-            <a class="pbtn pbtn-gold pbtn-lg" href="#console">✦ 创建我的 API Key</a>
-            <a class="pbtn pbtn-ghost pbtn-lg" href="#quickstart">查看快速开始</a>
-          </div>
-          <div class="p-hero-note reveal">
-            <span class="p-dot"></span>
-            <span>本平台为 Shenling Yue 本地服务器上的开放服务；在静态 GitHub Pages 页面中请运行 <code>./serve.sh</code> 后打开 <code>http://127.0.0.1:8080/platform.html</code> 管理密钥。</span>
-          </div>
-        </div>
+  <div class="ds-scrim" id="nav-scrim" hidden></div>
+  <aside class="ds-drawer" id="nav-drawer" aria-label="平台导航" aria-hidden="true" inert>
+    <div class="ds-drawer-top">
+      <button type="button" class="ds-back-btn" id="nav-close" aria-label="关闭导航菜单">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+      </button>
+      <a class="ds-logo ds-logo-sm" href="#usage" data-view="usage" aria-label="Shenling Yue 开放平台">
+        <span class="ds-logo-word">shenling yue</span><span class="ds-logo-badge">开放平台</span>
+      </a>
+    </div>
+    <nav class="ds-drawer-nav" aria-label="开放平台功能">
+      <button type="button" class="ds-nav-item active" data-view="usage" aria-current="page">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 19V11M10 19V5M15 19v-6M20 19V8"/></svg><span>用量信息</span>
+      </button>
+      <button type="button" class="ds-nav-item" data-view="keys">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="9" r="3.5"/><path d="m11 11.5 8 8M16 16l2-2M18.5 18.5l1.8-1.8"/></svg><span>API keys</span>
+      </button>
+      <button type="button" class="ds-nav-item" data-view="projects">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>项目</span>
+      </button>
+      <button type="button" class="ds-nav-item" data-view="recharge">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2.2"/><path d="M3.5 10h17M7 14h4"/></svg><span>充值</span>
+      </button>
+      <button type="button" class="ds-nav-item" data-view="billing">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-2.3-1.5-2.3 1.5-2.3-1.5L8.3 20.5 6 19Z"/><path d="M9 8h6M9 12h6"/></svg><span>账单</span>
+      </button>
+      <div class="ds-nav-sep" role="separator"></div>
+      <button type="button" class="ds-nav-item" data-view="docs">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l3 3v13H6Z"/><path d="M15 4v4h3M9 12h6M9 15h6"/></svg><span>接口文档</span>
+      </button>
+      <button type="button" class="ds-nav-item" data-view="help">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2 1-1.2 1.8M12 16.8h.01"/></svg><span>帮助与反馈</span>
+      </button>
+      <button type="button" class="ds-nav-item" data-view="pricing">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 8-8 8 8-8 8Z"/><circle cx="12" cy="12" r="1.6"/></svg><span>产品定价</span>
+      </button>
+      <a class="ds-nav-item" href="index.html">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10H9l-4 3.5v-3.5H4Z"/></svg><span>网页版免费对话</span>
+      </a>
+    </nav>
+    <div class="ds-drawer-foot">
+      <div class="ds-user">
+        <span class="ds-user-av" aria-hidden="true">S</span>
+        <span class="ds-user-copy"><b>Shenling Yue</b><small>开发者账户 · <span data-app-version>v1.3.1</span></small></span>
+        <span class="ds-user-more" aria-hidden="true">…</span>
+      </div>
+    </div>
+  </aside>
 
-        <div class="p-hero-card reveal" aria-label="API 快速调用示例">
-          <div class="p-code-top"><span class="dots"><i></i><i></i><i></i></span><span>quickstart.sh</span><button class="copy-code" type="button" data-copy="code-curl" aria-label="复制 cURL 示例">复制</button></div>
-          <pre class="p-code" id="code-curl" tabindex="0" aria-label="cURL 调用示例"></pre>
-          <div class="p-code-foot"><span>API Base</span><code data-api-base-label>/v1</code></div>
-        </div>
+  <main id="main" class="ds-main">
+    <!-- ================= 用量信息 ================= -->
+    <section class="ds-view" id="view-usage" data-view-panel="usage">
+      <div class="ds-page-head">
+        <h1>用量信息</h1>
+        <p class="ds-sub">所有日期均按 GMT+8 时间显示，数据可能有 5 分钟延迟。<button type="button" class="ds-help-dot" id="ds-delay-help" aria-label="关于用量统计延迟的说明">?</button></p>
       </div>
 
-      <div class="p-wrap p-metrics" aria-label="平台指标">
-        <div class="p-metric"><span>模型主代号</span><b>Xingyan V1.2 Pro</b><small>多模态智能聊天模型</small></div>
-        <div class="p-metric"><span>兼容协议</span><b>OpenAI v1</b><small>chat.completions / models</small></div>
-        <div class="p-metric"><span>认证方式</span><b>Bearer</b><small>Authorization: Bearer sk-sy-…</small></div>
-        <div class="p-metric"><span>返回方式</span><b>JSON / SSE</b><small>stream: false / true</small></div>
+      <div class="ds-connect-strip" id="ds-connect-strip" hidden>
+        <span>尚未连接 API 服务，用量与图表当前为空。</span>
+        <button type="button" class="ds-link-btn" data-view="keys">前往连接服务 →</button>
       </div>
-    </section>
 
-    <section class="p-section" id="console">
-      <div class="p-wrap">
-        <div class="p-sec-head reveal">
-          <span class="p-sec-num">01 — KEY CONSOLE</span>
-          <h2>你的 <span class="grad">API Key</span>，一页掌控</h2>
-          <p>创建、编辑、启停、轮换与吊销 Shenling Yue 开放服务 API Key。明文 Key 只在创建/轮换成功时显示一次，服务端只保存 SHA-256 摘要。</p>
-        </div>
-
-        <div class="p-key-stats" id="key-stats" aria-label="API Key 平台统计">
-          <div class="p-stat"><span>Key 总数 / 启用</span><b id="stat-keys">—</b><small id="stat-keys-sub">等待统计</small></div>
-          <div class="p-stat"><span>累计请求</span><b id="stat-requests">—</b><small id="stat-requests-sub">含全部 Key</small></div>
-          <div class="p-stat"><span>累计 tokens</span><b id="stat-tokens">—</b><small id="stat-tokens-sub">用量按 Key 持久化</small></div>
-          <div class="p-stat"><span>今日请求 / tokens</span><b id="stat-today">—</b><small>按本机时间统计</small></div>
-        </div>
-        <div class="p-console-grid">
-          <article class="p-panel p-create reveal">
-            <div class="p-panel-head"><div><h3>创建 API Key</h3><p>给这把 Key 一个用途名称，例如「我的应用」「测试项目」。</p></div><span class="p-ico">＋</span></div>
-            <form id="key-create-form" class="p-form" autocomplete="off">
-              <label for="key-name">Key 名称</label>
-              <input id="key-name" class="p-input" type="text" maxlength="64" placeholder="例如：我的聊天应用" autocomplete="off">
-              <div class="p-form-grid">
-                <div><label for="key-quota">Token 配额（可选）</label><input id="key-quota" class="p-input" type="number" min="1000" max="1000000000" step="1000" placeholder="留空使用默认配额" autocomplete="off"></div>
-                <div><label for="key-expiry">有效期</label><select id="key-expiry" class="p-input"><option value="">永不过期</option><option value="7">7 天</option><option value="30">30 天</option><option value="90">90 天</option><option value="365">365 天</option></select></div>
-              </div>
-              <div class="p-form-grid">
-                <div><label for="key-desc">描述（可选）</label><input id="key-desc" class="p-input" type="text" maxlength="160" placeholder="例如：官网内容助手 · 生产环境" autocomplete="off"></div>
-                <div><label for="key-tags">标签（可选，逗号分隔）</label><input id="key-tags" class="p-input" type="text" maxlength="120" placeholder="production, content" autocomplete="off"></div>
-              </div>
-              <button id="key-create" class="pbtn pbtn-primary" type="submit">创建 Key</button>
-            </form>
-            <p class="p-note" id="create-note">创建后可在下方控制台查看请求数、token 用量与最近使用时间。</p>
-            <div id="key-reveal" class="key-reveal" hidden>
-              <div class="key-reveal-head"><b>新 API Key 已创建</b><span>只显示这一次</span></div>
-              <code id="key-reveal-value"></code>
-              <div class="key-reveal-actions">
-                <button id="key-reveal-copy" class="pbtn pbtn-gold pbtn-sm" type="button">复制 Key</button>
-                <button id="key-reveal-use" class="pbtn pbtn-ghost pbtn-sm" type="button">填入在线调试</button>
-              </div>
-              <p>请立即保存。离开或刷新页面后无法再次查看完整 Key。</p>
-            </div>
-          </article>
-
-          <article class="p-panel p-connect reveal">
-            <div class="p-panel-head"><div><h3>服务连接</h3><p>默认使用同源本地服务；静态站可填写自己的 API 服务地址。</p></div><span class="p-ico">◎</span></div>
-            <label for="api-base">API 服务地址</label>
-            <div class="p-inline-field">
-              <input id="api-base" class="p-input" type="url" placeholder="留空 = 同源 / http://127.0.0.1:8080" autocomplete="off">
-              <button id="api-base-save" class="pbtn pbtn-ghost" type="button">连接</button>
-            </div>
-            <div id="service-detail" class="svc-detail" aria-live="polite">正在检测…</div>
-            <div class="p-connect-actions">
-              <button id="refresh-keys" class="pbtn pbtn-ghost pbtn-sm" type="button">刷新密钥列表</button>
-              <a class="p-link" href="#docs">查看 API 文档 →</a>
-            </div>
-            <div class="p-status-note" id="status-note"></div>
-          </article>
-        </div>
-
-        <article class="p-panel p-keys reveal" id="keys-panel">
-          <div class="p-panel-head"><div><h3>API Keys</h3><p id="keys-summary">尚无 Key</p></div><button id="refresh-keys-2" class="pbtn pbtn-ghost pbtn-sm" type="button">刷新</button></div>
-          <div id="keys-list" class="keys-list" aria-live="polite"></div>
-          <div id="key-usage-panel" class="p-usage-panel" hidden>
-            <div class="p-usage-head"><b id="key-usage-title">最近请求日志</b><button id="key-usage-close" class="pbtn pbtn-ghost pbtn-sm" type="button">收起</button></div>
-            <div id="key-usage-body" class="p-usage-body"></div>
-          </div>
+      <div class="ds-summary-grid">
+        <article class="ds-card ds-card-pad">
+          <div class="ds-card-top"><span class="ds-card-label">充值余额</span><button type="button" class="ds-help-dot sm" id="ds-balance-help" aria-label="关于充值余额的说明">?</button><span class="ds-green-tag">余额预警已开启 <button type="button" class="ds-green-link" id="ds-alert-set">去设置</button></span></div>
+          <div class="ds-big-row"><span class="ds-cur">¥</span><b id="ds-balance">0.00</b><span class="ds-unit">CNY</span><button type="button" class="ds-pill-black" id="ds-go-recharge">去充值</button></div>
+          <div class="ds-fine">本地演示账户 · 不产生真实扣费</div>
+        </article>
+        <article class="ds-card ds-card-pad">
+          <div class="ds-card-top"><span class="ds-card-label">累计消费金额</span></div>
+          <div class="ds-big-row"><span class="ds-cur">¥</span><b id="ds-total-spend">0.00</b><span class="ds-unit">CNY</span></div>
+          <div class="ds-fine">按本机 API tokens 用量估算（示例价）</div>
         </article>
       </div>
+
+      <hr class="ds-divider">
+
+      <div class="ds-filter-row">
+        <label class="ds-filter"><span>时间维度</span><select id="ds-range" aria-label="时间维度"><option value="7">近 7 天</option><option value="30" selected>近 30 天</option><option value="90">近 90 天</option></select></label>
+        <label class="ds-filter"><span>项目</span><select id="ds-project" aria-label="项目"><option value="">全部</option></select></label>
+        <label class="ds-filter"><span>API Key</span><select id="ds-key-filter" aria-label="API Key"><option value="">全部</option></select></label>
+        <span class="ds-spacer"></span>
+        <button type="button" class="ds-pill-black ds-export-btn" id="ds-export">导出</button>
+        <button type="button" class="ds-icon-btn" id="ds-more" aria-label="更多操作" aria-haspopup="menu" aria-expanded="false">⋮</button>
+      </div>
+      <div class="ds-more-menu" id="ds-more-menu" role="menu" hidden>
+        <button type="button" role="menuitem" id="ds-refresh-usage">刷新用量数据</button>
+        <button type="button" role="menuitem" id="ds-export-json">导出 JSON</button>
+        <button type="button" role="menuitem" id="ds-reset-filters">重置筛选条件</button>
+      </div>
+
+      <div class="ds-stat-grid">
+        <article class="ds-card ds-card-pad">
+          <div class="ds-card-label">消费金额</div>
+          <div class="ds-big-row"><span class="ds-cur">¥</span><b id="ds-spend">0.00</b><span class="ds-unit">CNY</span></div>
+        </article>
+        <article class="ds-card ds-card-pad">
+          <div class="ds-card-label">API 请求次数</div>
+          <div class="ds-big-row"><b id="ds-requests">0</b><span class="ds-unit">次</span></div>
+        </article>
+      </div>
+
+      <article class="ds-card ds-card-pad ds-tokens-card">
+        <div class="ds-card-label">Tokens</div>
+        <div class="ds-big-row"><b id="ds-tokens-big">0</b></div>
+        <div class="ds-fine" id="ds-tokens-split">prompt 0 · completion 0</div>
+      </article>
+
+      <article class="ds-card ds-chart-card">
+        <div class="ds-chart-head">
+          <div class="ds-chart-title"><b>消费金额（CNY）</b><span id="ds-spend-total">¥0.00</span></div>
+          <div class="ds-toggle" role="group" aria-label="图表维度"><button type="button" class="active" data-chart-mode="type">调用类型</button><button type="button" data-chart-mode="key">API Key</button></div>
+        </div>
+        <div class="ds-chart-wrap" id="ds-chart-spend" aria-label="每日消费金额柱状图"></div>
+        <div class="ds-chart-tip" id="ds-chart-tip" hidden></div>
+      </article>
+
+      <div id="ds-model-usage"></div>
+
+      <article class="ds-card ds-chart-card">
+        <div class="ds-chart-head">
+          <div class="ds-chart-title"><b>Tokens</b><span id="ds-tokens-total">0</span></div>
+          <div class="ds-toggle"><button type="button" class="active">每日</button></div>
+        </div>
+        <div class="ds-chart-wrap" id="ds-chart-tokens" aria-label="每日 tokens 柱状图"></div>
+      </article>
+
+      <div id="ds-model-tokens"></div>
+      <p class="ds-footnote">消费金额为按示例单价 <span id="ds-price-note">¥2.00 / 百万 tokens</span> 估算的展示值，不代表真实账单或 DeepSeek 账户余额；真实计费以服务端上游账单为准。</p>
     </section>
 
-    <section class="p-section" id="models">
-      <div class="p-wrap">
-        <div class="p-sec-head reveal">
-          <span class="p-sec-num">02 — MODEL CATALOG</span>
-          <h2>双旗舰 <span class="grad">模型目录</span></h2>
-          <p>选择品牌主代号或真实上游模型；对话与 Playground 都支持按模型切换。</p>
+    <!-- ================= API keys ================= -->
+    <section class="ds-view" id="view-keys" data-view-panel="keys" hidden>
+      <div class="ds-page-head">
+        <h1>API keys</h1>
+        <p class="ds-sub">创建、管理、轮换与吊销 Shenling Yue 品牌 API Key。明文 Key 只在创建或轮换时显示一次，服务端只保存 SHA-256 摘要。</p>
+      </div>
+
+      <article class="ds-card ds-card-pad ds-service-card">
+        <div class="ds-service-head">
+          <div class="ds-card-label">服务连接</div>
+          <button type="button" class="ds-link-btn" id="refresh-keys">刷新密钥列表</button>
         </div>
+        <div id="service-detail" class="svc-detail" aria-live="polite">正在检测…</div>
+        <div class="ds-service-form">
+          <label for="api-base" class="ds-sr-label">API 服务地址</label>
+          <input id="api-base" class="ds-input" type="url" placeholder="留空 = 同源 / http://127.0.0.1:8080" autocomplete="off">
+          <button id="api-base-save" class="ds-pill-black" type="button">连接</button>
+        </div>
+        <div id="status-note" class="ds-fine"></div>
+      </article>
+
+      <div class="ds-mini-stats" aria-label="API Key 平台统计">
+        <div class="ds-mini-stat"><span>Key 总数 / 启用</span><b id="stat-keys">—</b><small id="stat-keys-sub">等待统计</small></div>
+        <div class="ds-mini-stat"><span>累计请求</span><b id="stat-requests">—</b><small id="stat-requests-sub">含全部 Key</small></div>
+        <div class="ds-mini-stat"><span>累计 tokens</span><b id="stat-tokens">—</b><small id="stat-tokens-sub">用量按 Key 持久化</small></div>
+        <div class="ds-mini-stat"><span>今日请求 / tokens</span><b id="stat-today">—</b><small>按本机时间统计</small></div>
+      </div>
+
+      <article class="ds-card ds-card-pad">
+        <h2 class="ds-card-h2">创建 API Key</h2>
+        <p class="ds-sub-sm">给这把 Key 一个用途名称，例如「我的应用」「测试项目」。</p>
+        <form id="key-create-form" class="ds-form" autocomplete="off">
+          <div class="ds-field"><label for="key-name">Key 名称</label><input id="key-name" class="ds-input" type="text" maxlength="64" placeholder="例如：我的聊天应用" autocomplete="off"></div>
+          <div class="ds-form-grid">
+            <div class="ds-field"><label for="key-quota">Token 配额（可选）</label><input id="key-quota" class="ds-input" type="number" min="1000" max="1000000000" step="1000" placeholder="留空使用默认配额" autocomplete="off"></div>
+            <div class="ds-field"><label for="key-expiry">有效期</label><select id="key-expiry" class="ds-input"><option value="">永不过期</option><option value="7">7 天</option><option value="30">30 天</option><option value="90">90 天</option><option value="365">365 天</option></select></div>
+          </div>
+          <div class="ds-form-grid">
+            <div class="ds-field"><label for="key-desc">描述（可选）</label><input id="key-desc" class="ds-input" type="text" maxlength="160" placeholder="例如：官网内容助手 · 生产环境" autocomplete="off"></div>
+            <div class="ds-field"><label for="key-tags">标签 / 项目（可选，逗号分隔）</label><input id="key-tags" class="ds-input" type="text" maxlength="120" placeholder="production, content" autocomplete="off"></div>
+          </div>
+          <div class="ds-form-actions"><button id="key-create" class="ds-pill-black" type="submit">创建 Key</button><span class="ds-fine" id="create-note">明文 Key 只显示一次，请妥善保存。</span></div>
+        </form>
+        <div id="key-reveal" class="key-reveal" hidden>
+          <div class="key-reveal-head"><b>新 API Key 已创建</b><span>只显示这一次</span></div>
+          <code id="key-reveal-value"></code>
+          <div class="key-reveal-actions">
+            <button id="key-reveal-copy" class="ds-pill-black ds-pill-sm" type="button">复制 Key</button>
+            <button id="key-reveal-use" class="ds-btn-ghost ds-pill-sm" type="button">填入在线调试</button>
+          </div>
+          <p>请立即保存。离开或刷新页面后无法再次查看完整 Key。</p>
+        </div>
+      </article>
+
+      <article class="ds-card ds-card-pad" id="keys-panel">
+        <div class="ds-row-between"><div><h2 class="ds-card-h2">你的 API Keys</h2><p class="ds-sub-sm" id="keys-summary">尚无 Key</p></div><button id="refresh-keys-2" class="ds-btn-ghost ds-pill-sm" type="button">刷新</button></div>
+        <div id="keys-list" class="keys-list" aria-live="polite"></div>
+        <div id="key-usage-panel" class="p-usage-panel" hidden>
+          <div class="ds-row-between"><b id="key-usage-title">最近请求日志</b><button id="key-usage-close" class="ds-btn-ghost ds-pill-sm" type="button">收起</button></div>
+          <div id="key-usage-body" class="p-usage-body"></div>
+        </div>
+      </article>
+
+      <article class="ds-card ds-card-pad">
+        <h2 class="ds-card-h2">可用模型</h2>
+        <p class="ds-sub-sm">Xingyan V1.2 Pro（默认旗舰）与 Shenling Yue V1.2.3（上一代兼容别名），以及服务端目录中的真实上游模型。</p>
         <div class="p-model-grid" id="model-grid" aria-live="polite">
           <div class="p-model-card"><b>Xingyan V1.2 Pro</b><span>旗舰默认 · xingyan-v1.2-pro</span><small>读取模型目录中…</small></div>
           <div class="p-model-card"><b>Shenling Yue V1.2.3</b><span>上一代兼容 · shenling-yue-v1.2.3</span><small>读取模型目录中…</small></div>
         </div>
+      </article>
+    </section>
+
+    <!-- ================= 项目 ================= -->
+    <section class="ds-view" id="view-projects" data-view-panel="projects" hidden>
+      <div class="ds-page-head"><h1>项目</h1><p class="ds-sub">按 API Key 标签自动归集项目；筛选用量时可选择项目维度。</p></div>
+      <div id="projects-list" class="ds-projects"></div>
+    </section>
+
+    <!-- ================= 充值 ================= -->
+    <section class="ds-view" id="view-recharge" data-view-panel="recharge" hidden>
+      <div class="ds-page-head"><h1>充值</h1></div>
+      <div class="ds-tabs" role="tablist" aria-label="充值方式">
+        <button type="button" class="ds-tab active" id="rc-tab-online" role="tab" aria-selected="true">在线充值</button>
+        <button type="button" class="ds-tab" id="rc-tab-corp" role="tab" aria-selected="false">对公汇款</button>
+      </div>
+      <div id="rc-online">
+        <div class="ds-field-label">支付金额</div>
+        <div class="ds-amounts" id="rc-amounts" role="group" aria-label="支付金额">
+          <button type="button" class="ds-amount active" data-amount="10">¥10</button>
+          <button type="button" class="ds-amount" data-amount="20">¥20</button>
+          <button type="button" class="ds-amount" data-amount="50">¥50</button>
+          <button type="button" class="ds-amount" data-amount="100">¥100</button>
+          <button type="button" class="ds-amount" data-amount="300">¥300</button>
+          <button type="button" class="ds-amount" data-amount="500">¥500</button>
+          <button type="button" class="ds-amount ds-amount-custom" id="rc-custom-btn">自定义</button>
+          <button type="button" class="ds-link-btn" id="rc-price-link" data-view="pricing">查看价格</button>
+        </div>
+        <div class="ds-custom-wrap" id="rc-custom-wrap" hidden><label for="rc-custom" class="ds-sr-label">自定义金额</label><input id="rc-custom" class="ds-input" type="number" min="1" max="10000" step="1" placeholder="输入金额（元）"><button type="button" class="ds-btn-ghost ds-pill-sm" id="rc-custom-ok">确定</button></div>
+        <div class="ds-field-label">支付方式</div>
+        <div class="ds-pay-methods" role="radiogroup" aria-label="支付方式">
+          <button type="button" class="ds-pay-method active" data-method="alipay" role="radio" aria-checked="true"><span class="ds-pay-logo alipay">支</span><span><b>支付宝</b><small>ALIPAY</small></span></button>
+          <button type="button" class="ds-pay-method" data-method="wechat" role="radio" aria-checked="false"><span class="ds-pay-logo wechat">微</span><span><b>微信支付</b><small>WeChat Pay</small></span></button>
+        </div>
+        <button type="button" class="ds-pay-btn" id="rc-pay">去支付</button>
+        <p class="ds-account-line">金额将充入当前账户（本地演示账户 · 不产生真实扣费）</p>
+        <div class="ds-recharge-tips">
+          <b>提示</b>
+          <ol>
+            <li>充值金额仅用于调用 API 服务；网页版及 App 对话免费使用，无需充值。</li>
+            <li>本页为 1:1 简约界面演示，不接入真实支付渠道，不会产生任何扣费；真实购买请前往主应用「充值与会员」或联系管理员。</li>
+            <li>充值后可以前往账单页面查看用量记录与导出。</li>
+          </ol>
+        </div>
+      </div>
+      <div id="rc-corp" hidden>
+        <div class="ds-card ds-card-pad">
+          <h2 class="ds-card-h2">对公汇款（说明）</h2>
+          <p class="ds-sub-sm">对公汇款需要线下合同与财务确认，本演示平台不提供真实对公账户。如需企业合作，请联系 <a href="mailto:haoran.zhang530@gmail.com">haoran.zhang530@gmail.com</a>。</p>
+        </div>
       </div>
     </section>
 
-    <section class="p-section p-section-alt" id="quickstart">
-      <div class="p-wrap">
-        <div class="p-sec-head reveal">
-          <span class="p-sec-num">03 — QUICK START</span>
-          <h2>三步接入 <span class="grad">Shenling Yue</span></h2>
-          <p>拿到 API Key 后，复制下面任一语言的示例，把 Key 填到 Authorization 请求头即可。</p>
-        </div>
-        <div class="p-steps reveal">
-          <div class="p-step"><b>01</b><h3>创建 Key</h3><p>在上方控制台创建一把 <code>sk-sy-</code> 开头的 API Key，并妥善保存。</p></div>
-          <div class="p-step"><b>02</b><h3>请求接口</h3><p>向 <code>/v1/chat/completions</code> 发送 OpenAI 兼容 JSON，模型填写 <code>xingyan-v1.2-pro</code>。</p></div>
-          <div class="p-step"><b>03</b><h3>读取回复</h3><p>非流式读取 <code>choices[0].message.content</code>；流式设置 <code>stream: true</code> 读取 SSE。</p></div>
-        </div>
-        <div class="p-code-tabs reveal">
+    <!-- ================= 账单 ================= -->
+    <section class="ds-view" id="view-billing" data-view-panel="billing" hidden>
+      <div class="ds-page-head"><h1>账单</h1><p class="ds-sub">最近 API 请求明细与 usage 记录（最多展示 200 条本机日志）；金额为示例价估算。</p></div>
+      <div class="ds-row-between ds-bill-actions"><span class="ds-fine" id="bill-summary">尚未读取</span><span class="ds-spacer"></span><button type="button" class="ds-btn-ghost ds-pill-sm" id="bill-refresh">刷新</button><button type="button" class="ds-pill-black ds-pill-sm" id="bill-export">导出 CSV</button></div>
+      <div class="ds-card ds-card-pad ds-table-wrap" id="bill-body"><p class="ds-empty">正在读取账单…</p></div>
+    </section>
+
+    <!-- ================= 接口文档 ================= -->
+    <section class="ds-view" id="view-docs" data-view-panel="docs" hidden>
+      <div class="ds-page-head"><h1>接口文档</h1><p class="ds-sub">OpenAI 兼容 Chat Completions；Base URL <code data-api-base-label>/v1</code>；认证 <code>Authorization: Bearer sk-sy-…</code>。</p></div>
+
+      <article class="ds-card ds-card-pad">
+        <h2 class="ds-card-h2">快速开始</h2>
+        <div class="p-code-tabs">
           <div class="p-tabs" role="tablist" aria-label="示例语言">
             <button type="button" class="p-tab active" data-code-tab="curl" role="tab" aria-selected="true">cURL</button>
             <button type="button" class="p-tab" data-code-tab="python" role="tab" aria-selected="false">Python</button>
             <button type="button" class="p-tab" data-code-tab="js" role="tab" aria-selected="false">JavaScript</button>
           </div>
-          <div class="p-tab-pane" data-code-pane="curl"><div class="p-code-top"><span>cURL</span><button class="copy-code" type="button" data-copy="quick-curl">复制</button></div><pre class="p-code" id="quick-curl" tabindex="0"></pre></div>
-          <div class="p-tab-pane" data-code-pane="python" hidden><div class="p-code-top"><span>Python · requests</span><button class="copy-code" type="button" data-copy="quick-python">复制</button></div><pre class="p-code" id="quick-python" tabindex="0"></pre></div>
-          <div class="p-tab-pane" data-code-pane="js" hidden><div class="p-code-top"><span>JavaScript · fetch</span><button class="copy-code" type="button" data-copy="quick-js">复制</button></div><pre class="p-code" id="quick-js" tabindex="0"></pre></div>
+          <div class="p-tab-pane" data-code-pane="curl"><div class="p-code-top"><span>cURL</span><button class="copy-code ds-btn-ghost ds-pill-sm" type="button" data-copy="quick-curl">复制</button></div><pre class="p-code" id="quick-curl" tabindex="0"></pre></div>
+          <div class="p-tab-pane" data-code-pane="python" hidden><div class="p-code-top"><span>Python · requests</span><button class="copy-code ds-btn-ghost ds-pill-sm" type="button" data-copy="quick-python">复制</button></div><pre class="p-code" id="quick-python" tabindex="0"></pre></div>
+          <div class="p-tab-pane" data-code-pane="js" hidden><div class="p-code-top"><span>JavaScript · fetch</span><button class="copy-code ds-btn-ghost ds-pill-sm" type="button" data-copy="quick-js">复制</button></div><pre class="p-code" id="quick-js" tabindex="0"></pre></div>
+          <pre class="p-code ds-sr-only" id="code-curl" aria-hidden="true"></pre>
         </div>
-      </div>
-    </section>
+      </article>
 
-    <section class="p-section" id="docs">
-      <div class="p-wrap">
-        <div class="p-sec-head reveal">
-          <span class="p-sec-num">04 — API REFERENCE</span>
-          <h2>开放接口 <span class="grad">一览</span></h2>
-          <p>协议兼容 OpenAI Chat Completions；请求、响应与错误码均为可直接对接的 JSON。</p>
-        </div>
-        <div class="p-endpoints reveal">
-          <article class="p-endpoint"><span class="verb post">POST</span><code>/v1/chat/completions</code><p>对话补全。支持 messages、model、temperature、max_tokens 与 stream。</p></article>
-          <article class="p-endpoint"><span class="verb get">GET</span><code>/v1/models</code><p>返回当前可用的 Shenling Yue 模型。</p></article>
-          <article class="p-endpoint"><span class="verb get">GET</span><code>/api/keys</code><p>查看 API Key 元数据与用量（管理接口，不返回明文 Key）。</p></article>
-          <article class="p-endpoint"><span class="verb post">POST</span><code>/api/keys</code><p>创建 API Key；明文只响应一次。</p></article>
-          <article class="p-endpoint"><span class="verb del">DELETE</span><code>/api/keys/{id}</code><p>吊销 API Key；吊销后立即无法再调用 /v1 接口。</p></article>
-          <article class="p-endpoint"><span class="verb get">GET</span><code>/api/platform/config</code><p>查看平台服务状态、模型、限流与配额信息。</p></article>
-          <article class="p-endpoint"><span class="verb get">GET</span><code>/api/platform/stats</code><p>平台聚合统计：Key 数、请求、tokens、今日用量与模型分布。</p></article>
-          <article class="p-endpoint"><span class="verb get">GET</span><code>/api/platform/health</code><p>平台健康检查：上游配置、模型列表、限流与统计。</p></article>
-          <article class="p-endpoint"><span class="verb get">GET</span><code>/api/keys/{id}</code><p>单把 Key 详情与最近请求日志。</p></article>
-          <article class="p-endpoint"><span class="verb patch">PATCH</span><code>/api/keys/{id}</code><p>编辑名称、描述、标签、配额、有效期与启用状态。</p></article>
-          <article class="p-endpoint"><span class="verb post">POST</span><code>/api/keys/{id}/rotate</code><p>轮换 secret：旧 Key 立即失效，新明文只返回一次。</p></article>
-          <article class="p-endpoint"><span class="verb get">GET</span><code>/api/keys/{id}/usage</code><p>查看单把 Key 最近 200 条请求日志。</p></article>
-          <article class="p-endpoint"><span class="verb post">POST</span><code>/api/keys/{id}/reset-usage</code><p>重置单把 Key 的请求数、token 用量与日志。</p></article>
-          <article class="p-endpoint"><span class="verb get">GET</span><code>/v1/usage</code><p>使用 API Key 自助查询本人用量与最近日志。</p></article>
-        </div>
-
-        <div class="p-doc-grid reveal">
-          <article class="p-panel">
-            <h3>对话请求体</h3>
-            <div class="p-table-wrap"><table class="p-table">
-              <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
-              <tbody>
-                <tr><td><code>model</code></td><td>string</td><td>可选 <code>xingyan-v1.2-pro</code>、<code>shenling-yue-v1.2.3</code> 或当前 <code>/api/chat/config</code> 列出的真实上游模型。</td></tr>
-                <tr><td><code>messages</code></td><td>array</td><td>OpenAI 格式消息，role 支持 system / user / assistant，只支持文本内容。</td></tr>
-                <tr><td><code>temperature</code></td><td>number</td><td>0–2，默认 0.9。</td></tr>
-                <tr><td><code>max_tokens</code></td><td>integer</td><td>1–4096，默认 1024。</td></tr>
-                <tr><td><code>stream</code></td><td>boolean</td><td>true 时以 <code>text/event-stream</code> 返回 SSE 分片。</td></tr>
-              </tbody>
-            </table></div>
-          </article>
-          <article class="p-panel">
-            <h3>响应与错误码</h3>
-            <div class="p-table-wrap"><table class="p-table">
-              <thead><tr><th>状态</th><th>code</th><th>说明</th></tr></thead>
-              <tbody>
-                <tr><td>200</td><td>—</td><td>成功；返回 chat.completion 或 SSE chunk。</td></tr>
-                <tr><td>400</td><td><code>invalid_request_error</code></td><td>请求体、messages、model 等校验失败。</td></tr>
-                <tr><td>401</td><td><code>invalid_api_key</code> / <code>key_disabled</code> / <code>key_expired</code></td><td>缺少、无效、已吊销、停用或过期的 API Key。</td></tr>
-                <tr><td>404</td><td><code>model_not_found</code></td><td>模型 ID 不存在。</td></tr>
-                <tr><td>413</td><td><code>context_too_large</code></td><td>上下文或单条消息超出单次上限。</td></tr>
-                <tr><td>429</td><td><code>rate_limit_exceeded</code> / <code>quota_exceeded</code></td><td>请求限流或 Key 的 token 配额用尽。</td></tr>
-                <tr><td>502 / 504</td><td><code>upstream_*</code></td><td>上游模型服务异常或超时。</td></tr>
-              </tbody>
-            </table></div>
-          </article>
-        </div>
-
-        <div class="p-callout reveal">
-          <span class="p-callout-ico">✦</span>
+      <article class="ds-card ds-card-pad" id="playground">
+        <h2 class="ds-card-h2">在线调试 Playground</h2>
+        <p class="ds-sub-sm">使用你创建的 API Key 调一次真实接口，结果与正式应用走同一条 <code>/v1/chat/completions</code> 链路。</p>
+        <div class="ds-play-grid">
           <div>
-            <b>关于模型与上游</b>
-            <p><b>Xingyan V1.2 Pro</b> 是 Shenling Yue 的多模态智能聊天模型主代号。API 平台的对话推理由服务器上 <code>server.py</code> 配置的 <b>DeepSeek 真实大模型</b>提供（可通过 <code>SY_LLM_*</code> 环境变量配置）；Shenling Yue 品牌 API Key 只访问本平台接口，<b>上游密钥不会发送给客户端</b>。内部主字典收集总计登记为 <b>888888888兆亿余字</b>（本机核心可运行词表 88,888 槽位）；“极慢”来自<b>思考时间太长</b>——思考越长，品质与结果越好。星玥训练场中的 Tiny LM（约 35 万参数）与多模态 Omni-Lite 是同一模型体系下可运行、可复现的自研教学组件，见主应用 <code>#/lab</code>；API 也继续接受上一代别名 <code>shenling-yue-v1.2.3</code>。两个品牌模型都已完成本地缩比 TinyLM 的真实全参数 SFT 微调（Xingyan V1.2 Pro 星曜 XL 1,412,096 参数 / Shenling Yue V1.2.3 星玥 full 346,624 参数），实测留出损失分别从 4.802→3.090 与 4.807→2.805，报告见 <code>training/out/dual-model-finetune.json</code>；这不是上游巨型模型权重。</p>
+            <div class="ds-field"><label for="pg-key">API Key</label><input id="pg-key" class="ds-input" type="password" placeholder="sk-sy-…（创建后会自动填入）" autocomplete="off" spellcheck="false"></div>
+            <div class="ds-form-grid">
+              <div class="ds-field"><label for="pg-model">模型</label><select id="pg-model" class="ds-input"><option value="xingyan-v1.2-pro">xingyan-v1.2-pro</option></select></div>
+              <div class="ds-field"><label for="pg-temperature">温度 <span id="pg-temp-val">0.90</span></label><input id="pg-temperature" type="range" min="0" max="1.5" step="0.05" value="0.9"></div>
+            </div>
+            <div class="ds-field"><label for="pg-prompt">你的消息</label><textarea id="pg-prompt" class="ds-input ds-textarea" rows="5">用两句温柔的话，回应一个刚度过漫长一天的人。</textarea></div>
+            <div class="ds-play-actions"><label class="ds-check"><input id="pg-stream" type="checkbox" checked> 使用 SSE 流式输出</label><button id="playground-send" class="ds-pill-black" type="button">发送请求</button></div>
+          </div>
+          <div class="ds-output-panel">
+            <div class="ds-row-between"><b>返回结果</b><span class="ds-fine" id="pg-meta">等待请求</span></div>
+            <pre id="playground-output" class="p-output" tabindex="0" aria-live="polite">在上方填入 API Key 后，这里会显示 Shenling Yue 的回复。</pre>
           </div>
         </div>
-      </div>
+      </article>
+
+      <article class="ds-card ds-card-pad">
+        <h2 class="ds-card-h2">接口一览</h2>
+        <div class="p-endpoints">
+          <div class="p-endpoint"><span class="verb post">POST</span><code>/v1/chat/completions</code><p>对话补全，支持 messages / model / temperature / max_tokens / stream。</p></div>
+          <div class="p-endpoint"><span class="verb get">GET</span><code>/v1/models</code><p>返回可用模型目录。</p></div>
+          <div class="p-endpoint"><span class="verb get">GET</span><code>/v1/usage</code><p>使用 API Key 查询本人用量与最近日志。</p></div>
+          <div class="p-endpoint"><span class="verb get">GET</span><code>/api/keys</code><p>管理接口：列出 API Key 元数据与用量（不返回明文）。</p></div>
+          <div class="p-endpoint"><span class="verb post">POST</span><code>/api/keys</code><p>创建 API Key；明文只响应一次。</p></div>
+          <div class="p-endpoint"><span class="verb patch">PATCH</span><code>/api/keys/{id}</code><p>编辑名称、描述、标签、配额、有效期与启用状态。</p></div>
+          <div class="p-endpoint"><span class="verb del">DELETE</span><code>/api/keys/{id}</code><p>吊销 API Key，立即失效且不可恢复。</p></div>
+          <div class="p-endpoint"><span class="verb post">POST</span><code>/api/keys/{id}/rotate</code><p>轮换 secret，旧 Key 立即失效。</p></div>
+          <div class="p-endpoint"><span class="verb get">GET</span><code>/api/keys/{id}/usage</code><p>单把 Key 最近请求日志。</p></div>
+          <div class="p-endpoint"><span class="verb post">POST</span><code>/api/keys/{id}/reset-usage</code><p>重置单把 Key 的请求数、token 与日志。</p></div>
+          <div class="p-endpoint"><span class="verb get">GET</span><code>/api/platform/config</code><p>平台状态、模型目录、限流与配额。</p></div>
+          <div class="p-endpoint"><span class="verb get">GET</span><code>/api/platform/stats</code><p>平台聚合统计。</p></div>
+          <div class="p-endpoint"><span class="verb get">GET</span><code>/api/platform/usage</code><p>按天 / 按模型 / 按 Key 的用量聚合（平台用量信息页使用）。</p></div>
+          <div class="p-endpoint"><span class="verb get">GET</span><code>/api/platform/health</code><p>平台健康检查。</p></div>
+        </div>
+      </article>
+
+      <article class="ds-card ds-card-pad">
+        <h2 class="ds-card-h2">请求参数与错误码</h2>
+        <div class="ds-table-wrap">
+          <table class="ds-table">
+            <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><code>model</code></td><td>string</td><td><code>xingyan-v1.2-pro</code>（默认）、<code>shenling-yue-v1.2.3</code> 或目录中的真实上游模型。</td></tr>
+              <tr><td><code>messages</code></td><td>array</td><td>OpenAI 格式消息，role 支持 system / user / assistant。</td></tr>
+              <tr><td><code>temperature</code></td><td>number</td><td>0–2，默认 0.9。</td></tr>
+              <tr><td><code>max_tokens</code></td><td>integer</td><td>1–4096，默认 1024。</td></tr>
+              <tr><td><code>stream</code></td><td>boolean</td><td>true 时返回 SSE 分片。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="ds-table-wrap">
+          <table class="ds-table">
+            <thead><tr><th>状态</th><th>code</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>400</td><td>invalid_request_error</td><td>请求体、messages、model 等校验失败。</td></tr>
+              <tr><td>401</td><td>invalid_api_key / key_disabled / key_expired / key_revoked</td><td>API Key 无效、停用、过期或已吊销。</td></tr>
+              <tr><td>404</td><td>model_not_found</td><td>模型 ID 不存在。</td></tr>
+              <tr><td>429</td><td>rate_limit_exceeded / quota_exceeded</td><td>触发限流或 token 配额用尽。</td></tr>
+              <tr><td>502/504</td><td>upstream_*</td><td>上游模型服务异常或超时。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="ds-footnote">Xingyan V1.2 Pro 的 888,888,888 兆亿参数与 888888888 兆亿余字主字典为名义发布规格、未实例化；API 对话由服务端配置的真实上游 DeepSeek 提供，上游密钥不会下发客户端。Shenling Yue V1.2.3 为上一代兼容别名。</p>
+      </article>
     </section>
 
-    <section class="p-section p-section-alt" id="playground">
-      <div class="p-wrap">
-        <div class="p-sec-head reveal">
-          <span class="p-sec-num">05 — PLAYGROUND</span>
-          <h2>在线 <span class="grad">Playground</span></h2>
-          <p>直接使用你创建的 API Key 调一次完整接口，结果与真实应用走同一条 /v1/chat/completions 链路。</p>
-        </div>
-        <div class="p-play-grid reveal">
-          <article class="p-panel">
-            <label for="pg-key">API Key</label>
-            <input id="pg-key" class="p-input" type="password" placeholder="sk-sy-…（创建后会自动填入）" autocomplete="off" spellcheck="false">
-            <div class="p-form-row">
-              <div><label for="pg-model">模型</label><select id="pg-model" class="p-input"><option value="xingyan-v1.2-pro">xingyan-v1.2-pro</option></select></div>
-              <div><label for="pg-temperature">温度 <span id="pg-temp-val">0.90</span></label><input id="pg-temperature" type="range" min="0" max="1.5" step="0.05" value="0.9"></div>
-            </div>
-            <label for="pg-prompt">你的消息</label>
-            <textarea id="pg-prompt" class="p-input p-textarea" rows="6" placeholder="例如：用两句温柔的话，回应一个刚度过漫长一天的人。">用两句温柔的话，回应一个刚度过漫长一天的人。</textarea>
-            <div class="p-play-actions">
-              <label class="p-check"><input id="pg-stream" type="checkbox" checked> 使用 SSE 流式输出</label>
-              <button id="playground-send" class="pbtn pbtn-gold" type="button">发送请求</button>
-            </div>
-          </article>
-          <article class="p-panel p-output-panel">
-            <div class="p-panel-head"><div><h3>返回结果</h3><p id="pg-meta">等待请求</p></div><span class="p-ico">✦</span></div>
-            <pre id="playground-output" class="p-output" tabindex="0" aria-live="polite">在上方填入 API Key 后，这里会显示 Shenling Yue 的回复。</pre>
-          </article>
-        </div>
-      </div>
+    <!-- ================= 帮助与反馈 ================= -->
+    <section class="ds-view" id="view-help" data-view-panel="help" hidden>
+      <div class="ds-page-head"><h1>帮助与反馈</h1><p class="ds-sub">常见问题、反馈方式与平台更新记录。</p></div>
+      <article class="ds-card ds-card-pad">
+        <h2 class="ds-card-h2">常见问题</h2>
+        <details class="ds-faq"><summary>为什么用量信息是空的？</summary><p>用量来自通过本平台 API Key 调用的真实请求；尚无调用或尚未创建 Key 时显示为 0。请先在「API keys」创建 Key，并用在线调试或自己的应用调用一次。</p></details>
+        <details class="ds-faq"><summary>消费金额是真实账单吗？</summary><p>不是。页面金额按示例单价估算，仅用于用量展示；真实计费以服务端上游模型账单为准。</p></details>
+        <details class="ds-faq"><summary>充值会真实扣费吗？</summary><p>本平台充值页为简约界面与流程演示，不接入真实支付渠道、不产生扣费。真实购买请前往主应用「充值与会员」（如服务端配置 Stripe）或联系管理员。</p></details>
+        <details class="ds-faq"><summary>API Key 明文忘记保存怎么办？</summary><p>服务端只保存 SHA-256 摘要，无法找回明文；请在「API keys」中轮换（旧 Key 立即失效）或创建新的 Key。</p></details>
+        <p class="ds-feedback">需要反馈或企业合作？<a href="mailto:haoran.zhang530@gmail.com">haoran.zhang530@gmail.com</a> · <a href="index.html">返回 Shenling Yue 主站</a></p>
+      </article>
+      <article class="ds-card ds-card-pad" id="upgrades">
+        <details class="ds-faq">
+          <summary>API Platform 2.0 · 近 <b>36 项</b> 重榜升华记录</summary>
+          <ol class="p-upgrade-list">
+            <li>平台版本升级到 <b>API Platform 2.0.0</b>，页面与接口统一平台版本标识</li>
+            <li>API Key 支持用途<b>描述</b>与<b>标签</b></li>
+            <li>创建 Key 支持自定义<b>有效期</b>（7/30/90/365 天或永不过期）</li>
+            <li>API Key 支持<b>重命名</b>与描述修改</li>
+            <li>API Key 支持<b>停用/启用</b>切换</li>
+            <li>API Key 支持<b>轮换 secret</b>，旧 Key 立即失效</li>
+            <li>过期 Key 自动拒绝调用，返回 <code>key_expired</code></li>
+            <li>停用 Key 返回明确 <code>key_disabled</code></li>
+            <li>支持的 Key 可编辑<b>自定义 token 配额</b></li>
+            <li>支持单把 Key<b>用量重置</b>（计数与日志）</li>
+            <li>新增单把 Key 详情端点 <code>GET /api/keys/{id}</code></li>
+            <li>新增最近 <b>200 条</b>请求日志（时间、模型、token、耗时、状态）</li>
+            <li>请求日志记录 prompt/completion token 拆分</li>
+            <li>新增平台聚合统计 <code>/api/platform/stats</code></li>
+            <li>新增平台健康检查 <code>/api/platform/health</code></li>
+            <li>新增自助用量查询 <code>GET /v1/usage</code></li>
+            <li>所有 API 响应增加 <b>X-Request-Id</b> 请求 ID 与响应体 <code>request_id</code></li>
+            <li>API 响应增加 <b>X-RateLimit-Limit / Remaining / Reset</b></li>
+            <li>API 令牌校验更细：吊销、停用、过期分类错误</li>
+            <li>API 模型校验支持 <code>/api/chat/config</code> 目录中的真实上游模型</li>
+            <li><code>GET /v1/models/{id}</code> 支持真实上游模型与描述</li>
+            <li><code>/api/platform/config</code> 返回 <code>chatModels</code>、<code>realByDefault</code> 与 <code>upgradePoints</code></li>
+            <li>Playground 模型下拉自动读取服务端模型目录</li>
+            <li>Playground 可选择 DeepSeek Chat / DeepSeek Reasoner 等上游模型</li>
+            <li>密钥控制台内新增<b>统计卡片</b>：Key 数、请求、tokens、今日用量</li>
+            <li>密钥行新增状态徽标：启用 / 停用 / 过期 / 已吊销</li>
+            <li>密钥行新增操作：编辑、启停、轮换、用量、重置、吊销</li>
+            <li>用量面板展示单把 Key 的最近请求日志</li>
+            <li>新 Key 创建后仍只显示一次明文并自动填入 Playground</li>
+            <li>模型目录区展示 Xingyan V1.2 Pro 与 Shenling Yue V1.2.3 及上游映射</li>
+            <li>接口文档新增 Key 生命周期、统计、健康检查、/v1/usage 端点</li>
+            <li>错误码文档新增 key_disabled / key_expired</li>
+            <li>快速开始与 Playground 支持品牌别名及真实上游模型</li>
+            <li>平台页面移动端、空状态、ARIA 与键盘焦点细节升级</li>
+            <li>平台级自动化测试覆盖密钥生命周期与统计接口</li>
+            <li>全量回归与线上发布同步：应用、官网、APK 与离线包</li>
+          </ol>
+        </details>
+      </article>
     </section>
-    <section class="p-section" id="upgrades">
-      <div class="p-wrap">
-        <div class="p-sec-head reveal">
-          <span class="p-sec-num">06 — PLATFORM 2.0</span>
-          <h2>近 <span class="grad">36 项</span> 重榜升华</h2>
-          <p>从 Key 生命周期、用量可观测到模型目录与 Playground，把开放平台做得更像一个真正能用的开发者平台。</p>
+
+    <!-- ================= 产品定价 ================= -->
+    <section class="ds-view" id="view-pricing" data-view-panel="pricing" hidden>
+      <div class="ds-page-head"><h1>产品定价</h1><p class="ds-sub">以下为平台用量展示与估算口径，真实计费以服务端上游账单为准。</p></div>
+      <article class="ds-card ds-card-pad">
+        <div class="ds-table-wrap">
+          <table class="ds-table">
+            <thead><tr><th>模型</th><th>说明</th><th>示例估算价</th></tr></thead>
+            <tbody>
+              <tr><td><b>Xingyan V1.2 Pro</b></td><td>默认旗舰 · OpenAI 兼容 · 真实上游 DeepSeek</td><td>¥2.00 / 百万 tokens（示例）</td></tr>
+              <tr><td><b>Shenling Yue V1.2.3</b></td><td>上一代兼容别名 · 同一真实上游</td><td>¥2.00 / 百万 tokens（示例）</td></tr>
+              <tr><td><b>DeepSeek Chat / Reasoner</b></td><td>服务端目录中的真实上游模型</td><td>按服务端上游账单</td></tr>
+            </tbody>
+          </table>
         </div>
-        <ol class="p-upgrade-list">
-          <li>平台版本升级到 <b>API Platform 2.0.0</b>，首页/页脚统一平台版本标识</li>
-          <li>API Key 支持用途<b>描述</b>与<b>标签</b></li>
-          <li>创建 Key 支持自定义<b>有效期</b>（7/30/90/365 天或永不过期）</li>
-          <li>API Key 支持<b>重命名</b>与描述修改</li>
-          <li>API Key 支持<b>停用/启用</b>切换</li>
-          <li>API Key 支持<b>轮换 secret</b>，旧 Key 立即失效</li>
-          <li>过期 Key 自动拒绝调用，返回 <code>key_expired</code></li>
-          <li>停用 Key 返回明确 <code>key_disabled</code></li>
-          <li>支持的 Key 可编辑<b>自定义 token 配额</b></li>
-          <li>支持单把 Key<b>用量重置</b>（计数与日志）</li>
-          <li>新增单把 Key 详情端点 <code>GET /api/keys/{id}</code></li>
-          <li>新增最近 <b>200 条</b>请求日志（时间、模型、token、耗时、状态）</li>
-          <li>请求日志记录 prompt/completion token 拆分</li>
-          <li>新增平台聚合统计 <code>/api/platform/stats</code></li>
-          <li>新增平台健康检查 <code>/api/platform/health</code></li>
-          <li>新增自助用量查询 <code>GET /v1/usage</code></li>
-          <li>所有 API 响应增加 <b>X-Request-Id</b> 请求 ID 与响应体 <code>request_id</code></li>
-          <li>API 响应增加 <b>X-RateLimit-Limit / Remaining / Reset</b></li>
-          <li>API 令牌校验更细：吊销、停用、过期分类错误</li>
-          <li>API 模型校验支持 <code>/api/chat/config</code> 目录中的真实上游模型</li>
-          <li><code>GET /v1/models/{id}</code> 支持真实上游模型与描述</li>
-          <li><code>/api/platform/config</code> 返回 <code>chatModels</code>、<code>realByDefault</code> 与 <code>upgradePoints</code></li>
-          <li>Playground 模型下拉自动读取服务端模型目录</li>
-          <li>Playground 可选择 DeepSeek Chat / DeepSeek Reasoner 等上游模型</li>
-          <li>密钥控制台内新增<b>统计卡片</b>：Key 数、请求、tokens、今日用量</li>
-          <li>密钥行新增状态徽标：启用 / 停用 / 过期 / 已吊销</li>
-          <li>密钥行新增操作：编辑、启停、轮换、用量、重置、吊销</li>
-          <li>用量面板展示单把 Key 的最近请求日志</li>
-          <li>新 Key 创建后仍只显示一次明文并自动填入 Playground</li>
-          <li>模型目录区展示 Xingyan V1.2 Pro 与 Shenling Yue V1.2.3 及上游映射</li>
-          <li>接口文档新增 Key 生命周期、统计、健康检查、/v1/usage 端点</li>
-          <li>错误码文档新增 key_disabled / key_expired</li>
-          <li>快速开始与 Playground 支持品牌别名及真实上游模型</li>
-          <li>平台页面移动端、空状态、ARIA 与键盘焦点细节升级</li>
-          <li>平台级自动化测试覆盖密钥生命周期与统计接口</li>
-          <li>全量回归与线上发布同步：应用、官网、APK 与离线包</li>
-        </ol>
-      </div>
+        <p class="ds-footnote">示例价仅用于「用量信息」中的消费金额估算（<code>SY_API_PRICE_PER_M</code> 可配置）；不代表 DeepSeek 官方定价，也不产生真实账单。</p>
+      </article>
     </section>
+
+    <footer class="ds-footer">Shenling Yue 开放平台 · API Platform 2.0 · <span data-app-version>v1.3.1</span></footer>
   </main>
 
-  <footer class="p-footer">
-    <div class="p-wrap p-foot-in">
-      <div><b>Shenling Yue API Platform</b><p>Xingyan V1.2 Pro · 多模态智能聊天模型开放服务</p></div>
-      <div class="p-foot-links"><a href="index.html">主官网</a><a href="xingyan.html">Xingyan 模型</a><a href="#docs">接口文档</a><a href="#console">密钥控制台</a></div>
-      <span class="p-foot-note">本地开放服务 / 平台版本 <b>v2.0.0</b> · 应用 <span data-app-version>v1.2.1</span></span>
-    </div>
-  </footer>
-
+  <div id="ds-modal-root"></div>
   <div id="toast" class="p-toast" role="status" aria-live="polite"></div>
   <script src="js/platform.js"></script>
 </body>
