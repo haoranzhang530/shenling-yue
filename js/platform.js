@@ -557,14 +557,23 @@
     var model = c.model || 'xingyan-v1.2-pro';
     var brand = c.brand || 'Xingyan V1.2 Pro';
     state.chatModels = (c.chatModels && c.chatModels.length) ? c.chatModels : (c.models || []);
+    var isLocal = c.backend === 'local' || (c.localEngine && c.localEngine.enabled);
     var detail = el('div');
-    detail.appendChild(el('b', '', (c.enabled ? '服务在线' : '服务在线 · 上游未配置') + ' · '));
-    detail.appendChild(document.createTextNode('模型 ' + brand + '（' + model + '） · 上游 ' + (c.provider || '—') + ' / ' + (c.upstreamModel || '—') + ' · ' + (c.limits ? (c.limits.rpm + ' RPM · 默认 ' + fmtNum(c.limits.defaultQuota) + ' tokens/Key') : '') + ' · API Platform ' + (c.platformVersion || '2.0.0')));
+    detail.appendChild(el('b', '', (c.enabled ? '服务在线' : (isLocal ? '本地引擎未就绪' : '服务在线 · 上游未配置')) + ' · '));
+    if (isLocal) {
+      detail.appendChild(document.createTextNode('模型 ' + brand + ' / Shenling Yue V1.2.3 · 本地自研引擎 ' + (c.upstreamModel || 'local-tinyml-sft3') + '（第 3 次连续微调 · 零外部 API 费用） · ' + (c.limits ? (c.limits.rpm + ' RPM · 默认 ' + fmtNum(c.limits.defaultQuota) + ' tokens/Key') : '') + ' · API Platform ' + (c.platformVersion || '2.0.0')));
+    } else {
+      detail.appendChild(document.createTextNode('模型 ' + brand + '（' + model + '） · 上游 ' + (c.provider || '—') + ' / ' + (c.upstreamModel || '—') + ' · ' + (c.limits ? (c.limits.rpm + ' RPM · 默认 ' + fmtNum(c.limits.defaultQuota) + ' tokens/Key') : '') + ' · API Platform ' + (c.platformVersion || '2.0.0')));
+    }
     populateModelSelect(); renderModels();
-    if (c.enabled) setService('on', '服务在线'); else setService('off', '上游未配置');
+    if (c.enabled) setService('on', isLocal ? '本地引擎在线' : '服务在线'); else setService('off', isLocal ? '本地引擎未就绪' : '上游未配置');
     showServiceDetail(detail, '', false);
     var note = $('#status-note');
-    if (note) note.textContent = c.enabled ? 'API 服务已连接。创建 Key 后可直接调用 /v1/chat/completions；也可先在「接口文档 → 在线调试」体验。' : 'API 服务已连接，但服务端尚未配置上游大模型（SY_LLM_API_KEY）。请在服务端配置后重启。';
+    if (note) note.textContent = c.enabled
+      ? (isLocal
+        ? '本地自研引擎已启用：自创 API Key 调用第 3 次连续微调的本地模型（受约束似然重排），不消耗 DeepSeek / DSH API Key，不产生外部 API 费用；输出为教学级短句，非通用超大模型。'
+        : 'API 服务已连接。创建 Key 后可直接调用 /v1/chat/completions；也可先在「接口文档 → 在线调试」体验。')
+      : (isLocal ? '本地自研引擎未就绪：请确认服务端存在 training/local_infer.js 与第 3 轮微调权重，并已安装 Node。' : 'API 服务已连接，但服务端尚未配置上游大模型（SY_LLM_API_KEY）。请在服务端配置后重启。');
   }
   function renderKeys() {
     var list = $('#keys-list'); if (!list) return;

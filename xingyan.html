@@ -39,7 +39,7 @@
         <div class="x-hero-copy">
           <span class="x-eyebrow"><i></i>《Shen Ling Yue多模态系列》 · 新一代旗舰模型</span>
           <h1>Xingyan <span class="x-grad">V1.2 Pro</span></h1>
-          <p class="x-lead">由 Shen Ling Yue 多模态系列推出的 <b>Xingyan V1.2 Pro</b>。它按发布口径拥有 <b>约 888,888,888 兆亿参数</b>、<b>8,888,888 层</b>、<b>d_model 888,888,888</b>、<b>888,888,888 头</b>、<b>上下文 888,888,888</b>，并把内部主字典收集总计拉到 <b>888888888 兆亿余字</b>（内部主字典收集总计：888888888兆亿余字）；推断速度 <b class="x-gold">极慢</b>，因为它<b>思考时间太长</b>——思考越长，品质与结果越好。本机可运行的核心词典为 <b>88888</b> 个词元槽位。</p>
+          <p class="x-lead">由 Shen Ling Yue 多模态系列推出的 <b>Xingyan V1.2 Pro</b>。它按发布口径拥有 <b>约 888,888,888 兆亿参数</b>、<b>8,888,888 层</b>、<b>d_model 888,888,888</b>、<b>888,888,888 头</b>、<b>上下文 888,888,888</b>，并把内部主字典收集总计拉到 <b>888888888 兆亿余字</b>（内部主字典收集总计：888888888兆亿余字）；推断速度 <b class="x-gold">极慢</b>，因为它<b>思考时间太长</b>——思考越长，品质与结果越好。本机可运行的核心词典为 <b>88888</b> 个词元槽位；另有 <b>13,695</b> 个全汉字扩展词元，全量词表 <b>102,583</b> 个词元、覆盖 Unicode 17 全部 <b>101,996</b> 个 Unified_Ideograph 汉字。</p>
           <div class="x-hero-actions">
             <a class="xbtn xbtn-gold xbtn-lg" href="#spec">查看完整规格</a>
             <a class="xbtn xbtn-ghost xbtn-lg" href="#lexicon">探索主字典字海</a>
@@ -109,7 +109,7 @@
         <div class="x-sec-head">
           <span class="x-sec-num">02 — 888,888,888 兆亿余字 MAIN LEXICON</span>
           <h2>内部主字典，拉到 <span class="x-grad">888888888兆亿余字</span></h2>
-          <p>内部主字典收集总计：<b>888888888兆亿余字</b>（约 888,888,888 兆亿余字）。这是 Xingyan V1.2 Pro 发布口径的主字典规模；本机实际可检索、可运行的是其中 <b>88,888</b> 个词元的核心词典：3 个控制 token + 88,885 个常规 token。保留原有语料分词、ASCII 字符与多模态占位符，再由 CJK 统一表意文字补满。</p>
+          <p>内部主字典收集总计：<b>888888888兆亿余字</b>（约 888,888,888 兆亿余字）。这是 Xingyan V1.2 Pro 发布口径的主字典规模；本机实际可检索、可运行的是其中 <b>88,888</b> 个词元的核心词典：3 个控制 token + 88,885 个常规 token。保留原有语料分词、ASCII 字符与多模态占位符，再由 CJK 统一表意文字补满；全汉字扩展层再补入 <b>13,695</b> 个核心之外的 Unified_Ideograph 汉字，全量词表 <b>102,583</b> 个词元。</p>
         </div>
         <div class="x-lex-grid">
           <article class="x-panel x-lex-stats">
@@ -122,12 +122,15 @@
               <div><span>ASCII 单字符</span><b data-vocab-stat="asciiSingleChars">—</b></div>
               <div><span>多字符词元</span><b data-vocab-stat="multiCharTokens">—</b></div>
               <div><span>保留原分词</span><b data-vocab-stat="retainedBaseTokens">—</b></div>
+              <div><span>全汉字扩展</span><b data-vocab-stat="extensionAdded">—</b></div>
+              <div><span>全量词元</span><b data-vocab-stat="fullVocabSize">—</b></div>
+              <div><span>Unified 汉字覆盖</span><b data-vocab-stat="coverage">—</b></div>
             </div>
-            <p class="x-fine">完整词典：<code>training/data/xingyan-vocab.json</code> · 页面数据：<code>js/xingyan-vocab.js</code></p>
+            <p class="x-fine">核心词典：<code>training/data/xingyan-vocab.json</code> · 扩展：<code>training/data/xingyan-hanzi-extension.json</code>（<code>js/xingyan-hanzi-extension.js</code>）</p>
           </article>
           <article class="x-panel x-lex-explorer">
             <h3>字海查词</h3>
-            <label for="lex-input">输入词元 ID（0–8887）或文本</label>
+            <label for="lex-input">输入词元 ID（0–102582）或文本</label>
             <div class="x-inline">
               <input id="lex-input" class="x-input" type="text" inputmode="text" placeholder="例如：8880 或 星玥" autocomplete="off">
               <button id="lex-go" class="xbtn xbtn-primary" type="button">查词</button>
@@ -180,6 +183,7 @@
   </footer>
   <script src="js/xingyan-spec.js"></script>
   <script src="js/xingyan-vocab.js"></script>
+  <script src="js/xingyan-hanzi-extension.js"></script>
   <script src="js/xingyan-specimen.js"></script>
   <script src="js/xingyan.js"></script>
 </body>

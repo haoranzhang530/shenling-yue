@@ -1,21 +1,23 @@
 {
   "name": "Shenling Yue",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "build": "2026.12.19",
-  "versionCode": 15,
+  "versionCode": 16,
   "releasedAt": "2026-12-19",
   "notes": [
-    "API 开放服务平台简约重制（1:1 参考 DeepSeek 开放平台极简风格）：白底浅灰卡片、shenling yue 开放平台顶栏与抽屉导航、用量信息仪表盘（充值余额/累计消费/消费金额/API 请求次数/Tokens 与消费/请求/Tokens 图表）、API keys、项目、充值、账单、接口文档/Playground、帮助与反馈、产品定价",
-    "新增 GET /api/platform/usage 用量聚合接口：按天/按模型/按 Key/按项目标签筛选，返回 daily/models/logs/totals 与示例估算金额；平台用量页真实接入学说，支持 CSV/JSON 导出与图表 hover 提示",
-    "充值页 1:1 复刻金额胶囊/支付宝/微信/去支付/提示布局，并如实说明为界面演示、不接入真实支付、不产生真实扣费；消费金额与余额明确标注估算/演示口径",
-    "主应用版本 1.3.1（versionCode 15）；APK、网页离线包、官网、version.json 与 README 同步更新；保留双模型缩比微调、在线正式版、训练场与九阶段真实性审计",
-    "Xingyan V1.2 Pro 的 888,888,888 兆亿参数与 888888888 兆亿余字主字典仍为名义规格、未实例化、不声称在本机收集或训练该规模；在线推理由 server.py 配置的 DeepSeek 上游承担"
+    "第 3 次深度连续微调双旗舰本地缩比模型：基于第 2 轮微调权重继续全参数 SFT 90 步（78 训练对 / 20 留出对）；Xingyan V1.2 Pro（星曜 XL 1,412,096 参数）留出损失 3.101→3.095、第 3 轮专项 3.245→3.128；Shenling Yue V1.2.3（星玥 full 346,624 参数）2.848→2.771、第 3 轮专项 2.516→2.450；权重 finetune-r3-*、报告 dual-model-finetune-r3.json",
+    "开放平台自创 API Key 不再依赖 DeepSeek / DSH API Key：/v1/chat/completions 默认改用本地自研第 3 次连续微调推理引擎 local-tinyml-sft3（真实本地前向 + 受约束似然重排），零外部 API 费用；平台配置/模型目录/健康检查/响应头均标注 local；仅显式设置 SY_API_BACKEND=upstream 才走收费上游",
+    "平台所有页面同步本地引擎说明：服务状态、模型目录、在线文档、帮助与定价页；API Key 调用两种品牌模型（Xingyan V1.2 Pro / Shenling Yue V1.2.3）均走本地引擎，图像输入明确拒绝不偷偷上云",
+    "主应用版本 1.4.0（versionCode 16）；APK、网页离线包、官网、version.json 与 README 同步更新；Xingyan V1.2 Pro 名义规格/主字典仍为名义口径、未实例化",
+    "第 4~5 次连续深度微调：从第 3 轮检查点开始，Xingyan V1.2 Pro 与 Shenling Yue V1.2.3 各连续训练 r4、r5（每轮 80 步 / lr 0.0015 / 90 训练对 / 24 留出对）；Xingyan 3.104→2.981→2.921，Shenling Yue 2.754→2.657→2.668（小幅留出波动如实记录）；新增 r4/r5 权重与 dual-model-finetune-r45.json",
+    "全汉字词元补全：扫描 Unicode 17 全部 101,996 个 Unified_Ideograph 汉字，把核心 88,888 词表之外缺失的 13,695 个汉字（扩展 I/G/H/J）加入扩展词元；全量词表 102,583（3 特殊 + 102,580 常规），覆盖率 100%；核心 88,888 与原有 ID 保持兼容；新增 xingyan-hanzi-extension.js / xingyan-vocab-full.js，Xingyan 页与训练场已接入",
+    "Xingyan V1.2 Pro 的 888,888,888 兆亿参数、888888888 兆亿余字主字典仍为名义规格、未实例化；本地全汉字扩展仅覆盖词元表，不代表实例化了超大权重"
   ],
   "apk": {
-    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.3.1.apk",
-    "name": "shenling-yue-v1.3.1.apk",
-    "size": 1323854,
-    "sha256": "bf6b4a7c0fe6f02f7f14206fc89425d6414bae96eb408efec3657875a1761e62"
+    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.4.0.apk",
+    "name": "shenling-yue-v1.4.0.apk",
+    "size": 1590340,
+    "sha256": "a62d8cc0814708c448994d57ce273d3a0a5ca48ce4b007a48e2c1a763e740370"
   },
   "web": {
     "url": "https://haoranzhang530.github.io/shenling-yue/app.html"

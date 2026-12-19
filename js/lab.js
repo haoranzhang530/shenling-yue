@@ -98,6 +98,7 @@
 
     var loraRep = D.loraReport;
     var dualFt = (typeof window !== 'undefined' && window.SY_DUAL_FT) || null;
+    var dualR45 = (typeof window !== 'undefined' && window.SY_DUAL_FT_R45) || null;
     var dualFtHtml = '';
     if (dualFt && dualFt.models) {
       var dkeys = Object.keys(dualFt.models);
@@ -108,6 +109,17 @@
         '<div class="lab-dual-tr head"><span>模型 / 基座</span><span>参数量</span><span>训练 / 留出</span><span>基座损失 → 微调损失</span><span>下降</span></div>'+
         dkeys.map(function(k){var x=dualFt.models[k];return '<div class="lab-dual-tr"><span><b>'+esc(x.name)+'</b><small>'+esc(x.baseCheckpoint)+' · '+esc(x.method)+'</small></span><span>'+Number(x.params).toLocaleString('en-US')+'</span><span>'+x.trainPairs+' / '+x.evalPairs+'</span><span>'+fmt(x.baseEvalLoss,3)+' → '+fmt(x.tunedEvalLoss,3)+'</span><span class="'+(x.evalDelta>0?'good':'bad')+'">'+(x.evalDelta>0?'−':'+')+fmt(Math.abs(x.evalDelta),3)+'</span></div>';}).join('')+
         '</div><p class="lab-note"><b>诚实边界：</b>两个模型均为教学级 TinyLM 的真实本地全参数微调（FULL SFT，120 步，训练 66 对 / 留出 16 对），不是 DeepSeek 上游巨型模型权重，也不代表 888,888,888 兆亿参数本体。训练脚本 <code>training/finetune_dual_models.js</code>、数据 <code>training/data/model_finetune.json</code>、权重与报告 <code>training/out/dual-model-finetune.json</code> 可复现。</p></article></section>';
+    }
+    var dualR45Html = '';
+    if (dualR45 && dualR45.models) {
+      var r45keys = Object.keys(dualR45.models);
+      dualR45Html = '\n      <section class="lab-sec" id="lab-dual-r45">'+
+        '<div class="lab-sec-head"><span class="lab-sec-num">04C</span><h2>第 4~5 次连续深度微调：从 r3 权重重启的连续全参数 SFT</h2><p>每个模型从第 3 轮检查点继续：第 4 轮训练 80 步，再从第 4 轮检查点训练第 5 轮 80 步（lr 0.0015、90 训练对 / 24 留出对）。每轮都记录固定评估集的基座→微调损失、样本与真实权重。</p></div>'+
+        '<article class="lab-card lab-lora-card">'+
+        '<div class="lab-table lab-dual-ft-table" aria-label="第4~5次连续微调实测">'+
+        '<div class="lab-dual-tr head"><span>模型 / 检查点</span><span>轮次</span><span>训练 / 留出</span><span>基座 → 微调</span><span>Δ</span></div>'+
+        r45keys.map(function(k){var m=dualR45.models[k];return (m.rounds||[]).map(function(x){return '<div class="lab-dual-tr"><span><b>'+esc(m.name)+'</b><small>'+esc(x.baseCheckpoint||'')+'</small></span><span>R'+x.round+' · '+x.steps+' 步</span><span>'+x.trainPairs+' / '+x.evalPairs+'</span><span>'+fmt(x.baseEvalLoss,3)+' → '+fmt(x.tunedEvalLoss,3)+'</span><span class="'+(x.evalDelta>0?'good':'bad')+'">'+(x.evalDelta>0?'−':'+')+fmt(Math.abs(x.evalDelta),3)+'</span></div>';}).join('');}).join('')+
+        '</div><p class="lab-note"><b>诚实边界：</b>第 4~5 轮是本地教学级 TinyLM 缩比模型的真实全参数连续微调，不是 DeepSeek 上游巨型模型权重，也不代表 888,888,888 兆亿参数本体；第 5 轮个别模型出现小幅留出波动，已如实展示。</p></article></section>';
     }
     var loraReportHtml = '';
     if (loraRep && loraRep.personas && Object.keys(loraRep.personas).length) {
@@ -409,9 +421,10 @@
 
       ${loraReportHtml}
       ${dualFtHtml}
+      ${dualR45Html}
 
       <section class="lab-sec" id="lab-wordsea">
-        <div class="lab-sec-head"><span class="lab-sec-num">05</span><h2>星海词表 · 88,888 核心字元与分词</h2><p>把 Xingyan V1.2 Pro 的真实核心词表接入训练场：88,888 槽位（3 控制 + 88,885 常规），最大匹配分词器与 2,861,824 参数缩比实例同源。主字典 888888888 兆亿余字是名义发布口径、本机未收集；本页不实例化 888,888,888 兆亿参数本体。</p></div>
+        <div class="lab-sec-head"><span class="lab-sec-num">05</span><h2>星海词表 · 88,888 核心 + 13,695 全汉字扩展词元</h2><p>把 Xingyan V1.2 Pro 的真实核心词表与全汉字扩展接入训练场：88,888 核心（3 控制 + 88,885 常规）+ 13,695 个核心之外的 Unified_Ideograph 汉字 = 102,583 词元，覆盖 Unicode 17 全部 101,996 个 Unified_Ideograph 汉字。最大匹配分词器与 2,861,824 参数缩比实例同源。主字典 888888888 兆亿余字是名义发布口径、本机未收集；本页不实例化 888,888,888 兆亿参数本体。</p></div>
         <article class="lab-card" id="lab-wordsea-card">
           <div class="lab-lora-meta">
             <div><b>88,888</b><span>核心词元槽位（3 特殊 + 88,885 常规）</span></div>
@@ -427,7 +440,7 @@
             <button type="button" class="btn btn-primary" id="xy-vocab-run">加载 88,888 字海并分词</button>
             <a class="btn btn-ghost" href="xingyan.html">打开 Xingyan 模型页 ↗</a>
           </div>
-          <div class="lab-tok-out" id="xy-vocab-out" aria-live="polite"><span class="lab-tok-empty">点击「加载 88,888 字海并分词」，在本机真实切词并显示词元编号。词表来源：<code>js/xingyan-vocab.js</code>。</span></div>
+          <div class="lab-tok-out" id="xy-vocab-out" aria-live="polite"><span class="lab-tok-empty">点击「加载全汉字字海并分词」，在本机真实切词并显示词元编号。词表来源：<code>js/xingyan-vocab.js</code>。</span></div>
           <p class="lab-note" id="xy-vocab-status">88,888 是真实可运行的核心词表；留出损失 11.4118 → 5.5351 的 2,861,824 参数缩比实例见 <code>training/xingyan-specimen.js</code> 与 <a href="xingyan.html">xingyan.html</a>。它不等于 888,888,888 兆亿参数本体，也不等于 888888888 兆亿余字主字典。</p>
         </article>
       </section>
@@ -1145,15 +1158,22 @@
     /* ================= 88,888 核心字海（懒加载） ================= */
     var xyVocabLoading = null, xyTokenizer = null;
     function ensureXingyanVocab() {
-      if (window.SY_XINGYAN_VOCAB && window.SY_XINGYAN_VOCAB.tokens) return Promise.resolve(window.SY_XINGYAN_VOCAB);
+      function loadOne(src, globalName, label) {
+        return new Promise(function (resolve, reject) {
+          if (window[globalName]) { resolve(window[globalName]); return; }
+          var sc = document.createElement('script');
+          sc.src = src;
+          sc.onload = function () { window[globalName] ? resolve(window[globalName]) : reject(new Error('词表文件未定义 ' + globalName)); };
+          sc.onerror = function () { reject(new Error('加载 ' + src + ' 失败')); };
+          document.head.appendChild(sc);
+        });
+      }
+      if (window.SY_XINGYAN_VOCAB && window.SY_XINGYAN_VOCAB.tokens && window.SY_XINGYAN_HANZI_EXT) return Promise.resolve(window.SY_XINGYAN_VOCAB);
       if (xyVocabLoading) return xyVocabLoading;
-      xyVocabLoading = new Promise(function (resolve, reject) {
-        var sc = document.createElement('script');
-        sc.src = 'js/xingyan-vocab.js';
-        sc.onload = function () { window.SY_XINGYAN_VOCAB ? resolve(window.SY_XINGYAN_VOCAB) : reject(new Error('词表文件未定义 SY_XINGYAN_VOCAB')); };
-        sc.onerror = function () { xyVocabLoading = null; reject(new Error('加载 js/xingyan-vocab.js 失败')); };
-        document.head.appendChild(sc);
-      });
+      xyVocabLoading = Promise.all([
+        loadOne('js/xingyan-vocab.js', 'SY_XINGYAN_VOCAB', '核心词表'),
+        loadOne('js/xingyan-hanzi-extension.js', 'SY_XINGYAN_HANZI_EXT', '全汉字扩展')
+      ]).then(function () { return window.SY_XINGYAN_VOCAB; }, function (err) { xyVocabLoading = null; throw err; });
       return xyVocabLoading;
     }
     function renderXingyanTokens() {
@@ -1167,18 +1187,19 @@
         var cls = id === 0 || id === 1 ? 'sp' : (id === 2 ? 'unk' : '');
         return '<span class="lab-tok ' + cls + '"><b>' + esc(t) + '</b><i>#' + id + '</i></span>';
       }).join('') + '<span class="lab-tok-count">共 ' + ids.length + ' 个词元 · 词表大小 ' + xyTokenizer.size.toLocaleString('en-US') + '</span>';
-      if (st) st.textContent = '已用真实 88,888 词表在本机完成最长匹配分词；与 2,861,824 参数缩比实例同源。主字典 888888888 兆亿余字为名义口径、本机未收集；不实例化 888,888,888 兆亿参数本体。';
+      if (st) st.textContent = '已用全汉字词表在本机完成最长匹配分词：88,888 核心 + 13,695 全汉字扩展 = 102,583 词元；覆盖 Unicode 17 全部 101,996 个 Unified_Ideograph 汉字。与 2,861,824 参数缩比实例同源；主字典 888888888 兆亿余字为名义口径、本机未收集；不实例化 888,888,888 兆亿参数本体。';
     }
     function runXingyanVocab() {
       var out = q('#xy-vocab-out'), btn = q('#xy-vocab-run');
-      if (btn) { btn.disabled = true; btn.textContent = '加载 88,888 词表…'; }
-      if (out) out.innerHTML = '<span class="lab-tok-empty">正在加载 js/xingyan-vocab.js（约 594 KB）…</span>';
+      if (btn) { btn.disabled = true; btn.textContent = '加载全汉字词表…'; }
+      if (out) out.innerHTML = '<span class="lab-tok-empty">正在加载核心词表与全汉字扩展（约 690 KB）…</span>';
       ensureXingyanVocab().then(function (V) {
-        xyTokenizer = LM.createTokenizer(V.tokens || []);
-        if (btn) { btn.disabled = false; btn.textContent = '88,888 字海分词'; }
+        var ext = window.SY_XINGYAN_HANZI_EXT || null;
+        xyTokenizer = LM.createTokenizer((V.tokens || []).concat((ext && ext.tokens) || []));
+        if (btn) { btn.disabled = false; btn.textContent = '102,583 全汉字分词'; }
         renderXingyanTokens();
       }, function (err) {
-        if (btn) { btn.disabled = false; btn.textContent = '重试加载 88,888 字海'; }
+        if (btn) { btn.disabled = false; btn.textContent = '重试加载全汉字字海'; }
         if (out) out.innerHTML = '<span class="lab-tok-empty">加载失败：' + esc(err && err.message || '未知错误') + '</span>';
       });
     }
