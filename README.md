@@ -4,8 +4,8 @@
 
 - 官网首页（Shenling Yue 品牌重制）：`index.html` —— 角色图鉴、深度体验、**多元登录方式**、多模态 AIGC、星玥会馆、下载专区、FAQ、更新日志；配 `icon.svg` 全新 S 形星轨图标
 - 网页版应用（免安装）：`app.html`（完整功能，含首页 / 社区 / 工坊 / 对话 / 会员 / 应用介绍 / 我的；静态托管下真实支付被禁用、双端互联为离线模式）
-- **安卓 APK 下载**（点击即浏览器下载）：`download/shenling-yue-v1.1.6.apk`（1192 KB，Android 6.0+，离线可用；仅联网权限用于版本自动更新检查与打开新版下载页）
-- 网页离线包：`download/shenling-yue-v1.1.6.zip`
+- **安卓 APK 下载**（点击即浏览器下载）：`download/shenling-yue-v1.1.7.apk`（1240 KB，Android 6.0+，离线可用；仅联网权限用于版本自动更新检查与打开新版下载页）
+- 网页离线包：`download/shenling-yue-v1.1.7.zip`
 - 版本自动更新清单：`version.json`（网页版 / APK 启动后自动检查）
 - 星玥训练场（从零训练 Tiny LM × Omni-Lite）：`app.html#/lab`
 - **Xingyan V1.2 Pro 模型页**：`xingyan.html` —— 约 888,888,888 兆亿参数名义规格、主字典 888888888兆亿余字 + 核心 8888 词表、资源下界与 8888 词表真实缩比实例；如实标注名义架构不宣称本地实例化

@@ -157,17 +157,18 @@
         <div class="lab-hero-copy">
           <div class="lab-eyebrow"><i></i> Xingyan V1.2 Pro · FROM SCRATCH · TINY LM × OMNI-LITE</div>
           <h1>星玥<span class="lab-grad">训练场</span></h1>
-          <p class="lab-lead">在浏览器里<b>从零训练</b>一个手写的小型 Transformer 与一个多模态小模型：走完语料分词、模型结构、前向 / 损失 / 反向 / 更新、学习率调参与逐字生成五站；再用冻结编码器 + 薄接口 + 共享主干 + 双出口体验「看、听、说、画」的混合训练。<b>所有曲线与文字都是本机实时算出来的。</b></p>
+          <p class="lab-lead">在浏览器里<b>从零训练</b>一个手写的小型 Transformer 与一个多模态小模型：走完语料分词、模型结构、前向 / 损失 / 反向 / 更新、学习率调参与逐字生成五站；再用冻结编码器 + 薄接口 + 共享主干 + 双出口体验「看、听、说、画」的混合训练；还可切换到 <b>88,945 词元 / 120,047 字扩展语料</b>、体验 <b>SFT + LoRA 四人称</b>与 <b>88,888 核心字海</b>分词。<b>所有曲线与文字都是本机实时算出来的。</b></p>
           <div class="lab-hero-badges">
-            <span>纯 JavaScript · 零依赖</span><span>约 35 万参数（教学级）</span><span>真实反向传播 + Adam</span><span>不调用云端模型</span>
+            <span>纯 JavaScript · 零依赖</span><span>约 35 万参数（教学级）</span><span>88,945 词元扩展语料</span><span>88,888 核心字海</span><span>真实反向传播 + Adam</span><span>不调用云端模型</span>
           </div>
           <div class="lab-hero-actions">
             <a class="btn btn-primary btn-lg" href="#lab-train">开始训练</a>
             <a class="btn btn-ghost btn-lg" href="#lab-omni">多模态 Omni-Lite</a>
             <a class="btn btn-ghost btn-lg" href="#lab-sft">SFT + LoRA 人格</a>
+            <a class="btn btn-ghost btn-lg" href="#lab-wordsea">88,888 字海</a>
             <a class="btn btn-ghost btn-lg" href="#lab-ref">参考与边界</a>
           </div>
-          <div class="lab-honest"><b>诚实说明：</b>这里是 35 万参数级（可扩展 141 万参数星曜配置）的教学小模型，不是 0.1B 级 MiniMind-O，也不是本机从零训练的千亿参数超大型模型，没有实时打断 / 音色克隆 / 流式语音；Omni-Lite 用固定特征函数代替预训练 ViT / audio codec。它们用于把原理跑通、把数字摆出来；Xingyan V1.2 Pro 的内部主字典按发布口径为 888888888兆亿余字，本机可运行核心词表为 8888 槽位，8888 词表缩比实例见 <code>training/xingyan-specimen.js</code>（本页不宣称实例化 888,888,888 兆亿参数本体或 888888888兆亿余字完整主字典）；在线对话仍由 server.py 配置的真实大模型承担。</div>
+          <div class="lab-honest"><b>诚实说明：</b>这里是 35 万参数级（可扩展 141 万参数星曜配置）的教学小模型，不是 0.1B 级 MiniMind-O，也不是本机从零训练的千亿参数超大型模型，没有实时打断 / 音色克隆 / 流式语音；Omni-Lite 用固定特征函数代替预训练 ViT / audio codec。它们用于把原理跑通、把数字摆出来；Xingyan V1.2 Pro 的内部主字典按发布口径为 888888888兆亿余字，本机可运行核心词表为 <b>88,888</b> 槽位，88,888 词表 / 2,861,824 参数缩比实例见 <code>training/xingyan-specimen.js</code>（本页不宣称实例化 888,888,888 兆亿参数本体或 888888888兆亿余字完整主字典）；扩展语料是 330 行原创种子 + 确定性模板组合，共 14,433 行 / 88,945 词元 / 120,047 字，不是 8.88 亿字外部语料，也不是 AI 生成；在线对话仍由 server.py 配置的真实大模型承担。</div>
         </div>
         <div class="lab-hero-vis" aria-hidden="true">
           <div class="lab-node n1"><b>文字</b><span>87 分词 + 3 特殊符</span></div>
@@ -201,19 +202,27 @@
             <div class="lab-card-head"><span class="lab-station">第 1 站</span><h3>语料与分词</h3></div>
             <div class="lab-stats">
               <div><b>${tokenizer.size}</b><span>词表大小 V（87 分词 + 3 特殊符）</span></div>
-              <div><b>${D.corpus.length}</b><span>训练语料行数</span></div>
-              <div><b>${corpusStream.length}</b><span>训练词元数（含 &lt;bos&gt;）</span></div>
+              <div><b id="lab-corpus-lines">${D.corpus.length}</b><span>训练语料行数</span></div>
+              <div><b id="lab-corpus-tokens">${corpusStream.length}</b><span>训练词元数（含 &lt;bos&gt;）</span></div>
+              <div><b id="lab-corpus-chars">—</b><span>语料汉字数（不含空格）</span></div>
               <div><b>${D.evalCorpus ? D.evalCorpus.length : 0}</b><span>留出验证行（不参与训练）</span></div>
               <div><b>${evalStream.length}</b><span>留出验证词元数</span></div>
               <div><b>${fmt(Math.log(tokenizer.size), 2)}</b><span>随机初始损失 ≈ ln(V)</span></div>
               <div><b>${D.evalReport && D.evalReport.tinyLM && D.evalReport.tinyLM.full ? pct((D.evalReport.tinyLM.full.heldOut || {}).acc || 0) : '—'}</b><span>离线实测留出集 Top-1</span></div>
+            </div>
+            <div class="field" style="margin-top:14px;margin-bottom:10px">
+              <label for="lab-corpus-mode">训练语料（切换后重置模型，真实参与训练）</label>
+              <select class="select" id="lab-corpus-mode">
+                <option value="standard">标准语料 · 330 行 / 2,302 词元（原创手写种子）</option>
+                <option value="ext">扩展语料 · ${D.corpusExt ? D.corpusExt.length.toLocaleString('en-US') : 0} 行 / ${D.corpusExtStats ? D.corpusExtStats.tokens.toLocaleString('en-US') : '—'} 词元 / ${D.corpusExtStats ? D.corpusExtStats.chars.toLocaleString('en-US') : '—'} 字（确定性组合，非 AI）</option>
+              </select>
             </div>
             <div class="field" style="margin-top:14px;margin-bottom:8px">
               <label for="lab-tok-input">试着切一段文字（最长匹配分词）</label>
               <input class="input" id="lab-tok-input" maxlength="60" value="星玥在夜里看星星" autocomplete="off">
             </div>
             <div class="lab-tok-out" id="lab-tok-out" aria-live="polite"></div>
-            <p class="lab-note">语言模型做的事只有一件：<b>根据前面的词元，猜下一个词元</b>。一开始每个词元概率差不多（1/90），交叉熵损失就是 −ln(1/90) = ln 90 ≈ <b>4.50</b>；训练就是不断把正确词元的概率推高。为了避免「背答案」，严格评估使用<b>从未参与训练的 42 行留出验证集</b>，同时报告损失、困惑度与 Top-1 / Top-5 准确率。</p>
+            <p class="lab-note">语言模型做的事只有一件：<b>根据前面的词元，猜下一个词元</b>。一开始每个词元概率差不多（1/90），交叉熵损失就是 −ln(1/90) = ln 90 ≈ <b>4.50</b>；训练就是不断把正确词元的概率推高。为了避免「背答案」，严格评估使用<b>从未参与训练的 42 行留出验证集</b>，同时报告损失、困惑度与 Top-1 / Top-5 准确率。扩展语料把训练词元从 2,302 补到 <b>88,945</b>（14,433 行、120,047 字），由 330 行原创种子加确定性模板组合生成，与留出集 0 重叠；它是真实的 88,945 词元 / 12 万字级本机语料，不是「88888 万（8.88 亿）字」——我们没有为凑数字伪造海量语料。</p>
           </article>
 
           <article class="lab-card">
@@ -388,8 +397,30 @@
 
       ${loraReportHtml}
 
+      <section class="lab-sec" id="lab-wordsea">
+        <div class="lab-sec-head"><span class="lab-sec-num">05</span><h2>星海词表 · 88,888 核心字元与分词</h2><p>把 Xingyan V1.2 Pro 的真实核心词表接入训练场：88,888 槽位（3 控制 + 88,885 常规），最大匹配分词器与 2,861,824 参数缩比实例同源。主字典 888888888 兆亿余字是名义发布口径、本机未收集；本页不实例化 888,888,888 兆亿参数本体。</p></div>
+        <article class="lab-card" id="lab-wordsea-card">
+          <div class="lab-lora-meta">
+            <div><b>88,888</b><span>核心词元槽位（3 特殊 + 88,885 常规）</span></div>
+            <div><b>88,761</b><span>CJK 单字（含扩展 A–H 区已分配 Han）</span></div>
+            <div><b>94 / 30</b><span>ASCII 单字符 / 多字符词元</span></div>
+            <div><b>2,861,824</b><span>88,888 词表缩比实例参数（真实 40 步训练）</span></div>
+          </div>
+          <div class="lab-lora-controls">
+            <div class="field grow" style="margin-bottom:0">
+              <label for="xy-vocab-input">88,888 字海分词试用（按需懒加载真实词表，约 594 KB）</label>
+              <input class="input" id="xy-vocab-input" maxlength="60" value="星玥在夜里看星星 一起 训练 模型" autocomplete="off">
+            </div>
+            <button type="button" class="btn btn-primary" id="xy-vocab-run">加载 88,888 字海并分词</button>
+            <a class="btn btn-ghost" href="xingyan.html">打开 Xingyan 模型页 ↗</a>
+          </div>
+          <div class="lab-tok-out" id="xy-vocab-out" aria-live="polite"><span class="lab-tok-empty">点击「加载 88,888 字海并分词」，在本机真实切词并显示词元编号。词表来源：<code>js/xingyan-vocab.js</code>。</span></div>
+          <p class="lab-note" id="xy-vocab-status">88,888 是真实可运行的核心词表；留出损失 11.4118 → 5.5351 的 2,861,824 参数缩比实例见 <code>training/xingyan-specimen.js</code> 与 <a href="xingyan.html">xingyan.html</a>。它不等于 888,888,888 兆亿参数本体，也不等于 888888888 兆亿余字主字典。</p>
+        </article>
+      </section>
+
       <section class="lab-sec" id="lab-ref">
-        <div class="lab-sec-head"><span class="lab-sec-num">05</span><h2>参考、实测记录与诚实边界</h2><p>下面的参考视频 / 项目只作为学习资料；本站所有代码、语料与像素素材均为原创实现，未复制它们的代码、权重或素材。</p></div>
+        <div class="lab-sec-head"><span class="lab-sec-num">06</span><h2>参考、实测记录与诚实边界</h2><p>下面的参考视频 / 项目只作为学习资料；本站所有代码、语料与像素素材均为原创实现，未复制它们的代码、权重或素材。</p></div>
         <div class="lab-ref-grid">${refCards}</div>
         <div class="lab-why-grid">
           <div class="lab-card">
@@ -437,6 +468,26 @@
     }
     on(tokInput, 'input', renderTokens);
     renderTokens();
+
+    /* ================= 语料模式 ================= */
+    var extLines = (D.corpusExt && D.corpusExt.length) ? D.corpusExt : D.corpus;
+    var extStream = extLines === D.corpus ? corpusStream : LM.encodeCorpus(extLines, tokenizer);
+    var extStats = D.corpusExtStats || null;
+    var corpusModeSel = q('#lab-corpus-mode');
+    function corpusMeta(mode) {
+      if (mode === 'ext' && extStats) return { lines: extStats.lines, tokens: extStream.length, chars: extStats.chars, stream: extStream };
+      var chars = (D.corpus || []).reduce(function (n, l) { return n + String(l).replace(/\s+/g, '').length; }, 0);
+      return { lines: (D.corpus || []).length, tokens: corpusStream.length, chars: chars, stream: corpusStream };
+    }
+    function applyCorpusMode() {
+      var mode = (corpusModeSel && corpusModeSel.value === 'ext') ? 'ext' : 'standard';
+      var m = corpusMeta(mode);
+      stream = m.stream;
+      if (q('#lab-corpus-lines')) q('#lab-corpus-lines').textContent = m.lines.toLocaleString('en-US');
+      if (q('#lab-corpus-tokens')) q('#lab-corpus-tokens').textContent = m.tokens.toLocaleString('en-US');
+      if (q('#lab-corpus-chars')) q('#lab-corpus-chars').textContent = m.chars.toLocaleString('en-US');
+      return m;
+    }
 
     /* ================= Tiny LM 状态 ================= */
     var model = null, beforeModel = null, fixed = null, batchSize = 2, evalBatch = 8, seqLen = 16;
@@ -607,6 +658,7 @@
 
     function initTiny() {
       stopTraining();
+      applyCorpusMode();
       var key = cfgSel.value === 'xl' ? 'xl' : (cfgSel.value === 'nano' ? 'nano' : 'full');
       model = LM.createModel({ key: key }, { seed: 20261219 });
       beforeModel = LM.createModel({ key: key }, { seed: 20261219 });
@@ -1069,6 +1121,57 @@
       if (loraPrompt) loraPrompt.value = b.dataset.loraPrompt;
       generateLora();
     });
+
+    on(corpusModeSel, 'change', function () {
+      applyCorpusMode();
+      initTiny();
+      var m = corpusMeta(corpusModeSel.value);
+      if (elStatus) elStatus.textContent = '已切换到 ' + (corpusModeSel.value === 'ext' ? '扩展语料（' + m.lines.toLocaleString('en-US') + ' 行 / ' + m.tokens.toLocaleString('en-US') + ' 词元）' : '标准语料（330 行 / 2,302 词元）') + '并重置模型；点击「开始训练」用该语料真实更新权重。';
+    });
+
+    /* ================= 88,888 核心字海（懒加载） ================= */
+    var xyVocabLoading = null, xyTokenizer = null;
+    function ensureXingyanVocab() {
+      if (window.SY_XINGYAN_VOCAB && window.SY_XINGYAN_VOCAB.tokens) return Promise.resolve(window.SY_XINGYAN_VOCAB);
+      if (xyVocabLoading) return xyVocabLoading;
+      xyVocabLoading = new Promise(function (resolve, reject) {
+        var sc = document.createElement('script');
+        sc.src = 'js/xingyan-vocab.js';
+        sc.onload = function () { window.SY_XINGYAN_VOCAB ? resolve(window.SY_XINGYAN_VOCAB) : reject(new Error('词表文件未定义 SY_XINGYAN_VOCAB')); };
+        sc.onerror = function () { xyVocabLoading = null; reject(new Error('加载 js/xingyan-vocab.js 失败')); };
+        document.head.appendChild(sc);
+      });
+      return xyVocabLoading;
+    }
+    function renderXingyanTokens() {
+      var input = q('#xy-vocab-input'), out = q('#xy-vocab-out'), st = q('#xy-vocab-status');
+      if (!input || !out || !xyTokenizer) return;
+      var text = String(input.value || '');
+      var ids = xyTokenizer.encode(text);
+      if (!ids.length) { out.innerHTML = '<span class="lab-tok-empty">输入一些文字（88,888 词表外的字符会变成 &lt;unk&gt;）</span>'; return; }
+      out.innerHTML = ids.map(function (id) {
+        var t = xyTokenizer.tokenText(id);
+        var cls = id === 0 || id === 1 ? 'sp' : (id === 2 ? 'unk' : '');
+        return '<span class="lab-tok ' + cls + '"><b>' + esc(t) + '</b><i>#' + id + '</i></span>';
+      }).join('') + '<span class="lab-tok-count">共 ' + ids.length + ' 个词元 · 词表大小 ' + xyTokenizer.size.toLocaleString('en-US') + '</span>';
+      if (st) st.textContent = '已用真实 88,888 词表在本机完成最长匹配分词；与 2,861,824 参数缩比实例同源。主字典 888888888 兆亿余字为名义口径、本机未收集；不实例化 888,888,888 兆亿参数本体。';
+    }
+    function runXingyanVocab() {
+      var out = q('#xy-vocab-out'), btn = q('#xy-vocab-run');
+      if (btn) { btn.disabled = true; btn.textContent = '加载 88,888 词表…'; }
+      if (out) out.innerHTML = '<span class="lab-tok-empty">正在加载 js/xingyan-vocab.js（约 594 KB）…</span>';
+      ensureXingyanVocab().then(function (V) {
+        xyTokenizer = LM.createTokenizer(V.tokens || []);
+        if (btn) { btn.disabled = false; btn.textContent = '88,888 字海分词'; }
+        renderXingyanTokens();
+      }, function (err) {
+        if (btn) { btn.disabled = false; btn.textContent = '重试加载 88,888 字海'; }
+        if (out) out.innerHTML = '<span class="lab-tok-empty">加载失败：' + esc(err && err.message || '未知错误') + '</span>';
+      });
+    }
+    on(q('#xy-vocab-run'), 'click', runXingyanVocab);
+    on(q('#xy-vocab-input'), 'keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); xyTokenizer ? renderXingyanTokens() : runXingyanVocab(); } });
+    on(q('#xy-vocab-input'), 'input', function () { if (xyTokenizer) renderXingyanTokens(); });
 
     /* ================= 尺寸变化重绘 ================= */
     var resizeTimer = null;
