@@ -1037,7 +1037,7 @@
             </a>
             <div class="chat-who">
               <div class="chat-name"><span class="ellipsis">${U.esc(agent.name)}</span>${official}</div>
-              <div class="chat-sub"><span class="demo-dot"></span>本地演绎 · 演示模式<span class="sub-extra"> · 不调用真实大模型</span></div>
+              <div class="chat-sub"><span class="demo-dot"></span>在线正式版 · 正在检测服务…<span class="sub-extra"> · 默认真实 AI 大模型</span></div>
             </div>
             <div class="chat-top-actions">
               <button class="chat-icon-btn" id="chat-mem-btn" type="button" title="记忆库">${IC.memory}<span class="btn-label">记忆</span><span class="num zero" id="chat-mem-count">0</span></button>
@@ -1091,7 +1091,7 @@
               <button class="chat-send" id="chat-send" type="button" title="发送" aria-label="发送" disabled>${IC.send}</button>
             </div>
             <div class="chat-count" id="chat-count" aria-live="off"><span id="chat-count-text">0 字</span><span class="chat-count-limit"> · 上限兆亿字（1 万亿字）</span></div>
-            <div class="chat-hint"><b>本地演绎 · 演示模式</b>：回复由本地叙事引擎生成，并非真实大模型输出<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span></div>
+            <div class="chat-hint"><b>在线正式版</b>：默认连接在线服务端调用真实 AI 大模型<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span></div>
           </div>
         </footer>
       </div>`;
@@ -1124,14 +1124,18 @@
       const d = new Date();
       return `${d.getMonth() + 1} 月 ${d.getDate()} 日 · 与 ${agent.name} 的对话`;
     }
-    function assistantMetaHtml(msgId, ts) {
+    function assistantMetaHtml(msgId, ts, bookmarked) {
       const id = U.esc(msgId);
       return `<span>${U.clockTime(ts == null ? Date.now() : ts)}</span>` +
         `<button type="button" data-act="read" data-id="${id}" title="朗读这条回复">${IC.read}<span>朗读</span></button>` +
+        `<button type="button" data-act="bookmark" data-id="${id}" title="收藏 / 取消收藏这条消息" aria-pressed="${bookmarked ? 'true' : 'false'}">${bookmarked ? '★ 已收藏' : '☆ 收藏'}</button>` +
         `<button type="button" data-act="edit" data-id="${id}" title="修改这条回复">修改</button>` +
         `<button type="button" data-act="regen" data-id="${id}" title="重新生成这条回复">重说</button>` +
         `<button type="button" data-act="rewind" data-id="${id}" title="回溯到这条消息（移除其后消息）">回溯</button>` +
         `<button type="button" data-act="del" data-id="${id}" title="删除这条回复">删除</button>`;
+    }
+    function bookmarkBtn(msg) {
+      return `<button type="button" data-act="bookmark" data-id="${U.esc(msg.id)}" title="收藏 / 取消收藏这条消息" aria-pressed="${msg.bookmarked ? 'true' : 'false'}">${msg.bookmarked ? '★ 已收藏' : '☆ 收藏'}</button>`;
     }
     function bubbleHtml(msg) {
       if (msg.role === 'note') { const ncls = (msg.cls === 'jade' || msg.cls === 'plain') ? msg.cls : ''; return `<div class="chat-note${ncls ? ' ' + ncls : ''}">${U.esc(msg.text)}</div>`; }
@@ -1140,7 +1144,7 @@
         return `<div class="chat-row narr" data-id="${U.esc(msg.id)}">
           <div class="chat-col">
             <div class="chat-narr"><span class="chat-narr-tag">旁白</span><span class="chat-narr-text">${U.richText(msg.text, { parens: true })}</span></div>
-            <div class="chat-meta"><span>${U.clockTime(msg.ts)}</span><button type="button" data-act="withdraw" data-id="${U.esc(msg.id)}" title="撤回这条旁白及其后的对话">↩ 撤回</button></div>
+            <div class="chat-meta"><span>${U.clockTime(msg.ts)}</span>${bookmarkBtn(msg)}<button type="button" data-act="withdraw" data-id="${U.esc(msg.id)}" title="撤回这条旁白及其后的对话">↩ 撤回</button></div>
           </div>
         </div>`;
       }
@@ -1149,7 +1153,7 @@
         return `<div class="chat-row user" data-id="${U.esc(msg.id)}">
           <div class="chat-col">
             <div class="chat-bubble">${safeImg}${U.esc(msg.text).replace(/\n/g, '<br>')}</div>
-            <div class="chat-meta"><span>${U.clockTime(msg.ts)}</span><button type="button" data-act="withdraw" data-id="${U.esc(msg.id)}" title="撤回这条消息及其后的对话">↩ 撤回</button></div>
+            <div class="chat-meta"><span>${U.clockTime(msg.ts)}</span>${bookmarkBtn(msg)}<button type="button" data-act="withdraw" data-id="${U.esc(msg.id)}" title="撤回这条消息及其后的对话">↩ 撤回</button></div>
           </div>
         </div>`;
       }
@@ -1158,7 +1162,7 @@
         <img class="chat-av avatar" src="${SY.avatar.uri(agent)}" width="34" height="34" alt="${U.esc(agent.name)}">
         <div class="chat-col">
           <div class="chat-bubble">${U.richText(msg.text, { parens: true })}</div>
-          <div class="chat-meta">${assistantMetaHtml(msg.id, msg.ts)}${edited}</div>
+          <div class="chat-meta">${assistantMetaHtml(msg.id, msg.ts, !!msg.bookmarked)}${edited}</div>
         </div>
       </div>`;
     }
@@ -1375,14 +1379,15 @@
       if (!modelSelectEl) return;
       var list = modelOptions(cfg);
       var off = !!(window.SY && SY.mode && SY.mode.isOffline && SY.mode.isOffline());
+      var onlineReq = !!(window.SY && SY.llm && SY.llm.onlineRequired && SY.llm.onlineRequired());
       modelSelectEl.replaceChildren();
       if (!cfg || !cfg.enabled || off || !list.length) {
         var localOpt = document.createElement('option');
         localOpt.value = '';
-        localOpt.textContent = off ? '离线 · 本地演绎' : '本地演绎 · 演示模式';
+        localOpt.textContent = off ? '离线 · 真实模型暂停' : (onlineReq ? '在线正式版 · 未连接服务' : '本地演绎 · 演示模式');
         modelSelectEl.appendChild(localOpt);
         modelSelectEl.disabled = true;
-        modelSelectEl.title = '当前为离线/本地演示模式；配置真实大模型后可手动切换模型';
+        modelSelectEl.title = off ? '当前为离线模式；恢复在线后调用真实大模型' : (onlineReq ? '在线正式版需要连接在线服务端：前往「实用中心 → 在线服务」' : '当前为本地开发/测试模式；配置真实大模型后可手动切换模型');
         return;
       }
       var current = currentModelEntry(cfg);
@@ -1411,9 +1416,9 @@
         hintEl.classList.add('is-llm');
         if (subEl) subEl.innerHTML = `<span class="demo-dot"></span>${U.esc(brand)} · 真实大模型<span class="sub-extra"> · ${U.esc(upstream || 'server.py 转发')}</span>`;
       } else if (required) {
-        hintEl.innerHTML = `<b>${U.esc(productBrand)} · 真实大模型未连接</b>：请保留在线模式并检查本机 serve.sh 的 SY_LLM_API_KEY / 网络；本次不会用本地模拟回复顶替<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span>`;
+        hintEl.innerHTML = `<b>在线正式版 · 未连接在线服务</b>：请到「<a href="#/tools">实用中心 → 在线服务</a>」填写 server.py 地址或在本机启动 serve.sh；本次不会用本地模拟回复顶替<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span>`;
         hintEl.classList.remove('is-llm');
-        if (subEl) subEl.innerHTML = `<span class="demo-dot"></span>${U.esc(productBrand)} · 真实大模型未连接<span class="sub-extra"> · 请检查 serve.sh 与网络</span>`;
+        if (subEl) subEl.innerHTML = `<span class="demo-dot"></span>在线正式版 · 未连接服务<span class="sub-extra"> · 前往实用中心连接</span>`;
       } else {
         hintEl.innerHTML = `<b>本地演绎 · 演示模式</b>：回复由本地叙事引擎生成，并非真实大模型输出<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span>`;
         hintEl.classList.remove('is-llm');
@@ -1488,8 +1493,9 @@
         llm_unreachable: '无法连接模型服务',
         llm_upstream_error: '模型服务返回错误',
         llm_empty: '模型没有返回内容',
-        network: '连接服务端失败',
-        static: '静态页面没有连接本机服务端'
+        network: '连接在线服务失败，请检查服务地址与网络',
+        static: '当前为在线正式版，但尚未连接在线服务端；请到「实用中心 → 在线服务」填写已部署的 server.py 地址，或在本机启动 serve.sh',
+        online_service_required: '当前为在线正式版，需要连接在线服务端（server.py + 真实大模型）；旧离线演示已停用'
       };
       return map[code || ''] || '请求失败，请稍后再试';
     }
@@ -1498,7 +1504,7 @@
       rowEl.remove();
       const note = {
         id: U.uid('n'), role: 'note', cls: 'plain', ts: Date.now(),
-        text: '⚠ 真实大模型暂不可用：' + modelErrorText(code) + '。你的消息已保留；请检查本机 serve.sh 与网络后再试，本次不会用本地模拟回复顶替。'
+        text: '⚠ 真实大模型暂不可用：' + modelErrorText(code) + '。你的消息已保留；请到「实用中心 → 在线服务」检查连接后再试，本次不会用本地模拟回复顶替。'
       };
       conv.messages.push(note);
       saveConv();
@@ -1518,7 +1524,10 @@
         const required = !!(cfg && cfg.required);
         const offline = !!(SY.mode && SY.mode.isOffline && SY.mode.isOffline());
         if (!cfg || !cfg.enabled) {
-          if (required) { finishModelFailure(rowEl, offline ? 'offline' : 'llm_not_configured', opts); return; }
+          if (required) {
+            var failCode = offline ? 'offline' : (cfg && cfg.reason === 'static' ? 'static' : (cfg && cfg.reason === 'unreachable' ? 'network' : 'llm_not_configured'));
+            finishModelFailure(rowEl, failCode, opts); return;
+          }
           local(); return;
         }
         if (offline) {
@@ -1566,7 +1575,8 @@
           const col = U.query('.chat-col', rowEl);
           if (col) col.appendChild(mEl);
         }
-        mEl.innerHTML = assistantMetaHtml(rowEl.dataset.id);
+        const mm = conv.messages.find(x => x.id === rowEl.dataset.id);
+        mEl.innerHTML = assistantMetaHtml(rowEl.dataset.id, mm && mm.ts, !!(mm && mm.bookmarked));
         done();
       };
       if (reduce || text.length < 4) { finish(); return; }
@@ -1771,6 +1781,7 @@
       }
 
       const imageToSend = narr ? null : pendingImage;
+      if (!conv.title && !narr) conv.title = text.replace(/\s+/g, ' ').trim().slice(0, 26);
       const userMsg = { id: U.uid('m'), role: 'user', text, ts: Date.now() };
       if (opts.branch) userMsg.branch = true;
       if (narr) userMsg.narr = true;
@@ -1989,6 +2000,9 @@
         body: `<div class="chat-menu">
           <a class="btn btn-ghost btn-block" href="#/agent/${encodeURIComponent(agent.id)}">查看角色档案</a>
           <button class="btn btn-ghost btn-block" type="button" id="chat-menu-mem">记忆库（${S.memories(agent.id).length}）</button>
+          <button class="btn btn-ghost btn-block" type="button" id="chat-menu-export">导出本次对话（Markdown / TXT / JSON）</button>
+          <button class="btn btn-ghost btn-block" type="button" id="chat-menu-prompt">插入提示词库</button>
+          <button class="btn btn-ghost btn-block" type="button" id="chat-menu-stats">本对话统计</button>
           <button class="btn btn-ghost btn-block" type="button" id="chat-menu-proactive">让 TA 主动发消息</button>
           <button class="btn btn-ghost btn-block" type="button" id="chat-menu-settings">打开设置中心</button>
           <button class="btn btn-ghost btn-block" type="button" id="chat-menu-withdraw-all">撤回我的全部发言</button>
@@ -1998,11 +2012,26 @@
         actions: [{ label: '关闭', kind: 'ghost' }]
       });
       const mm = document.getElementById('chat-menu-mem');
+      const mEx = document.getElementById('chat-menu-export');
+      const mPr = document.getElementById('chat-menu-prompt');
+      const mSt = document.getElementById('chat-menu-stats');
       const mc = document.getElementById('chat-menu-clear');
       const mpb = document.getElementById('chat-menu-proactive');
       const msb = document.getElementById('chat-menu-settings');
       const mwa = document.getElementById('chat-menu-withdraw-all');
       if (mm) mm.addEventListener('click', () => { SY.ui.closeModal(); openDrawer(); });
+      if (mEx) mEx.addEventListener('click', () => {
+        if (!window.SY || !SY.tools || !SY.tools.openExportDialog) { SY.ui.toast('实用中心未加载', 'warn'); return; }
+        SY.ui.closeModal(); SY.tools.openExportDialog(agent, conv);
+      });
+      if (mPr) mPr.addEventListener('click', () => {
+        if (!window.SY || !SY.tools || !SY.tools.openPromptPicker) { SY.ui.toast('实用中心未加载', 'warn'); return; }
+        SY.ui.closeModal(); SY.tools.openPromptPicker(inputEl);
+      });
+      if (mSt) mSt.addEventListener('click', () => {
+        if (!window.SY || !SY.tools || !SY.tools.openConvStats) { SY.ui.toast('实用中心未加载', 'warn'); return; }
+        SY.ui.closeModal(); SY.tools.openConvStats(agent, conv);
+      });
       if (mpb) mpb.addEventListener('click', () => { SY.ui.closeModal(); setT(() => sendProactive('manual'), 260); });
       if (msb) msb.addEventListener('click', () => { SY.ui.closeModal(); location.hash = '#/settings'; });
       if (mwa) mwa.addEventListener('click', async () => {
@@ -2173,6 +2202,13 @@
           mutatePaint();
           SY.ui.toast('已撤回 ' + removed + ' 条消息 · 你的发言已全数撤回', 'success', 2400);
         });
+        return;
+      }
+      if (act === 'bookmark') {
+        msg.bookmarked = !msg.bookmarked;
+        saveConv();
+        paintMessages(); toBottom(false);
+        SY.ui.toast(msg.bookmarked ? '已收藏这条消息（可在「实用中心」查看全部书签）' : '已取消收藏', msg.bookmarked ? 'success' : '', 1800);
         return;
       }
       if (msg.role !== 'assistant') return;

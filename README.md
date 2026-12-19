@@ -4,8 +4,8 @@
 
 - 官网首页（Shenling Yue 品牌重制）：`index.html` —— 角色图鉴、深度体验、**多元登录方式**、多模态 AIGC、星玥会馆、下载专区、FAQ、更新日志；配 `icon.svg` 全新 S 形星轨图标
 - 网页版应用（免安装）：`app.html`（完整功能，含首页 / 社区 / 工坊 / 对话 / 会员 / 应用介绍 / 我的；静态托管下真实支付被禁用、双端互联为离线模式）
-- **安卓 APK 下载**（点击即浏览器下载）：`download/shenling-yue-v1.1.9.apk`（1248 KB，Android 6.0+，离线可用；仅联网权限用于版本自动更新检查与打开新版下载页）
-- 网页离线包：`download/shenling-yue-v1.1.9.zip`
+- **安卓 APK 下载**（点击即浏览器下载）：`download/shenling-yue-v1.2.0.apk`（1281 KB，Android 6.0+，在线正式版客户端；联网权限用于连接在线服务、版本检查与打开新版下载页）
+- 网页离线包：`download/shenling-yue-v1.2.0.zip`
 - 版本自动更新清单：`version.json`（网页版 / APK 启动后自动检查）
 - 星玥训练场（从零训练 Tiny LM × Omni-Lite）：`app.html#/lab`
 - **Xingyan V1.2 Pro 模型页**：`xingyan.html` —— 约 888,888,888 兆亿参数名义规格、主字典 888888888兆亿余字 + 核心 8888 词表、资源下界与 8888 词表真实缩比实例；如实标注名义架构不宣称本地实例化
@@ -14,7 +14,7 @@
 
 ## 说明
 
-这是一个由主项目 `shenling-yue/official/build-site.sh` 生成并同步的静态官网 + 离线演示网页。当前 GitHub Pages 静态站不携带任何密钥，对话由本地演示引擎生成；在电脑上运行主项目的 `server.py`（`serve.sh` 自动读取本机 `deploy/llm.env` 里的 DeepSeek 密钥）后，对话会经 `/api/chat` 调用 DeepSeek `/chat/completions`，由真实大模型生成，严格模式下失败/离线直接提示、不再用本地引擎顶替。语音使用浏览器语音合成（APK 内为安卓系统 TTS），角色形象由程序化 SVG 生成；「充值与会员」在本仓库（静态官网）中为本地演示实现，不产生真实扣费（通过 `<meta name="sy-billing-disabled">` 明确关闭后端支付探测）。
+这是一个由主项目 `shenling-yue/official/build-site.sh` 生成并同步的静态官网 + **在线正式版前端**。当前 GitHub Pages 静态站不携带任何密钥；打开 `app.html` 后进入「实用中心 → 在线服务」填写已部署的 `server.py` 地址并测试连接（server.py 已内置 CORS），即可经 `/api/chat` 调用真实大模型。未连接时会明确提示「在线正式版 · 未连接服务」，不使用本地演示引擎冒充回复。语音使用浏览器语音合成（APK 内为安卓系统 TTS），角色形象由程序化 SVG 生成；「充值与会员」在本仓库（静态官网）中为本地演示实现，不产生真实扣费（通过 `<meta name="sy-billing-disabled">` 明确关闭后端支付探测）。
 
 双端同步 / USB 有线直连 / 可选真实支付（Stripe）需要在本机运行主项目内的 `server.py`；GitHub Pages 上「双端互联」显示为离线模式，可扫码打开、导出/导入 JSON 备份。
 

@@ -1,0 +1,16 @@
+{
+  "name": "Shenling Yue · Xingyan V1.2 Pro",
+  "short_name": "Shenling Yue",
+  "description": "Shenling Yue 在线正式版：连接在线服务端，由真实 AI 大模型驱动对话；共创社区、工坊、训练场与完整备份恢复。",
+  "lang": "zh-CN",
+  "start_url": "./app.html#/home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#080b14",
+  "theme_color": "#0a0e19",
+  "icons": [
+    { "src": "css/brand-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "css/brand-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

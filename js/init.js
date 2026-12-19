@@ -43,9 +43,16 @@
       small.textContent = '联网并连接 server.py 后启用真实大模型';
       el.title = '当前为离线模式，真实大模型调用已暂停';
     } else if (c && !c.enabled) {
-      b.textContent = '本地演绎 · 演示模式';
-      small.textContent = '配置 SY_LLM_API_KEY 后启用默认真实模型';
-      el.title = '当前未配置真实大模型；静态演示与离线环境保留本地演绎';
+      const onlineReq = !!(window.SY && SY.llm && SY.llm.onlineRequired && SY.llm.onlineRequired());
+      if (onlineReq) {
+        b.textContent = '在线正式版 · 未连接服务';
+        small.textContent = '前往「实用中心 → 在线服务」连接 server.py';
+        el.title = '在线正式版需要连接在线服务端（server.py + 真实大模型）；离线演示已停用';
+      } else {
+        b.textContent = '本地开发 · 自动测试模式';
+        small.textContent = '仅本地开发/测试保留；正式发行版必须连接在线服务';
+        el.title = '当前为本地开发/测试环境且未配置真实大模型；正式发行版不会使用本地演示';
+      }
     } else {
       b.textContent = '正在检测真实模型…';
       small.textContent = 'server.py · /api/chat/config';

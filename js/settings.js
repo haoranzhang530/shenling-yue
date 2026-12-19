@@ -14,7 +14,7 @@
 
   const U = SY.util, S = SY.store;
   const FEEDBACK_EMAIL = 'haoran.zhang530@gmail.com';
-  const APP_VERSION = (window.SY && SY.versionInfo && SY.versionInfo.version) || '1.1.9';
+  const APP_VERSION = (window.SY && SY.versionInfo && SY.versionInfo.version) || '1.2.0';
   const APP_BUILD = (window.SY && SY.versionInfo && SY.versionInfo.build) || '2026.12.19';
   const ROAMING_DAYS = 60;
   const DAY = 86400000;

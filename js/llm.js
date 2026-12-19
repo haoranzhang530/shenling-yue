@@ -14,6 +14,7 @@
   var MODEL_BRAND = 'Xingyan V1.2 Pro';
   function esc(s) { return U && U.esc ? U.esc(String(s == null ? '' : s)) : String(s == null ? '' : s); }
 
+  var API_BASE_KEY = 'sy_api_base';
   var state = {
     config: null,          // { enabled, model, provider }
     required: false,       // 服务端配置了真实模型：禁止用本地引擎顶替
@@ -39,8 +40,43 @@
       return !!document.querySelector('meta[name="sy-billing-disabled"]');
     } catch (e) { return true; }
   }
+  function normalizeBase(v) {
+    var raw = String(v == null ? '' : v).trim();
+    if (!raw) return '';
+    try {
+      var u = new URL(raw, location.href);
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+      var base = u.origin + u.pathname.replace(/\/+$/, '');
+      if (base.indexOf('?') >= 0 || base.indexOf('#') >= 0) base = u.origin + u.pathname.replace(/\/+$/, '');
+      return base.replace(/\/$/, '');
+    } catch (e) { return ''; }
+  }
+  function apiBase() {
+    try {
+      var stored = localStorage.getItem(API_BASE_KEY);
+      if (stored != null) return normalizeBase(stored);
+    } catch (e) {}
+    if (typeof window !== 'undefined' && window.SY_API_BASE) return normalizeBase(window.SY_API_BASE);
+    try {
+      var q = new URLSearchParams(location.search || '').get('api');
+      if (q) return normalizeBase(q);
+    } catch (e) {}
+    return '';
+  }
+  function setApiBase(v) {
+    var base = normalizeBase(v);
+    try { if (base) localStorage.setItem(API_BASE_KEY, base); else localStorage.removeItem(API_BASE_KEY); } catch (e) {}
+    state.checkedAt = 0; state.loading = null;
+    SY.emit('llm:change', state.config || disabled('api_base_changed'));
+    return base;
+  }
+  function apiUrl(path) {
+    var b = apiBase();
+    return b ? (b + path) : path;
+  }
+  function onlineRequired() { return !!apiBase() || staticHosting(); }
   function disabled(reason) {
-    return { enabled: false, model: '', provider: 'local', reason: reason || 'disabled', required: requiredFlag() };
+    return { enabled: false, model: '', provider: 'local', reason: reason || 'disabled', required: requiredFlag() || onlineRequired(), onlineOfficial: onlineRequired() };
   }
   function requiredFlag() {
     if (state.required) return true;
@@ -54,14 +90,19 @@
   function refresh() {
     var prevKey = state.config ? (state.config.enabled + '|' + state.config.model) : '';
     state.loading = null;
-    if (staticHosting()) { state.config = disabled('static'); state.checkedAt = 0; return Promise.resolve(state.config); }
+    if (!apiBase() && staticHosting()) {
+      state.config = disabled('static');
+      var sk = 'false|static';
+      if (sk !== prevKey) SY.emit('llm:change', state.config);
+      state.checkedAt = 0; return Promise.resolve(state.config);
+    }
     if (offlineNow()) { state.config = disabled('offline'); state.checkedAt = 0; return Promise.resolve(state.config); }
     state.checkedAt = Date.now();
     var ctrl = null, timer = null;
     try { ctrl = new AbortController(); } catch (e) {}
     var opts = { method: 'GET', cache: 'no-store', headers: { 'Accept': 'application/json' } };
     if (ctrl) { opts.signal = ctrl.signal; }
-    var p = fetch('/api/chat/config', opts).then(function (r) {
+    var p = fetch(apiUrl('/api/chat/config'), opts).then(function (r) {
       if (!r || !r.ok) throw new Error('http_' + (r ? r.status : 0));
       return r.json();
     }).then(function (j) {
@@ -88,8 +129,8 @@
   function config(force) {
     if (!force && state.config && (Date.now() - state.checkedAt) < CACHE_MS) return Promise.resolve(state.config);
     if (!force && state.loading) return state.loading;
-    if (staticHosting() || offlineNow()) {
-      var d = disabled(staticHosting() ? 'static' : 'offline');
+    if ((!apiBase() && staticHosting()) || offlineNow()) {
+      var d = disabled((!apiBase() && staticHosting()) ? 'static' : 'offline');
       if (!state.config || state.config.enabled) { state.config = d; SY.emit('llm:change', d); }
       state.checkedAt = 0; // 离线期间不缓存，切回在线后可立即重新探测
       return Promise.resolve(d);
@@ -100,7 +141,7 @@
   function label(cfg) {
     cfg = cfg || state.config;
     if (cfg && cfg.enabled) return MODEL_BRAND + (cfg.model ? ' · ' + cfg.model : '');
-    if ((cfg && cfg.required) || requiredFlag()) return MODEL_BRAND + ' 未连接';
+    if ((cfg && cfg.required) || requiredFlag() || onlineRequired()) return MODEL_BRAND + ' 未连接';
     return '离线演示引擎';
   }
   function modelsFor(cfg) {
@@ -198,9 +239,9 @@
   function reply(opts) {
     opts = opts || {};
     if (offlineNow()) return Promise.resolve({ ok: false, error: 'offline' });
-    if (staticHosting()) return Promise.resolve({ ok: false, error: 'static' });
+    if (!apiBase() && staticHosting()) return Promise.resolve({ ok: false, error: 'static' });
     return config().then(function (cfg) {
-      if (!cfg || !cfg.enabled) return { ok: false, error: 'not_configured' };
+      if (!cfg || !cfg.enabled) return { ok: false, error: (cfg && cfg.reason === 'static') ? 'static' : ((cfg && cfg.reason === 'unreachable') ? 'network' : 'not_configured') };
       if (offlineNow()) return { ok: false, error: 'offline' };
       var body = {
         system: buildSystem(opts.agent, opts),
@@ -218,7 +259,7 @@
       var fopts = { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(body) };
       if (ctrl) fopts.signal = ctrl.signal;
       var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, REQ_TIMEOUT) : null;
-      return fetch('/api/chat', fopts).then(function (r) {
+      return fetch(apiUrl('/api/chat'), fopts).then(function (r) {
         if (timer) clearTimeout(timer);
         return r.json().catch(function () { return { ok: false, error: 'bad_response' }; }).then(function (j) {
           if (j && j.ok && typeof j.text === 'string' && j.text.trim()) {
@@ -237,6 +278,7 @@
 
   SY.llm = {
     config: config, refresh: refresh, peek: peek, reply: reply, MODEL_BRAND: MODEL_BRAND, models: modelsFor,
+    apiBase: apiBase, setApiBase: setApiBase, apiUrl: apiUrl, onlineRequired: onlineRequired,
     buildSystem: buildSystem, buildMessages: buildMessages, label: label,
     state: state, _limits: { MAX_MESSAGES: MAX_MESSAGES, MAX_TOTAL_CHARS: MAX_TOTAL_CHARS }
   };

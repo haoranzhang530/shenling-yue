@@ -1,21 +1,21 @@
 {
   "name": "Shenling Yue",
-  "version": "1.1.9",
+  "version": "1.2.0",
   "build": "2026.12.19",
-  "versionCode": 11,
+  "versionCode": 12,
   "releasedAt": "2026-12-19",
   "notes": [
-    "全页面深度优化：全局 polish 样式层、路由切换顶部流光、侧栏默认真实 AI 模型状态、导航 aria-current 同步、全局焦点/滚动条/卡片/按钮/底栏质感统一",
-    "在线模式默认真实 AI 大模型：所有页面预取 /api/chat/config，侧栏显示「真实大模型 · 默认」；对话页仍可手动切换 Xingyan V1.2 Pro / Shenling Yue V1.2.3（兼容）/ DeepSeek Chat / DeepSeek Reasoner，选择按会话保存",
-    "主应用版本 1.1.9（versionCode 11）；APK、网页离线包、官网、version.json 与 README 同步更新",
-    "保留 v1.1.8 的模型手动切换与 v1.1.7 的 88,888 核心字海 / 88,945 词元训练场",
-    "Xingyan V1.2 Pro 的 888,888,888 兆亿参数、888888888 兆亿余字主字典仍为名义规格、未实例化；在线推理由 server.py 配置的 DeepSeek 上游承担"
+    "在线正式版 v1.2.0：离线演示停用，默认连接在线服务端调用真实 AI 大模型；支持在「实用中心 → 在线服务」填写已部署的 server.py 地址并测试连接（跨域需服务端设置 CORS），未连接时明确提示且不由本地演示伪造回复",
+    "实用中心新增 24 项实用能力：完整备份与恢复（全量 sy_ 数据 + FNV-1a 校验和、覆盖/合并恢复、恢复前自动快照与回滚）、在线服务诊断、数据统计、跨会话搜索、会话管理（重命名/置顶/归档）、示例提示词库、角色卡片导入导出、主题外观、PIN 锁、签到、存储管理、跨标签同步、PWA、命令面板与快捷键等",
+    "对话增强：消息收藏（☆/★）、单会话导出 Markdown/TXT/JSON、批量导出全部会话、对话内插入提示词库、自动会话标题；更多菜单新增导出/提示词/统计入口",
+    "主应用版本 1.2.0（versionCode 12）；APK、网页离线包、官网、version.json 与 README 同步更新",
+    "保留 88,888 核心词表 / 88,945 词元训练场与九阶段真实性审计：Xingyan V1.2 Pro 的 888,888,888 兆亿参数与 888888888 兆亿余字主字典仍为名义规格、未实例化，在线推理由 server.py 配置的 DeepSeek 承担"
   ],
   "apk": {
-    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.1.9.apk",
-    "name": "shenling-yue-v1.1.9.apk",
-    "size": 1278585,
-    "sha256": "7247bcfa1ec4da75afcef0b586fc763961038c944fa939e792da6fc598732523"
+    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.2.0.apk",
+    "name": "shenling-yue-v1.2.0.apk",
+    "size": 1311491,
+    "sha256": "69964291aaaa66d37048b6984eb58e2f06487c851776ee0e8887c7c460d8fc42"
   },
   "web": {
     "url": "https://haoranzhang530.github.io/shenling-yue/app.html"
