@@ -560,8 +560,10 @@
     var isLocal = c.backend === 'local' || (c.localEngine && c.localEngine.enabled);
     var detail = el('div');
     detail.appendChild(el('b', '', (c.enabled ? '服务在线' : (isLocal ? '本地引擎未就绪' : '服务在线 · 上游未配置')) + ' · '));
+    var le = c.localEngine || {};
+    var nativeLocal = le.engineType === 'native-open-generation' || c.upstreamModel === 'native-qwen2.5-0.5b-open';
     if (isLocal) {
-      detail.appendChild(document.createTextNode('模型 ' + brand + ' / Shenling Yue V1.2.3 · 本地自研引擎 ' + (c.upstreamModel || 'local-tinyml-sft3') + '（第 3 次连续微调 · 零外部 API 费用） · ' + (c.limits ? (c.limits.rpm + ' RPM · 默认 ' + fmtNum(c.limits.defaultQuota) + ' tokens/Key') : '') + ' · API Platform ' + (c.platformVersion || '2.0.0')));
+      detail.appendChild(document.createTextNode('模型 ' + brand + ' / Shenling Yue V1.2.3 · ' + (nativeLocal ? '本地原生开放生成 ' + (le.baseModel || 'Qwen2.5-0.5B-Instruct') + '（无预设候选 · 实时逐 token 续写）' : '本地自研引擎 ' + (c.upstreamModel || 'local-tinyml-sft3') + '（第 3 次连续微调 · 候选重排）') + ' · 零外部 API 费用 · ' + (c.limits ? (c.limits.rpm + ' RPM · 默认 ' + fmtNum(c.limits.defaultQuota) + ' tokens/Key') : '') + ' · API Platform ' + (c.platformVersion || '2.0.0')));
     } else {
       detail.appendChild(document.createTextNode('模型 ' + brand + '（' + model + '） · 上游 ' + (c.provider || '—') + ' / ' + (c.upstreamModel || '—') + ' · ' + (c.limits ? (c.limits.rpm + ' RPM · 默认 ' + fmtNum(c.limits.defaultQuota) + ' tokens/Key') : '') + ' · API Platform ' + (c.platformVersion || '2.0.0')));
     }
@@ -571,7 +573,9 @@
     var note = $('#status-note');
     if (note) note.textContent = c.enabled
       ? (isLocal
-        ? '本地自研引擎已启用：自创 API Key 调用第 3 次连续微调的本地模型（受约束似然重排），不消耗 DeepSeek / DSH API Key，不产生外部 API 费用；输出为教学级短句，非通用超大模型。'
+        ? (nativeLocal
+          ? '本地原生开放生成引擎已启用：Qwen2.5-0.5B-Instruct（GGUF Q4_K_M）真实预训练模型，无预设候选、逐 token 实时续写；不消耗 DeepSeek / DSH API Key，不产生外部 API 费用；不是 888,888,888 兆亿参数本体。'
+          : '本地自研引擎已启用：自创 API Key 调用第 3 次连续微调的本地模型（受约束似然重排），不消耗 DeepSeek / DSH API Key，不产生外部 API 费用；输出为教学级短句，非通用超大模型。')
         : 'API 服务已连接。创建 Key 后可直接调用 /v1/chat/completions；也可先在「接口文档 → 在线调试」体验。')
       : (isLocal ? '本地自研引擎未就绪：请确认服务端存在 training/local_infer.js 与第 3 轮微调权重，并已安装 Node。' : 'API 服务已连接，但服务端尚未配置上游大模型（SY_LLM_API_KEY）。请在服务端配置后重启。');
   }

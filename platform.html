@@ -226,7 +226,7 @@
 
       <article class="ds-card ds-card-pad">
         <h2 class="ds-card-h2">可用模型</h2>
-        <p class="ds-sub-sm">Xingyan V1.2 Pro（默认旗舰）与 Shenling Yue V1.2.3（上一代兼容别名）默认由本地自研第 3 次连续微调引擎提供推理（零外部 API 费用，不消耗 DeepSeek / DSH API Key）；若服务端显式切换为 upstream 模式，才会出现上游模型目录。</p>
+        <p class="ds-sub-sm">Xingyan V1.2 Pro（默认旗舰）与 Shenling Yue V1.2.3（上一代兼容别名）默认由本地原生开放生成引擎提供推理：Qwen2.5-0.5B-Instruct（真实预训练模型、无预设候选、逐 token 实时续写；零外部 API 费用，不消耗 DeepSeek / DSH API Key）；可通过 SY_LOCAL_ENGINE=candidate 回退旧 TinyLM 候选引擎；若服务端显式切换为 upstream 模式，才会出现上游模型目录。</p>
         <div class="p-model-grid" id="model-grid" aria-live="polite">
           <div class="p-model-card"><b>Xingyan V1.2 Pro</b><span>旗舰默认 · xingyan-v1.2-pro</span><small>读取模型目录中…</small></div>
           <div class="p-model-card"><b>Shenling Yue V1.2.3</b><span>上一代兼容 · shenling-yue-v1.2.3</span><small>读取模型目录中…</small></div>
@@ -376,7 +376,7 @@
             </tbody>
           </table>
         </div>
-        <p class="ds-footnote">默认本地后端：自创 API Key 由本地自研第 3 次连续微调 TinyLM 缩比引擎提供回复（受约束似然重排），不调用 DeepSeek / DSH API Key、不产生外部 API 费用；这是教学级短句模型，不是 888,888,888 兆亿参数本体。Xingyan V1.2 Pro 的 888,888,888 兆亿参数与 888888888 兆亿余字主字典仍为名义发布规格、未实例化。仅当服务端显式设置 SY_API_BACKEND=upstream 时才使用上游模型。</p>
+        <p class="ds-footnote">默认本地后端：自创 API Key 由本地原生 Qwen2.5-0.5B-Instruct 开放生成引擎提供回复（真实自回归续写、无预设候选、逐 token 实时输出），不调用 DeepSeek / DSH API Key、不产生外部 API 费用；本地基座约 0.5B 参数，不是 888,888,888 兆亿参数本体。Xingyan V1.2 Pro 的 888,888,888 兆亿参数与 888888888 兆亿余字主字典仍为名义发布规格、未实例化。仅当服务端显式设置 SY_API_BACKEND=upstream 时才使用上游模型。</p>
       </article>
     </section>
 
@@ -389,7 +389,7 @@
         <details class="ds-faq"><summary>消费金额是真实账单吗？</summary><p>不是。页面金额按示例单价估算，仅用于用量展示；真实计费以服务端上游模型账单为准。</p></details>
         <details class="ds-faq"><summary>充值会真实扣费吗？</summary><p>本平台充值页为简约界面与流程演示，不接入真实支付渠道、不产生扣费；API 默认本地自研引擎零外部 API 费用。真实购买请前往主应用「充值与会员」或联系管理员。</p></details>
         <details class="ds-faq"><summary>API Key 明文忘记保存怎么办？</summary><p>服务端只保存 SHA-256 摘要，无法找回明文；请在「API keys」中轮换（旧 Key 立即失效）或创建新的 Key。</p></details>
-        <p class="ds-feedback">本平台默认使用本地自研第 3 次连续微调引擎，自创 API Key 不依赖 DeepSeek / DSH API Key，不产生外部 API 费用。需要反馈或企业合作？<a href="mailto:haoran.zhang530@gmail.com">haoran.zhang530@gmail.com</a> · <a href="index.html">返回 Shenling Yue 主站</a></p>
+        <p class="ds-feedback">本平台默认使用本地原生 Qwen2.5-0.5B-Instruct 开放生成引擎，自创 API Key 不依赖 DeepSeek / DSH API Key，不产生外部 API 费用。需要反馈或企业合作？<a href="mailto:haoran.zhang530@gmail.com">haoran.zhang530@gmail.com</a> · <a href="index.html">返回 Shenling Yue 主站</a></p>
       </article>
       <article class="ds-card ds-card-pad" id="upgrades">
         <details class="ds-faq">
@@ -444,8 +444,8 @@
           <table class="ds-table">
             <thead><tr><th>模型</th><th>说明</th><th>示例估算价</th></tr></thead>
             <tbody>
-              <tr><td><b>Xingyan V1.2 Pro</b></td><td>默认旗舰 · OpenAI 兼容 · 本地自研第 3 次连续微调引擎（零外部 API 费用）</td><td>¥2.00 / 百万 tokens（示例估算）</td></tr>
-              <tr><td><b>Shenling Yue V1.2.3</b></td><td>上一代兼容别名 · 本地自研第 3 次连续微调引擎（零外部 API 费用）</td><td>¥2.00 / 百万 tokens（示例估算）</td></tr>
+              <tr><td><b>Xingyan V1.2 Pro</b></td><td>默认旗舰 · OpenAI 兼容 · 本地原生 Qwen2.5-0.5B 开放生成（无预设候选，零外部 API 费用）</td><td>¥2.00 / 百万 tokens（示例估算）</td></tr>
+              <tr><td><b>Shenling Yue V1.2.3</b></td><td>上一代兼容别名 · 本地原生 Qwen2.5-0.5B 开放生成（无预设候选，零外部 API 费用）</td><td>¥2.00 / 百万 tokens（示例估算）</td></tr>
               <tr><td><b>上游模式（可选）</b></td><td>仅当服务端显式设置 SY_API_BACKEND=upstream 时启用，会消耗上游 API 费用</td><td>按服务端上游账单</td></tr>
             </tbody>
           </table>
