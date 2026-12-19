@@ -1,21 +1,19 @@
 {
   "name": "Shenling Yue",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "build": "2026.12.19",
-  "versionCode": 12,
+  "versionCode": 13,
   "releasedAt": "2026-12-19",
   "notes": [
-    "在线正式版 v1.2.0：离线演示停用，默认连接在线服务端调用真实 AI 大模型；支持在「实用中心 → 在线服务」填写已部署的 server.py 地址并测试连接（跨域需服务端设置 CORS），未连接时明确提示且不由本地演示伪造回复",
-    "实用中心新增 24 项实用能力：完整备份与恢复（全量 sy_ 数据 + FNV-1a 校验和、覆盖/合并恢复、恢复前自动快照与回滚）、在线服务诊断、数据统计、跨会话搜索、会话管理（重命名/置顶/归档）、示例提示词库、角色卡片导入导出、主题外观、PIN 锁、签到、存储管理、跨标签同步、PWA、命令面板与快捷键等",
-    "对话增强：消息收藏（☆/★）、单会话导出 Markdown/TXT/JSON、批量导出全部会话、对话内插入提示词库、自动会话标题；更多菜单新增导出/提示词/统计入口",
-    "主应用版本 1.2.0（versionCode 12）；APK、网页离线包、官网、version.json 与 README 同步更新",
-    "保留 88,888 核心词表 / 88,945 词元训练场与九阶段真实性审计：Xingyan V1.2 Pro 的 888,888,888 兆亿参数与 888888888 兆亿余字主字典仍为名义规格、未实例化，在线推理由 server.py 配置的 DeepSeek 承担"
+    "v1.2.1 修复「模型切换点击无反应」：未连接在线服务时模型选择器不再禁用，仍可点击并显示 4 个可选模型（Xingyan V1.2 Pro / Shenling Yue V1.2.3 / DeepSeek Chat / DeepSeek Reasoner）；选择后保存为该会话预选模型并立即弹出连接引导（去实用中心 → 在线服务），连接后生效；再次选择当前模型也会给出提示；已连接时的模型切换保持正常",
+    "主应用版本 1.2.1（versionCode 13）；APK、网页离线包、官网、version.json 与 README 同步更新",
+    "保留 v1.2.0 在线正式版、完整备份与恢复、实用中心 24 项能力、88,888 核心词表 / 88,945 词元训练场与九阶段真实性审计（Xingyan V1.2 Pro 名义规格未实例化，在线由真实大模型承担）"
   ],
   "apk": {
-    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.2.0.apk",
-    "name": "shenling-yue-v1.2.0.apk",
+    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.2.1.apk",
+    "name": "shenling-yue-v1.2.1.apk",
     "size": 1311491,
-    "sha256": "69964291aaaa66d37048b6984eb58e2f06487c851776ee0e8887c7c460d8fc42"
+    "sha256": "9d1592871510dc1ef7c941565d10b818a4d68605f4b0e66b02cbf494ec239295"
   },
   "web": {
     "url": "https://haoranzhang530.github.io/shenling-yue/app.html"

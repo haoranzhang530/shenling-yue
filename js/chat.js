@@ -1363,14 +1363,24 @@
       musicBtn.setAttribute('aria-pressed', musicOn ? 'true' : 'false');
       musicBtn.title = musicOn ? '聊天音乐：开' : '聊天音乐：关';
     }
+    var MODEL_FALLBACK = [
+      { id: 'xingyan-v1.2-pro', name: 'Xingyan V1.2 Pro', label: 'Xingyan V1.2 Pro', upstreamModel: 'deepseek-chat', description: '旗舰默认 · 平台主代号' },
+      { id: 'shenling-yue-v1.2.3', name: 'Shenling Yue V1.2.3', label: 'Shenling Yue V1.2.3', upstreamModel: 'deepseek-chat', description: '上一代兼容别名' },
+      { id: 'deepseek-chat', name: 'DeepSeek Chat', label: 'DeepSeek Chat', upstreamModel: 'deepseek-chat', description: '日常对话' },
+      { id: 'deepseek-reasoner', name: 'DeepSeek Reasoner', label: 'DeepSeek Reasoner', upstreamModel: 'deepseek-reasoner', description: '深度思考' }
+    ];
     function modelOptions(cfg) {
-      try { return (window.SY && SY.llm && SY.llm.models) ? SY.llm.models(cfg) : []; } catch (e) { return []; }
+      var list = [];
+      try { list = (window.SY && SY.llm && SY.llm.models) ? SY.llm.models(cfg) : []; } catch (e) { list = []; }
+      if (Array.isArray(list) && list.length) return list;
+      return MODEL_FALLBACK.map(function (m) { return Object.assign({}, m); });
     }
     function currentModelEntry(cfg) {
       var list = modelOptions(cfg);
       if (!list.length) return null;
       var wanted = selectedModelId || (cfg && cfg.defaultModel) || 'xingyan-v1.2-pro';
       var hit = list.find(function (m) { return m.id === wanted; });
+      if (!hit && !(cfg && cfg.enabled)) hit = list.find(function (m) { return m.id === wanted; });
       if (!hit) hit = list.find(function (m) { return m.id === ((cfg && cfg.defaultModel) || 'xingyan-v1.2-pro'); }) || list[0];
       if (hit && selectedModelId !== hit.id) selectedModelId = hit.id;
       return hit;
@@ -1380,17 +1390,9 @@
       var list = modelOptions(cfg);
       var off = !!(window.SY && SY.mode && SY.mode.isOffline && SY.mode.isOffline());
       var onlineReq = !!(window.SY && SY.llm && SY.llm.onlineRequired && SY.llm.onlineRequired());
-      modelSelectEl.replaceChildren();
-      if (!cfg || !cfg.enabled || off || !list.length) {
-        var localOpt = document.createElement('option');
-        localOpt.value = '';
-        localOpt.textContent = off ? '离线 · 真实模型暂停' : (onlineReq ? '在线正式版 · 未连接服务' : '本地演绎 · 演示模式');
-        modelSelectEl.appendChild(localOpt);
-        modelSelectEl.disabled = true;
-        modelSelectEl.title = off ? '当前为离线模式；恢复在线后调用真实大模型' : (onlineReq ? '在线正式版需要连接在线服务端：前往「实用中心 → 在线服务」' : '当前为本地开发/测试模式；配置真实大模型后可手动切换模型');
-        return;
-      }
+      var connected = !!(cfg && cfg.enabled && !off);
       var current = currentModelEntry(cfg);
+      modelSelectEl.replaceChildren();
       list.forEach(function (m) {
         var opt = document.createElement('option');
         opt.value = m.id;
@@ -1398,9 +1400,15 @@
         if (m.description) opt.title = m.description;
         modelSelectEl.appendChild(opt);
       });
-      if (current) modelSelectEl.value = current.id;
-      modelSelectEl.disabled = list.length < 2;
-      modelSelectEl.title = current ? '当前对话模型：' + (current.name || current.id) + (current.upstreamModel ? '（上游 ' + current.upstreamModel + '）' : '') + '；可手动切换' : '手动切换本对话使用的 AI 聊天模型';
+      if (current) modelSelectEl.value = current.id; else if (list[0]) modelSelectEl.value = list[0].id;
+      // 关键修复：未连接时也不禁用模型选择器；点击可查看/预选模型，选择后给出明确的连接引导
+      modelSelectEl.disabled = list.length === 0;
+      modelSelectEl.classList.toggle('is-unconnected', !connected);
+      var stateLabel = off ? '离线模式 · 真实模型暂停' : (onlineReq ? '在线正式版 · 未连接服务' : '本地开发 · 未配置真实模型');
+      modelSelectEl.title = connected
+        ? (current ? '当前对话模型：' + (current.name || current.id) + (current.upstreamModel ? '（上游 ' + current.upstreamModel + '）' : '') + '；点击可手动切换' : '手动切换本对话使用的 AI 聊天模型')
+        : (stateLabel + '；点击可选择模型，连接在线服务后生效');
+      modelSelectEl.setAttribute('aria-label', '手动切换本对话使用的 AI 聊天模型' + (connected ? '' : '（未连接在线服务，选择后会提示连接）'));
     }
     function paintEngineHint(cfg) {
       if (!hintEl) return;
@@ -2127,15 +2135,42 @@
     });
     if (modelSelectEl) modelSelectEl.addEventListener('change', () => {
       const id = modelSelectEl.value;
-      if (!id || id === selectedModelId) return;
+      if (!id) return;
+      if (id === selectedModelId) {
+        const sameCfg = window.SY && SY.llm && SY.llm.peek ? SY.llm.peek() : null;
+        const sameOff = !!(window.SY && SY.mode && SY.mode.isOffline && SY.mode.isOffline());
+        if (!(sameCfg && sameCfg.enabled && !sameOff)) {
+          SY.ui.modal({
+            title: '模型切换 · 需要连接在线服务',
+            body: '<p class="tp-modal-p">当前对话模型为 <b>' + U.esc(modelSelectEl.options[modelSelectEl.selectedIndex] && modelSelectEl.options[modelSelectEl.selectedIndex].textContent || id) + '</b>。当前尚未连接在线服务，真实模型调用需要在「实用中心 → 在线服务」填写已部署的 server.py 地址并测试连接。</p>',
+            actions: [{ label: '去实用中心连接在线服务', kind: 'primary', onClick() { location.hash = '#/tools'; } }, { label: '知道了', kind: 'ghost' }]
+          });
+        } else {
+          SY.ui.toast('当前已是该模型', '', 1500);
+        }
+        return;
+      }
       selectedModelId = id;
       conv.model = id;
       saveConv();
       const cfg = window.SY && SY.llm && SY.llm.peek ? SY.llm.peek() : null;
+      const off = !!(window.SY && SY.mode && SY.mode.isOffline && SY.mode.isOffline());
+      const onlineReq = !!(window.SY && SY.llm && SY.llm.onlineRequired && SY.llm.onlineRequired());
+      const connected = !!(cfg && cfg.enabled && !off);
       paintEngineHint(cfg);
       const picked = currentModelEntry(cfg);
       const name = picked ? (picked.name || picked.label || picked.id) : id;
-      SY.ui.toast('已切换聊天模型：' + name, 'success');
+      if (connected) {
+        SY.ui.toast('已切换聊天模型：' + name, 'success');
+      } else {
+        const why = off ? '当前处于离线模式' : (onlineReq ? '当前为在线正式版但尚未连接在线服务' : '当前尚未配置真实大模型');
+        SY.ui.toast('已选择模型：' + name + '（' + why + '，连接后生效）', 'warn', 3200);
+        SY.ui.modal({
+          title: '模型切换 · 需要连接在线服务',
+          body: '<p class="tp-modal-p">已为本对话选择 <b>' + U.esc(name) + '</b>。' + why + '，模型切换将在连接在线服务端后生效。</p><p class="tp-modal-p">请前往「实用中心 → 在线服务」填写已部署的 server.py 地址并测试连接，或在浏览器中打开运行 server.py 的地址。</p>',
+          actions: [{ label: '去实用中心连接在线服务', kind: 'primary', onClick() { location.hash = '#/tools'; } }, { label: '知道了', kind: 'ghost' }]
+        });
+      }
     });
     U.query('#chat-mic', root).addEventListener('click', toggleMic);
     if (musicBtn) musicBtn.addEventListener('click', () => {
