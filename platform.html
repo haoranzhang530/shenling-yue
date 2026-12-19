@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#05070f">
-  <meta name="description" content="Shenling Yue API 开放服务平台 —— 创建 Shenling Yue 品牌 API Key，通过 OpenAI 兼容接口调用 Xingyan V1.2 Pro 多模态智能聊天模型。">
-  <title>Shenling Yue API 开放服务平台 · Xingyan V1.2 Pro</title>
+  <meta name="description" content="Shenling Yue API 开放服务平台 2.0 —— 创建、管理、轮换与观测 Shenling Yue 品牌 API Key，通过 OpenAI 兼容接口调用 Xingyan V1.2 Pro、Shenling Yue V1.2.3 与真实上游模型；近 36 项实用升级。">
+  <title>Shenling Yue API 开放服务平台 2.0 · Xingyan V1.2 Pro</title>
   <link rel="icon" href="css/brand-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/platform.css">
 </head>
@@ -36,9 +36,9 @@
     <section class="p-hero" id="top">
       <div class="p-wrap p-hero-in">
         <div class="p-hero-copy">
-          <span class="p-eyebrow reveal"><i></i>Shenling Yue · OPEN API · 品牌开放服务</span>
+          <span class="p-eyebrow reveal"><i></i>Shenling Yue · OPEN API 2.0 · 品牌开放服务</span>
           <h1 class="reveal">让 <span class="grad">Shenling Yue</span><br>接入你的每一次想象</h1>
-          <p class="p-lead reveal">Shenling Yue 品牌 API Key 开放服务平台。创建一把专属 API Key，通过 <b>OpenAI 兼容接口</b>调用 <b>Xingyan V1.2 Pro</b> 多模态智能聊天模型；支持非流式与 SSE 流式返回，密钥与用量管理全部在一个页面完成。</p>
+          <p class="p-lead reveal">Shenling Yue 品牌 API Key 开放服务平台 <b>2.0 重榜大更新</b>：一把 Key 完成创建、编辑、轮换、启停、过期、用量与日志管理，通过 <b>OpenAI 兼容接口</b>调用 <b>Xingyan V1.2 Pro</b> 与 <b>Shenling Yue V1.2.3</b>；支持非流式与 SSE、模型切换与 <b>近 36 项实用升级</b>。</p>
           <div class="p-hero-actions reveal">
             <a class="pbtn pbtn-gold pbtn-lg" href="#console">✦ 创建我的 API Key</a>
             <a class="pbtn pbtn-ghost pbtn-lg" href="#quickstart">查看快速开始</a>
@@ -69,18 +69,30 @@
         <div class="p-sec-head reveal">
           <span class="p-sec-num">01 — KEY CONSOLE</span>
           <h2>你的 <span class="grad">API Key</span>，一页掌控</h2>
-          <p>创建、查看、吊销 Shenling Yue 开放服务 API Key。明文 Key 只在创建成功时显示一次，服务端只保存 SHA-256 摘要。</p>
+          <p>创建、编辑、启停、轮换与吊销 Shenling Yue 开放服务 API Key。明文 Key 只在创建/轮换成功时显示一次，服务端只保存 SHA-256 摘要。</p>
         </div>
 
+        <div class="p-key-stats" id="key-stats" aria-label="API Key 平台统计">
+          <div class="p-stat"><span>Key 总数 / 启用</span><b id="stat-keys">—</b><small id="stat-keys-sub">等待统计</small></div>
+          <div class="p-stat"><span>累计请求</span><b id="stat-requests">—</b><small id="stat-requests-sub">含全部 Key</small></div>
+          <div class="p-stat"><span>累计 tokens</span><b id="stat-tokens">—</b><small id="stat-tokens-sub">用量按 Key 持久化</small></div>
+          <div class="p-stat"><span>今日请求 / tokens</span><b id="stat-today">—</b><small>按本机时间统计</small></div>
+        </div>
         <div class="p-console-grid">
           <article class="p-panel p-create reveal">
             <div class="p-panel-head"><div><h3>创建 API Key</h3><p>给这把 Key 一个用途名称，例如「我的应用」「测试项目」。</p></div><span class="p-ico">＋</span></div>
             <form id="key-create-form" class="p-form" autocomplete="off">
               <label for="key-name">Key 名称</label>
-              <div class="p-inline-field">
-                <input id="key-name" class="p-input" type="text" maxlength="64" placeholder="例如：我的聊天应用" autocomplete="off">
-                <button id="key-create" class="pbtn pbtn-primary" type="submit">创建 Key</button>
+              <input id="key-name" class="p-input" type="text" maxlength="64" placeholder="例如：我的聊天应用" autocomplete="off">
+              <div class="p-form-grid">
+                <div><label for="key-quota">Token 配额（可选）</label><input id="key-quota" class="p-input" type="number" min="1000" max="1000000000" step="1000" placeholder="留空使用默认配额" autocomplete="off"></div>
+                <div><label for="key-expiry">有效期</label><select id="key-expiry" class="p-input"><option value="">永不过期</option><option value="7">7 天</option><option value="30">30 天</option><option value="90">90 天</option><option value="365">365 天</option></select></div>
               </div>
+              <div class="p-form-grid">
+                <div><label for="key-desc">描述（可选）</label><input id="key-desc" class="p-input" type="text" maxlength="160" placeholder="例如：官网内容助手 · 生产环境" autocomplete="off"></div>
+                <div><label for="key-tags">标签（可选，逗号分隔）</label><input id="key-tags" class="p-input" type="text" maxlength="120" placeholder="production, content" autocomplete="off"></div>
+              </div>
+              <button id="key-create" class="pbtn pbtn-primary" type="submit">创建 Key</button>
             </form>
             <p class="p-note" id="create-note">创建后可在下方控制台查看请求数、token 用量与最近使用时间。</p>
             <div id="key-reveal" class="key-reveal" hidden>
@@ -113,14 +125,32 @@
         <article class="p-panel p-keys reveal" id="keys-panel">
           <div class="p-panel-head"><div><h3>API Keys</h3><p id="keys-summary">尚无 Key</p></div><button id="refresh-keys-2" class="pbtn pbtn-ghost pbtn-sm" type="button">刷新</button></div>
           <div id="keys-list" class="keys-list" aria-live="polite"></div>
+          <div id="key-usage-panel" class="p-usage-panel" hidden>
+            <div class="p-usage-head"><b id="key-usage-title">最近请求日志</b><button id="key-usage-close" class="pbtn pbtn-ghost pbtn-sm" type="button">收起</button></div>
+            <div id="key-usage-body" class="p-usage-body"></div>
+          </div>
         </article>
+      </div>
+    </section>
+
+    <section class="p-section" id="models">
+      <div class="p-wrap">
+        <div class="p-sec-head reveal">
+          <span class="p-sec-num">02 — MODEL CATALOG</span>
+          <h2>双旗舰 <span class="grad">模型目录</span></h2>
+          <p>选择品牌主代号或真实上游模型；对话与 Playground 都支持按模型切换。</p>
+        </div>
+        <div class="p-model-grid" id="model-grid" aria-live="polite">
+          <div class="p-model-card"><b>Xingyan V1.2 Pro</b><span>旗舰默认 · xingyan-v1.2-pro</span><small>读取模型目录中…</small></div>
+          <div class="p-model-card"><b>Shenling Yue V1.2.3</b><span>上一代兼容 · shenling-yue-v1.2.3</span><small>读取模型目录中…</small></div>
+        </div>
       </div>
     </section>
 
     <section class="p-section p-section-alt" id="quickstart">
       <div class="p-wrap">
         <div class="p-sec-head reveal">
-          <span class="p-sec-num">02 — QUICK START</span>
+          <span class="p-sec-num">03 — QUICK START</span>
           <h2>三步接入 <span class="grad">Shenling Yue</span></h2>
           <p>拿到 API Key 后，复制下面任一语言的示例，把 Key 填到 Authorization 请求头即可。</p>
         </div>
@@ -145,7 +175,7 @@
     <section class="p-section" id="docs">
       <div class="p-wrap">
         <div class="p-sec-head reveal">
-          <span class="p-sec-num">03 — API REFERENCE</span>
+          <span class="p-sec-num">04 — API REFERENCE</span>
           <h2>开放接口 <span class="grad">一览</span></h2>
           <p>协议兼容 OpenAI Chat Completions；请求、响应与错误码均为可直接对接的 JSON。</p>
         </div>
@@ -156,6 +186,14 @@
           <article class="p-endpoint"><span class="verb post">POST</span><code>/api/keys</code><p>创建 API Key；明文只响应一次。</p></article>
           <article class="p-endpoint"><span class="verb del">DELETE</span><code>/api/keys/{id}</code><p>吊销 API Key；吊销后立即无法再调用 /v1 接口。</p></article>
           <article class="p-endpoint"><span class="verb get">GET</span><code>/api/platform/config</code><p>查看平台服务状态、模型、限流与配额信息。</p></article>
+          <article class="p-endpoint"><span class="verb get">GET</span><code>/api/platform/stats</code><p>平台聚合统计：Key 数、请求、tokens、今日用量与模型分布。</p></article>
+          <article class="p-endpoint"><span class="verb get">GET</span><code>/api/platform/health</code><p>平台健康检查：上游配置、模型列表、限流与统计。</p></article>
+          <article class="p-endpoint"><span class="verb get">GET</span><code>/api/keys/{id}</code><p>单把 Key 详情与最近请求日志。</p></article>
+          <article class="p-endpoint"><span class="verb patch">PATCH</span><code>/api/keys/{id}</code><p>编辑名称、描述、标签、配额、有效期与启用状态。</p></article>
+          <article class="p-endpoint"><span class="verb post">POST</span><code>/api/keys/{id}/rotate</code><p>轮换 secret：旧 Key 立即失效，新明文只返回一次。</p></article>
+          <article class="p-endpoint"><span class="verb get">GET</span><code>/api/keys/{id}/usage</code><p>查看单把 Key 最近 200 条请求日志。</p></article>
+          <article class="p-endpoint"><span class="verb post">POST</span><code>/api/keys/{id}/reset-usage</code><p>重置单把 Key 的请求数、token 用量与日志。</p></article>
+          <article class="p-endpoint"><span class="verb get">GET</span><code>/v1/usage</code><p>使用 API Key 自助查询本人用量与最近日志。</p></article>
         </div>
 
         <div class="p-doc-grid reveal">
@@ -164,7 +202,7 @@
             <div class="p-table-wrap"><table class="p-table">
               <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
               <tbody>
-                <tr><td><code>model</code></td><td>string</td><td>固定为 <code>xingyan-v1.2-pro</code>（也兼容 <code>deepseek-chat</code> 别名）。</td></tr>
+                <tr><td><code>model</code></td><td>string</td><td>可选 <code>xingyan-v1.2-pro</code>、<code>shenling-yue-v1.2.3</code> 或当前 <code>/api/chat/config</code> 列出的真实上游模型。</td></tr>
                 <tr><td><code>messages</code></td><td>array</td><td>OpenAI 格式消息，role 支持 system / user / assistant，只支持文本内容。</td></tr>
                 <tr><td><code>temperature</code></td><td>number</td><td>0–2，默认 0.9。</td></tr>
                 <tr><td><code>max_tokens</code></td><td>integer</td><td>1–4096，默认 1024。</td></tr>
@@ -179,7 +217,7 @@
               <tbody>
                 <tr><td>200</td><td>—</td><td>成功；返回 chat.completion 或 SSE chunk。</td></tr>
                 <tr><td>400</td><td><code>invalid_request_error</code></td><td>请求体、messages、model 等校验失败。</td></tr>
-                <tr><td>401</td><td><code>invalid_api_key</code></td><td>缺少、无效或已吊销的 API Key。</td></tr>
+                <tr><td>401</td><td><code>invalid_api_key</code> / <code>key_disabled</code> / <code>key_expired</code></td><td>缺少、无效、已吊销、停用或过期的 API Key。</td></tr>
                 <tr><td>404</td><td><code>model_not_found</code></td><td>模型 ID 不存在。</td></tr>
                 <tr><td>413</td><td><code>context_too_large</code></td><td>上下文或单条消息超出单次上限。</td></tr>
                 <tr><td>429</td><td><code>rate_limit_exceeded</code> / <code>quota_exceeded</code></td><td>请求限流或 Key 的 token 配额用尽。</td></tr>
@@ -193,7 +231,7 @@
           <span class="p-callout-ico">✦</span>
           <div>
             <b>关于模型与上游</b>
-            <p><b>Xingyan V1.2 Pro</b> 是 Shenling Yue 的多模态智能聊天模型主代号。API 平台的对话推理由服务器上 <code>server.py</code> 配置的 <b>DeepSeek 真实大模型</b>提供（可通过 <code>SY_LLM_*</code> 环境变量配置）；Shenling Yue 品牌 API Key 只访问本平台接口，<b>上游密钥不会发送给客户端</b>。内部主字典收集总计登记为 <b>888888888兆亿余字</b>（本机核心可运行词表 8888 槽位）；“极慢”来自<b>思考时间太长</b>——思考越长，品质与结果越好。星玥训练场中的 Tiny LM（约 35 万参数）与多模态 Omni-Lite 是同一模型体系下可运行、可复现的自研教学组件，见主应用 <code>#/lab</code>；API 也继续接受上一代别名 <code>shenling-yue-v1.2.3</code>。</p>
+            <p><b>Xingyan V1.2 Pro</b> 是 Shenling Yue 的多模态智能聊天模型主代号。API 平台的对话推理由服务器上 <code>server.py</code> 配置的 <b>DeepSeek 真实大模型</b>提供（可通过 <code>SY_LLM_*</code> 环境变量配置）；Shenling Yue 品牌 API Key 只访问本平台接口，<b>上游密钥不会发送给客户端</b>。内部主字典收集总计登记为 <b>888888888兆亿余字</b>（本机核心可运行词表 88,888 槽位）；“极慢”来自<b>思考时间太长</b>——思考越长，品质与结果越好。星玥训练场中的 Tiny LM（约 35 万参数）与多模态 Omni-Lite 是同一模型体系下可运行、可复现的自研教学组件，见主应用 <code>#/lab</code>；API 也继续接受上一代别名 <code>shenling-yue-v1.2.3</code>。两个品牌模型都已完成本地缩比 TinyLM 的真实全参数 SFT 微调（Xingyan V1.2 Pro 星曜 XL 1,412,096 参数 / Shenling Yue V1.2.3 星玥 full 346,624 参数），实测留出损失分别从 4.802→3.090 与 4.807→2.805，报告见 <code>training/out/dual-model-finetune.json</code>；这不是上游巨型模型权重。</p>
           </div>
         </div>
       </div>
@@ -202,7 +240,7 @@
     <section class="p-section p-section-alt" id="playground">
       <div class="p-wrap">
         <div class="p-sec-head reveal">
-          <span class="p-sec-num">04 — PLAYGROUND</span>
+          <span class="p-sec-num">05 — PLAYGROUND</span>
           <h2>在线 <span class="grad">Playground</span></h2>
           <p>直接使用你创建的 API Key 调一次完整接口，结果与真实应用走同一条 /v1/chat/completions 链路。</p>
         </div>
@@ -228,13 +266,60 @@
         </div>
       </div>
     </section>
+    <section class="p-section" id="upgrades">
+      <div class="p-wrap">
+        <div class="p-sec-head reveal">
+          <span class="p-sec-num">06 — PLATFORM 2.0</span>
+          <h2>近 <span class="grad">36 项</span> 重榜升华</h2>
+          <p>从 Key 生命周期、用量可观测到模型目录与 Playground，把开放平台做得更像一个真正能用的开发者平台。</p>
+        </div>
+        <ol class="p-upgrade-list">
+          <li>平台版本升级到 <b>API Platform 2.0.0</b>，首页/页脚统一平台版本标识</li>
+          <li>API Key 支持用途<b>描述</b>与<b>标签</b></li>
+          <li>创建 Key 支持自定义<b>有效期</b>（7/30/90/365 天或永不过期）</li>
+          <li>API Key 支持<b>重命名</b>与描述修改</li>
+          <li>API Key 支持<b>停用/启用</b>切换</li>
+          <li>API Key 支持<b>轮换 secret</b>，旧 Key 立即失效</li>
+          <li>过期 Key 自动拒绝调用，返回 <code>key_expired</code></li>
+          <li>停用 Key 返回明确 <code>key_disabled</code></li>
+          <li>支持的 Key 可编辑<b>自定义 token 配额</b></li>
+          <li>支持单把 Key<b>用量重置</b>（计数与日志）</li>
+          <li>新增单把 Key 详情端点 <code>GET /api/keys/{id}</code></li>
+          <li>新增最近 <b>200 条</b>请求日志（时间、模型、token、耗时、状态）</li>
+          <li>请求日志记录 prompt/completion token 拆分</li>
+          <li>新增平台聚合统计 <code>/api/platform/stats</code></li>
+          <li>新增平台健康检查 <code>/api/platform/health</code></li>
+          <li>新增自助用量查询 <code>GET /v1/usage</code></li>
+          <li>所有 API 响应增加 <b>X-Request-Id</b> 请求 ID 与响应体 <code>request_id</code></li>
+          <li>API 响应增加 <b>X-RateLimit-Limit / Remaining / Reset</b></li>
+          <li>API 令牌校验更细：吊销、停用、过期分类错误</li>
+          <li>API 模型校验支持 <code>/api/chat/config</code> 目录中的真实上游模型</li>
+          <li><code>GET /v1/models/{id}</code> 支持真实上游模型与描述</li>
+          <li><code>/api/platform/config</code> 返回 <code>chatModels</code>、<code>realByDefault</code> 与 <code>upgradePoints</code></li>
+          <li>Playground 模型下拉自动读取服务端模型目录</li>
+          <li>Playground 可选择 DeepSeek Chat / DeepSeek Reasoner 等上游模型</li>
+          <li>密钥控制台内新增<b>统计卡片</b>：Key 数、请求、tokens、今日用量</li>
+          <li>密钥行新增状态徽标：启用 / 停用 / 过期 / 已吊销</li>
+          <li>密钥行新增操作：编辑、启停、轮换、用量、重置、吊销</li>
+          <li>用量面板展示单把 Key 的最近请求日志</li>
+          <li>新 Key 创建后仍只显示一次明文并自动填入 Playground</li>
+          <li>模型目录区展示 Xingyan V1.2 Pro 与 Shenling Yue V1.2.3 及上游映射</li>
+          <li>接口文档新增 Key 生命周期、统计、健康检查、/v1/usage 端点</li>
+          <li>错误码文档新增 key_disabled / key_expired</li>
+          <li>快速开始与 Playground 支持品牌别名及真实上游模型</li>
+          <li>平台页面移动端、空状态、ARIA 与键盘焦点细节升级</li>
+          <li>平台级自动化测试覆盖密钥生命周期与统计接口</li>
+          <li>全量回归与线上发布同步：应用、官网、APK 与离线包</li>
+        </ol>
+      </div>
+    </section>
   </main>
 
   <footer class="p-footer">
     <div class="p-wrap p-foot-in">
       <div><b>Shenling Yue API Platform</b><p>Xingyan V1.2 Pro · 多模态智能聊天模型开放服务</p></div>
       <div class="p-foot-links"><a href="index.html">主官网</a><a href="xingyan.html">Xingyan 模型</a><a href="#docs">接口文档</a><a href="#console">密钥控制台</a></div>
-      <span class="p-foot-note">本地开放服务 / 平台页面版本 <span data-app-version>v1.1.2</span></span>
+      <span class="p-foot-note">本地开放服务 / 平台版本 <b>v2.0.0</b> · 应用 <span data-app-version>v1.2.1</span></span>
     </div>
   </footer>
 

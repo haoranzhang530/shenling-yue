@@ -97,6 +97,18 @@
     ) : '';
 
     var loraRep = D.loraReport;
+    var dualFt = (typeof window !== 'undefined' && window.SY_DUAL_FT) || null;
+    var dualFtHtml = '';
+    if (dualFt && dualFt.models) {
+      var dkeys = Object.keys(dualFt.models);
+      dualFtHtml = '\n      <section class="lab-sec" id="lab-dual-ft">'+
+        '<div class="lab-sec-head"><span class="lab-sec-num">04B</span><h2>双旗舰本地缩比全参数微调：Xingyan V1.2 Pro × Shenling Yue V1.2.3</h2><p>两个品牌模型分别以星曜 XL（1,412,096 参数）与星玥 full（346,624 参数）为本地缩比基座加载权重，进行 120 步全参数 SFT 继续训练、16 条留出评估并保存新 int8 权重；这是本地实测，不是上游巨型模型权重。</p></div>'+
+        '<article class="lab-card lab-lora-card">'+
+        '<div class="lab-table lab-dual-ft-table" aria-label="双模型全参数 SFT 微调实测">'+
+        '<div class="lab-dual-tr head"><span>模型 / 基座</span><span>参数量</span><span>训练 / 留出</span><span>基座损失 → 微调损失</span><span>下降</span></div>'+
+        dkeys.map(function(k){var x=dualFt.models[k];return '<div class="lab-dual-tr"><span><b>'+esc(x.name)+'</b><small>'+esc(x.baseCheckpoint)+' · '+esc(x.method)+'</small></span><span>'+Number(x.params).toLocaleString('en-US')+'</span><span>'+x.trainPairs+' / '+x.evalPairs+'</span><span>'+fmt(x.baseEvalLoss,3)+' → '+fmt(x.tunedEvalLoss,3)+'</span><span class="'+(x.evalDelta>0?'good':'bad')+'">'+(x.evalDelta>0?'−':'+')+fmt(Math.abs(x.evalDelta),3)+'</span></div>';}).join('')+
+        '</div><p class="lab-note"><b>诚实边界：</b>两个模型均为教学级 TinyLM 的真实本地全参数微调（FULL SFT，120 步，训练 66 对 / 留出 16 对），不是 DeepSeek 上游巨型模型权重，也不代表 888,888,888 兆亿参数本体。训练脚本 <code>training/finetune_dual_models.js</code>、数据 <code>training/data/model_finetune.json</code>、权重与报告 <code>training/out/dual-model-finetune.json</code> 可复现。</p></article></section>';
+    }
     var loraReportHtml = '';
     if (loraRep && loraRep.personas && Object.keys(loraRep.personas).length) {
       var lkeys = Object.keys(loraRep.personas);
@@ -396,6 +408,7 @@
       </section>
 
       ${loraReportHtml}
+      ${dualFtHtml}
 
       <section class="lab-sec" id="lab-wordsea">
         <div class="lab-sec-head"><span class="lab-sec-num">05</span><h2>星海词表 · 88,888 核心字元与分词</h2><p>把 Xingyan V1.2 Pro 的真实核心词表接入训练场：88,888 槽位（3 控制 + 88,885 常规），最大匹配分词器与 2,861,824 参数缩比实例同源。主字典 888888888 兆亿余字是名义发布口径、本机未收集；本页不实例化 888,888,888 兆亿参数本体。</p></div>

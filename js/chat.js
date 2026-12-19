@@ -1424,7 +1424,8 @@
         hintEl.classList.add('is-llm');
         if (subEl) subEl.innerHTML = `<span class="demo-dot"></span>${U.esc(brand)} · 真实大模型<span class="sub-extra"> · ${U.esc(upstream || 'server.py 转发')}</span>`;
       } else if (required) {
-        hintEl.innerHTML = `<b>在线正式版 · 未连接在线服务</b>：请到「<a href="#/tools">实用中心 → 在线服务</a>」填写 server.py 地址或在本机启动 serve.sh；本次不会用本地模拟回复顶替<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span>`;
+        const reqLabel = off ? '真实大模型未连接 · 离线模式' : '在线正式版 · 未连接在线服务';
+        hintEl.innerHTML = `<b>${reqLabel}</b>：请到「<a href="#/tools">实用中心 → 在线服务</a>」填写 server.py 地址或在本机启动 serve.sh；本次不会用本地模拟回复顶替<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span>`;
         hintEl.classList.remove('is-llm');
         if (subEl) subEl.innerHTML = `<span class="demo-dot"></span>在线正式版 · 未连接服务<span class="sub-extra"> · 前往实用中心连接</span>`;
       } else {

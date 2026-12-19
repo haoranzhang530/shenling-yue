@@ -1,19 +1,21 @@
 {
   "name": "Shenling Yue",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "build": "2026.12.19",
-  "versionCode": 13,
+  "versionCode": 14,
   "releasedAt": "2026-12-19",
   "notes": [
-    "v1.2.1 修复「模型切换点击无反应」：未连接在线服务时模型选择器不再禁用，仍可点击并显示 4 个可选模型（Xingyan V1.2 Pro / Shenling Yue V1.2.3 / DeepSeek Chat / DeepSeek Reasoner）；选择后保存为该会话预选模型并立即弹出连接引导（去实用中心 → 在线服务），连接后生效；再次选择当前模型也会给出提示；已连接时的模型切换保持正常",
-    "主应用版本 1.2.1（versionCode 13）；APK、网页离线包、官网、version.json 与 README 同步更新",
-    "保留 v1.2.0 在线正式版、完整备份与恢复、实用中心 24 项能力、88,888 核心词表 / 88,945 词元训练场与九阶段真实性审计（Xingyan V1.2 Pro 名义规格未实例化，在线由真实大模型承担）"
+    "双旗舰模型本地缩比全参数微调：Xingyan V1.2 Pro（星曜 XL 1,412,096 参数）与 Shenling Yue V1.2.3（星玥 full 346,624 参数）分别 120 步全参数 SFT 继续训练，留出损失 4.802→3.090、4.807→2.805；权重与报告保存在 training/out，训练场新增 04B 展示",
+    "API Platform 2.0.0 重榜大更新：近 36 项升华点，覆盖 API Key 描述/标签/有效期/改名/启停/轮换/配额/重置/详情/用量日志、平台统计/健康、/v1/usage、请求 ID、限流响应头、模型目录与 Playground 动态模型、密钥操作与 36 项更新清单",
+    "主应用版本 1.3.0（versionCode 14）；APK、网页离线包、官网、version.json 与 README 同步更新",
+    "保留 v1.2.1 模型切换修复与在线正式版实用中心；Xingyan V1.2 Pro 名义规格/主字典仍为名义口径，在线推理由 server.py 配置的 DeepSeek 上游承担",
+    "Xingyan V1.2 Pro 的 888,888,888 兆亿参数、888888888 兆亿余字主字典仍为名义规格、未实例化；在线推理由 server.py 配置的 DeepSeek 上游承担"
   ],
   "apk": {
-    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.2.1.apk",
-    "name": "shenling-yue-v1.2.1.apk",
-    "size": 1311491,
-    "sha256": "9d1592871510dc1ef7c941565d10b818a4d68605f4b0e66b02cbf494ec239295"
+    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.3.0.apk",
+    "name": "shenling-yue-v1.3.0.apk",
+    "size": 1315662,
+    "sha256": "70e186d291754aea7458ff4678df909944d77cd51695b9656e71f62d90bef45a"
   },
   "web": {
     "url": "https://haoranzhang530.github.io/shenling-yue/app.html"

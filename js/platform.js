@@ -11,7 +11,7 @@
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var BASE_KEY = 'sy_api_platform_base';
   var statusHost = /github\.io$/i.test(location.hostname || '');
-  var state = { base: '', config: null, keys: [], connected: false, lastKey: '', loading: false, version: '' };
+  var state = { base: '', config: null, keys: [], stats: null, chatModels: [], connected: false, lastKey: '', loading: false, version: '', activeUsageId: '' };
 
   try { state.base = localStorage.getItem(BASE_KEY) || ''; } catch (e) { }
   if (location.protocol === 'file:' && !state.base) state.base = 'http://127.0.0.1:8080';
@@ -62,6 +62,87 @@
     node.className = 'svc-detail' + (isError ? ' error' : '');
     node.replaceChildren();
     if (htmlNode) node.appendChild(htmlNode); else node.textContent = message || '';
+  }
+
+  function keyState(k) {
+    if (!k || !k.active) return { label: '已吊销', cls: 'revoked' };
+    if (k.expired) return { label: '已过期', cls: 'expired' };
+    if (k.enabled === false) return { label: '已停用', cls: 'disabled' };
+    return { label: '启用中', cls: '' };
+  }
+  function fmtTokens(n) { return fmtNum(n) + ' tokens'; }
+  function renderStats() {
+    var st = state.stats || {};
+    var set = function (id, value) { var n = document.getElementById(id); if (n) text(n, value); };
+    set('stat-keys', (st.activeKeys == null ? '—' : fmtNum(st.activeKeys) + ' / ' + fmtNum(st.keys)));
+    set('stat-keys-sub', st.activeKeys == null ? '等待统计' : ('启用 / 总数 · 停用 ' + fmtNum(st.disabledKeys) + ' · 过期 ' + fmtNum(st.expiredKeys) + ' · 吊销 ' + fmtNum(st.revokedKeys)));
+    set('stat-requests', st.requests == null ? '—' : fmtNum(st.requests));
+    set('stat-requests-sub', '累计请求');
+    set('stat-tokens', st.tokensUsed == null ? '—' : fmtNum(st.tokensUsed));
+    set('stat-tokens-sub', st.models && st.models.length ? ('模型：' + st.models.join(' / ')) : '用量按 Key 持久化');
+    set('stat-today', (st.requestsToday == null ? '—' : fmtNum(st.requestsToday) + ' / ' + fmtNum(st.tokensToday)));
+  }
+  function loadStats() {
+    if (staticOnly()) return Promise.resolve();
+    return getJson('/api/platform/stats').then(function (data) { state.stats = (data && data.stats) || {}; renderStats(); }).catch(function () { });
+  }
+  function populateModelSelect() {
+    var sel = $('#pg-model'); if (!sel) return;
+    var list = state.chatModels && state.chatModels.length ? state.chatModels : ((state.config && state.config.models) || []);
+    if (!list.length) return;
+    var current = sel.value || ((state.config && state.config.defaultModel) || '');
+    sel.replaceChildren();
+    list.forEach(function (m) {
+      var o = document.createElement('option');
+      o.value = m.id || m;
+      o.textContent = (m.id || m) + (m.name && m.name !== m.id ? ' · ' + m.name : '');
+      sel.appendChild(o);
+    });
+    if (list.some(function (m) { return (m.id || m) === current; })) sel.value = current;
+    else sel.value = list[0].id || list[0];
+  }
+  function renderModels() {
+    var grid = $('#model-grid'); if (!grid) return;
+    var list = state.chatModels && state.chatModels.length ? state.chatModels : ((state.config && state.config.models) || []);
+    if (!list.length) return;
+    grid.replaceChildren();
+    list.forEach(function (m) {
+      var card = el('button', 'p-model-card'); card.type = 'button';
+      card.setAttribute('data-model-id', m.id || '');
+      card.appendChild(el('b', '', m.name || m.id || ''));
+      card.appendChild(el('span', '', (m.legacy ? '上一代兼容' : (m.brand ? '旗舰默认' : (m.thinking ? '深度思考' : '真实上游'))) + ' · ' + (m.id || '')));
+      card.appendChild(el('small', '', (m.description || '') + (m.upstreamModel ? ' · 上游 ' + m.upstreamModel : '')));
+      card.addEventListener('click', function () {
+        var sel = $('#pg-model'); if (sel) sel.value = m.id || '';
+        if ($('#playground')) $('#playground').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        toast('已选择模型：' + (m.name || m.id || ''), 'ok');
+      });
+      grid.appendChild(card);
+    });
+  }
+  function showUsage(kid) {
+    if (!kid) return;
+    var panel = $('#key-usage-panel'), body = $('#key-usage-body'), title = $('#key-usage-title');
+    if (!panel || !body) return;
+    panel.hidden = false; state.activeUsageId = kid;
+    if (title) title.textContent = '最近请求日志 · ' + kid;
+    body.textContent = '读取中…';
+    getJson('/api/keys/' + encodeURIComponent(kid) + '/usage?limit=50').then(function (data) {
+      var logs = (data && data.logs) || [];
+      if (title) title.textContent = '最近请求日志 · ' + ((data.key && data.key.name) || kid) + '（' + logs.length + ' 条）';
+      body.replaceChildren();
+      if (!logs.length) { body.textContent = '还没有请求日志。发起一次对话后，这里会显示模型、token 与耗时。'; return; }
+      var table = el('table'); var thead = el('thead'); var trh = el('tr');
+      ['时间', '模型', 'prompt', 'completion', '合计', '耗时', '状态'].forEach(function (h) { trh.appendChild(el('th', '', h)); });
+      thead.appendChild(trh); table.appendChild(thead);
+      var tb = el('tbody');
+      logs.forEach(function (l) {
+        var tr = el('tr');
+        [fmtTime(l.at), l.model || '—', fmtNum(l.promptTokens), fmtNum(l.completionTokens), fmtNum(l.tokens), String(l.durationMs || 0) + ' ms', l.status || 'ok'].forEach(function (v) { tr.appendChild(el('td', '', v)); });
+        tb.appendChild(tr);
+      });
+      table.appendChild(tb); body.appendChild(table);
+    }).catch(function (err) { body.textContent = '读取失败：' + (err.message || '网络错误'); });
   }
 
   function getJson(path, options) {
@@ -145,13 +226,16 @@
     var c = state.config || {};
     var model = c.model || 'xingyan-v1.2-pro';
     var brand = c.brand || 'Xingyan V1.2 Pro';
+    state.chatModels = (c.chatModels && c.chatModels.length) ? c.chatModels : (c.models || []);
     var detail = el('div');
-    detail.appendChild(text(el('b'), '服务状态：'));
-    detail.appendChild(document.createTextNode(c.enabled ? '已连接 · 上游已启用' : '已连接 · 上游未配置'));
+    detail.appendChild(text(el('b'), '平台状态：'));
+    detail.appendChild(document.createTextNode('API Platform ' + (c.platformVersion || '2.0.0') + ' · ' + (c.enabled ? '已连接 · 上游已启用' : '已连接 · 上游未配置') + ' · ' + (c.upgradePoints || 36) + ' 项升级'));
     detail.appendChild(el('br'));
-    detail.appendChild(document.createTextNode('模型：' + brand + '（API 别名 ' + model + '）'));
+    detail.appendChild(document.createTextNode('模型：' + brand + '（API 别名 ' + model + '） · 默认真实模型：' + (c.realByDefault ? '是' : '否')));
     detail.appendChild(el('br'));
     detail.appendChild(document.createTextNode('上游：' + (c.provider || '—') + ' / ' + (c.upstreamModel || '—') + ' · ' + (c.limits ? (c.limits.rpm + ' RPM · 默认 ' + fmtNum(c.limits.defaultQuota) + ' tokens/Key') : '')));
+    populateModelSelect();
+    renderModels();
     if (c.enabled) setService('on', '服务在线'); else setService('off', '上游未配置');
     showServiceDetail(detail, '', false);
     var note = $('#status-note');
@@ -170,14 +254,14 @@
     list.replaceChildren();
     var summary = $('#keys-summary');
     var keys = state.keys || [];
-    var active = keys.filter(function (k) { return k.active; }).length;
+    var active = keys.filter(function (k) { var st = keyState(k); return st.label === '启用中'; }).length;
     var totalReq = keys.reduce(function (a, k) { return a + (Number(k.requests) || 0); }, 0);
     var totalTok = keys.reduce(function (a, k) { return a + (Number(k.tokensUsed) || 0); }, 0);
     if (summary) summary.textContent = keys.length ? (keys.length + ' 把 Key · ' + active + ' 启用 · 累计 ' + fmtNum(totalReq) + ' 次请求 / ' + fmtNum(totalTok) + ' tokens') : '尚无 Key';
     if (!keys.length) {
       var empty = el('div', 'empty-keys');
       empty.textContent = state.connected
-        ? '还没有 API Key。在上方输入名称并点击「创建 Key」，即可开始调用 Xingyan V1.2 Pro。'
+        ? '还没有 API Key。在上方输入名称并点击「创建 Key」，即可开始调用 Xingyan V1.2 Pro / Shenling Yue V1.2.3。'
         : (staticOnly() ? '当前是静态文档页面，还没有连接本地 API 服务。请在电脑上运行 ./serve.sh 并打开 http://127.0.0.1:8080/platform.html。' : '尚未连接本地 API 服务。请确认 server.py 已启动或填写正确的 API 服务地址。');
       list.appendChild(empty);
       return;
@@ -185,11 +269,13 @@
     keys.forEach(function (k) {
       var row = el('div', 'key-row');
       row.setAttribute('data-key-id', k.id || '');
+      var st = keyState(k);
       var name = el('div', 'k-name');
       name.appendChild(el('b', '', k.name || '未命名 Key'));
       var meta = el('div', 'k-meta');
       meta.appendChild(el('code', '', (k.prefix || '') + '…'));
-      meta.appendChild(el('span', 'k-state' + (k.active ? '' : ' revoked'), k.active ? '启用中' : '已吊销'));
+      meta.appendChild(el('span', 'k-state' + (st.cls ? ' ' + st.cls : ''), st.label));
+      if (k.description) meta.appendChild(el('span', 'k-desc', k.description));
       name.appendChild(meta);
       var stats = el('div', 'k-stats');
       stats.appendChild(document.createTextNode('请求 '));
@@ -197,14 +283,27 @@
       stats.appendChild(document.createTextNode(' 次 · '));
       stats.appendChild(el('b', '', fmtNum(k.tokensUsed)));
       stats.appendChild(document.createTextNode(' / ' + fmtNum(k.quota) + ' tokens'));
+      stats.appendChild(el('br'));
+      stats.appendChild(document.createTextNode('prompt ' + fmtNum(k.promptTokens) + ' · completion ' + fmtNum(k.completionTokens)));
       var time = el('div', 'k-time');
       time.appendChild(document.createTextNode('创建 ' + fmtTime(k.createdAt) + ' · 最近 ' + fmtTime(k.lastUsedAt)));
-      var btn = el('button', 'k-revoke', k.active ? '吊销' : '已吊销');
-      btn.type = 'button';
-      btn.disabled = !k.active;
-      btn.setAttribute('data-revoke', k.id || '');
-      btn.setAttribute('aria-label', (k.active ? '吊销 ' : '已吊销 ') + (k.name || 'API Key'));
-      row.appendChild(name); row.appendChild(stats); row.appendChild(time); row.appendChild(btn);
+      time.appendChild(el('br'));
+      time.appendChild(document.createTextNode(k.expiresAt ? ('有效期至 ' + fmtTime(k.expiresAt)) : '永不过期'));
+      var actions = el('div', 'k-actions');
+      function act(name, label, cls, disabled) {
+        var b = el('button', 'k-btn' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.disabled = !!disabled;
+        b.setAttribute('data-key-action', name); b.setAttribute('data-key-id', k.id || '');
+        b.setAttribute('aria-label', label + ' ' + (k.name || 'API Key'));
+        actions.appendChild(b); return b;
+      }
+      act('edit', '编辑', '', !k.active);
+      act('toggle', k.enabled === false ? '启用' : '停用', '', !k.active);
+      act('rotate', '轮换', '', !k.active);
+      act('usage', '用量', '', false);
+      act('reset', '重置', '', !k.active);
+      var revoke = act('revoke', k.active ? '吊销' : '已吊销', 'k-revoke', !k.active);
+      revoke.setAttribute('data-revoke', k.id || '');
+      row.appendChild(name); row.appendChild(stats); row.appendChild(time); row.appendChild(actions);
       list.appendChild(row);
     });
   }
@@ -215,6 +314,7 @@
       state.keys = Array.isArray(data.keys) ? data.keys : [];
       state.connected = true;
       renderKeys();
+      loadStats();
     }).catch(function (err) {
       state.keys = [];
       renderKeys();
@@ -280,8 +380,15 @@
     var input = $('#key-name');
     var btn = $('#key-create');
     var name = input ? input.value.trim() : '';
+    var quotaInput = $('#key-quota'); var quota = quotaInput && quotaInput.value ? Number(quotaInput.value) : null;
+    var expiry = $('#key-expiry') ? $('#key-expiry').value : '';
+    var desc = $('#key-desc') ? $('#key-desc').value.trim() : '';
+    var tags = $('#key-tags') ? $('#key-tags').value : '';
+    var body = { name: name, description: desc, tags: tags };
+    if (quota) body.quota = quota;
+    if (expiry) body.expiresInDays = Number(expiry);
     if (btn) btn.disabled = true;
-    getJson('/api/keys', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name }) })
+    getJson('/api/keys', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (data) {
         if (!data || !data.key) throw new Error('服务端没有返回 API Key');
         state.lastKey = data.key;
@@ -292,6 +399,8 @@
         if (box) box.hidden = false;
         if (pg) pg.value = data.key;
         if (input) input.value = '';
+        ['#key-quota', '#key-desc', '#key-tags'].forEach(function (q) { var n = $(q); if (n) n.value = ''; });
+        var ex = $('#key-expiry'); if (ex) ex.value = '';
         toast('API Key 已创建，明文只显示这一次', 'ok');
         return loadKeys();
       })
@@ -299,20 +408,56 @@
       .then(function () { if (btn) btn.disabled = false; });
   }
 
-  function revokeKey(evt) {
-    var btn = evt.target && evt.target.closest ? evt.target.closest('[data-revoke]') : null;
+  function handleKeyAction(evt) {
+    var btn = evt.target && evt.target.closest ? evt.target.closest('[data-key-action]') : null;
     if (!btn) return;
-    var id = btn.getAttribute('data-revoke');
+    var action = btn.getAttribute('data-key-action');
+    var id = btn.getAttribute('data-key-id');
     if (!id) return;
-    if (!window.confirm('确认吊销这把 API Key？吊销后立即失效，且不可恢复。')) return;
-    btn.disabled = true;
-    getJson('/api/keys/' + encodeURIComponent(id), { method: 'DELETE' }).then(function () {
-      toast('API Key 已吊销', 'ok');
-      return loadKeys();
-    }).catch(function (err) {
-      btn.disabled = false;
-      toast('吊销失败：' + (err.message || '未知错误'), 'err');
-    });
+    var k = (state.keys || []).filter(function (x) { return x.id === id; })[0] || {};
+    function finish(msg) { toast(msg, 'ok'); return loadKeys(); }
+    function fail(err) { btn.disabled = false; toast('操作失败：' + (err.message || '未知错误'), 'err'); }
+    if (action === 'usage') { showUsage(id); return; }
+    if (action === 'edit') {
+      var newName = window.prompt('重命名 API Key', k.name || '');
+      if (newName === null) return;
+      var newDesc = window.prompt('描述（可留空）', k.description || '');
+      if (newDesc === null) return;
+      btn.disabled = true;
+      getJson('/api/keys/' + encodeURIComponent(id), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: newName, description: newDesc }) }).then(function () { return finish('API Key 已更新'); }).catch(fail);
+      return;
+    }
+    if (action === 'toggle') {
+      btn.disabled = true;
+      getJson('/api/keys/' + encodeURIComponent(id), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: !(k.enabled !== false) }) })
+        .then(function () { return finish(k.enabled === false ? 'API Key 已启用' : 'API Key 已停用'); }).catch(fail);
+      return;
+    }
+    if (action === 'rotate') {
+      if (!window.confirm('确认轮换这把 API Key？旧 secret 会立即失效。')) return;
+      btn.disabled = true;
+      getJson('/api/keys/' + encodeURIComponent(id) + '/rotate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+        .then(function (data) {
+          if (!data || !data.key) throw new Error('服务端没有返回新 Key');
+          state.lastKey = data.key;
+          var val = $('#key-reveal-value'); var box = $('#key-reveal'); var pg = $('#pg-key');
+          if (val) text(val, data.key); if (box) box.hidden = false; if (pg) pg.value = data.key;
+          toast('API Key 已轮换，新明文只显示这一次', 'ok');
+          return loadKeys();
+        }).catch(fail);
+      return;
+    }
+    if (action === 'reset') {
+      if (!window.confirm('确认重置这把 API Key 的请求数、token 用量与日志？')) return;
+      btn.disabled = true;
+      getJson('/api/keys/' + encodeURIComponent(id) + '/reset-usage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(function () { return finish('用量已重置'); }).catch(fail);
+      return;
+    }
+    if (action === 'revoke') {
+      if (!window.confirm('确认吊销这把 API Key？吊销后立即失效，且不可恢复。')) return;
+      btn.disabled = true;
+      getJson('/api/keys/' + encodeURIComponent(id), { method: 'DELETE' }).then(function () { return finish('API Key 已吊销'); }).catch(fail);
+    }
   }
 
   function copyText(value) {
@@ -436,7 +581,8 @@
     var save = $('#api-base-save'); if (save) save.addEventListener('click', saveBase);
     var r1 = $('#refresh-keys'); if (r1) r1.addEventListener('click', loadKeys);
     var r2 = $('#refresh-keys-2'); if (r2) r2.addEventListener('click', loadKeys);
-    var keysList = $('#keys-list'); if (keysList) keysList.addEventListener('click', revokeKey);
+    var keysList = $('#keys-list'); if (keysList) keysList.addEventListener('click', handleKeyAction);
+    var usageClose = $('#key-usage-close'); if (usageClose) usageClose.addEventListener('click', function () { var p = $('#key-usage-panel'); if (p) p.hidden = true; });
     $$('.p-tab').forEach(function (tab) {
       tab.addEventListener('click', function () {
         var lang = tab.getAttribute('data-code-tab');
