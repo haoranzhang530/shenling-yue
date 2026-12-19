@@ -1,21 +1,20 @@
 {
   "name": "Shenling Yue",
-  "version": "1.1.5",
+  "version": "1.1.6",
   "build": "2026.12.19",
-  "versionCode": 7,
+  "versionCode": 8,
   "releasedAt": "2026-12-19",
   "notes": [
-    "模型规格澄清：Xingyan V1.2 Pro 的“极慢”因为思考时间太长——模型把更多时间用于深度思考与推理，设计取向为思考越长，品质与结果越好",
-    "内部主字典收集总计登记为 888888888兆亿余字（内部主字典收集总计：888888888兆亿余字）；本机可运行核心词表 8888 槽位，8888 词表 TinyLM 缩比实例 302,080 参数继续真实可跑",
-    "新旗舰模型 Xingyan V1.2 Pro（《Shen Ling Yue多模态系列》）：发布规格约 888,888,888 兆亿参数（8,888,888 层 · d_model 888,888,888 · 888,888,888 头 · 上下文 888,888,888 · 极慢）；独立模型页 xingyan.html 展示规格、资源下界、主字典/核心字海查词与真实缩比实例",
-    "聊天页/系统提示/设置/关于/官网/API 平台主品牌统一为 Xingyan V1.2 Pro；API 主别名 xingyan-v1.2-pro，上一代 Shenling Yue V1.2.3 保留为兼容别名；名义架构与主字典规模不宣称本机完整实例化，在线推理由 server.py 配置的真实大模型承担",
-    "主应用版本 1.1.5（versionCode 7）；自动更新清单、APK、网页离线包与官网同步更新"
+    "核心词表真实扩容：从 8,888 槽位扩至 88,888 槽位（3 控制 + 88,885 常规；CJK 单字 88,761 / ASCII 94 / 多字符 30；保留原 87 分词）；88,888 词表 TinyLM 缩比实例 2,861,824 参数真实训练 40 步，训练损失 11.4617→5.2426、留出损失 11.4118→5.5351",
+    "九阶段真实性审计（docs/XINGYAN-AUTHENTICITY-AUDIT.md）：Xingyan V1.2 Pro 的 888,888,888 兆亿参数 / 8,888,888 层 / d_model 888,888,888 / 888,888,888 头 / 上下文 888,888,888 与 888888888 兆亿余字主字典均为名义发布规格、未实例化、不声称本机收集或训练该规模；极慢因思考时间太长仅为名义规格说明；在线推理由 server.py 配置的 DeepSeek 承担；拒绝隐瞒/伪装",
+    "xingyan.html / 模型页 / 官网 / README 同步显示 88,888 核心字海、2,861,824 参数缩比实例与九阶段审计；不将名义规格冒充真实模型",
+    "主应用版本 1.1.6（versionCode 8）；自动更新清单、APK、网页离线包与官网同步更新"
   ],
   "apk": {
-    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.1.5.apk",
-    "name": "shenling-yue-v1.1.5.apk",
-    "size": 1044973,
-    "sha256": "3e59ff9f846af933dde468ee829e184f38eec928773138c9e87293731b74031e"
+    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.1.6.apk",
+    "name": "shenling-yue-v1.1.6.apk",
+    "size": 1221101,
+    "sha256": "e3eef9e607cfdfa678c5bd2cbc555c42a8ed69a7837253266ccce32a321f773b"
   },
   "web": {
     "url": "https://haoranzhang530.github.io/shenling-yue/app.html"

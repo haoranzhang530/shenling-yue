@@ -85,11 +85,11 @@
     if (!raw) { node.textContent = '请输入词元编号（0–8887）或文本。'; return; }
     if (/^\d+$/.test(raw)) {
       var id = parseInt(raw, 10);
-      if (id < 0 || id >= (S.vocabSize || 8888)) { node.textContent = '编号需在 0–' + ((S.vocabSize || 8888) - 1) + ' 之间。'; return; }
+      if (id < 0 || id >= (S.vocabSize || 88888)) { node.textContent = '编号需在 0–' + ((S.vocabSize || 88888) - 1) + ' 之间。'; return; }
       var tok = id < 3 ? (V.special || ['<pad>', '<bos>', '<unk>'])[id] : (V.tokens || [])[id - 3];
       var b = document.createElement('b'); b.textContent = '#' + id + '  ';
       var code = document.createElement('code'); code.textContent = tok == null ? '<未找到>' : String(tok);
-      var p = document.createElement('p'); p.textContent = '字海词元槽位：第 ' + (id + 1) + ' / ' + (S.vocabSize || 8888) + ' 位' + (id < 3 ? '（控制 token）' : '');
+      var p = document.createElement('p'); p.textContent = '字海词元槽位：第 ' + (id + 1) + ' / ' + (S.vocabSize || 88888) + ' 位' + (id < 3 ? '（控制 token）' : '');
       renderResult(node, [b, code, p]);
       return;
     }
