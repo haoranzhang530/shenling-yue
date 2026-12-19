@@ -1,8 +1,8 @@
 {
   "name": "Shenling Yue",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "build": "2026.12.19",
-  "versionCode": 16,
+  "versionCode": 17,
   "releasedAt": "2026-12-19",
   "notes": [
     "第 3 次深度连续微调双旗舰本地缩比模型：基于第 2 轮微调权重继续全参数 SFT 90 步（78 训练对 / 20 留出对）；Xingyan V1.2 Pro（星曜 XL 1,412,096 参数）留出损失 3.101→3.095、第 3 轮专项 3.245→3.128；Shenling Yue V1.2.3（星玥 full 346,624 参数）2.848→2.771、第 3 轮专项 2.516→2.450；权重 finetune-r3-*、报告 dual-model-finetune-r3.json",
@@ -11,13 +11,15 @@
     "主应用版本 1.4.0（versionCode 16）；APK、网页离线包、官网、version.json 与 README 同步更新；Xingyan V1.2 Pro 名义规格/主字典仍为名义口径、未实例化",
     "第 4~5 次连续深度微调：从第 3 轮检查点开始，Xingyan V1.2 Pro 与 Shenling Yue V1.2.3 各连续训练 r4、r5（每轮 80 步 / lr 0.0015 / 90 训练对 / 24 留出对）；Xingyan 3.104→2.981→2.921，Shenling Yue 2.754→2.657→2.668（小幅留出波动如实记录）；新增 r4/r5 权重与 dual-model-finetune-r45.json",
     "全汉字词元补全：扫描 Unicode 17 全部 101,996 个 Unified_Ideograph 汉字，把核心 88,888 词表之外缺失的 13,695 个汉字（扩展 I/G/H/J）加入扩展词元；全量词表 102,583（3 特殊 + 102,580 常规），覆盖率 100%；核心 88,888 与原有 ID 保持兼容；新增 xingyan-hanzi-extension.js / xingyan-vocab-full.js，Xingyan 页与训练场已接入",
-    "Xingyan V1.2 Pro 的 888,888,888 兆亿参数、888888888 兆亿余字主字典仍为名义规格、未实例化；本地全汉字扩展仅覆盖词元表，不代表实例化了超大权重"
+    "Xingyan V1.2 Pro 的 888,888,888 兆亿参数、888888888 兆亿余字主字典仍为名义规格、未实例化；本地全汉字扩展仅覆盖词元表，不代表实例化了超大权重",
+    "全字符词元扩展：在核心 88,888 + 全汉字 13,695（102,583）上新增 57,062 个覆盖 Unicode 全部 L/M/N/P/S 可打印字符（拉丁、希腊、西里尔、假名、谚文、标点、符号、emoji 等）的词元，全量 159,645；任意常字符不再是 <unk>；Xingyan 页查词、训练场全字符字海与第 1 站字符级回退同步；核心与原全汉字 ID 保持兼容；仅为词表/分词覆盖，不代表实例化超大权重或主字典",
+    "主应用版本 1.4.1（versionCode 17）；APK、网页离线包、官网、version.json 与 README 同步更新"
   ],
   "apk": {
-    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.4.0.apk",
-    "name": "shenling-yue-v1.4.0.apk",
-    "size": 1590340,
-    "sha256": "a62d8cc0814708c448994d57ce273d3a0a5ca48ce4b007a48e2c1a763e740370"
+    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.4.1.apk",
+    "name": "shenling-yue-v1.4.1.apk",
+    "size": 1725596,
+    "sha256": "1ef06d5fb5b3088e3059a5439990f258225709ef86561df0b1839979966e8987"
   },
   "web": {
     "url": "https://haoranzhang530.github.io/shenling-yue/app.html"

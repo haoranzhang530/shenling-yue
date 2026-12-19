@@ -348,7 +348,7 @@
       name: 'Shenling Yue', en: 'Shenling Yue',
       tagline: '万千神灵，一玥相逢',
       sub: '开放共创式智能体社区 · 沉浸式剧情交互 · 自由智能体创作',
-      version: '1.4.0 · 在线正式版',
+      version: '1.4.1 · 在线正式版',
       model: 'Xingyan V1.2 Pro', modelKind: '超大型多模态智能聊天模型',
       creators: 12800, agentsTotal: 56000, chatsTotal: 3800000
     },

@@ -431,3 +431,6 @@
   .lab-dual-tr { grid-template-columns: minmax(0,1fr) 60px 54px 88px; }
   .lab-dual-tr.head span:last-child, .lab-dual-tr > span:last-child { display: none; }
 }
+
+.lab-tok.char { border-color: rgba(155, 140, 255, .45); background: rgba(155, 140, 255, .10); }
+.lab-tok.char i { color: #b9adff; }

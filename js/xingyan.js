@@ -4,7 +4,8 @@
   var S = window.SY_XINGYAN_SPEC || {};
   var V = window.SY_XINGYAN_VOCAB || { tokens: [], special: [], stats: {} };
   var EXT = window.SY_XINGYAN_HANZI_EXT || null;
-  var ALL_TOKENS = (V.tokens || []).concat((EXT && EXT.tokens) || []);
+  var UEXT = window.SY_XINGYAN_UNICODE_EXT || null;
+  var ALL_TOKENS = (V.tokens || []).concat((EXT && EXT.tokens) || [], (UEXT && UEXT.tokens) || []);
   var D = window.SY_XINGYAN_SPECIMEN || {};
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
@@ -33,10 +34,12 @@
     });
     if (EXT) {
       textAll('[data-vocab-stat="extensionAdded"]', fmt(EXT.extensionSize));
-      textAll('[data-vocab-stat="fullVocabSize"]', fmt(EXT.fullVocabSize));
-      textAll('[data-vocab-stat="coverage"]', (EXT.coverage || '100%') + ' · ' + fmt(EXT.fullHanSingle || EXT.unicodeHanUnifiedTotal));
+      textAll('[data-vocab-stat="unicodeAdded"]', UEXT ? fmt(UEXT.extensionSize) : '—');
+      textAll('[data-vocab-stat="fullVocabSize"]', fmt(UEXT ? UEXT.fullVocabSize : EXT.fullVocabSize));
+      textAll('[data-vocab-stat="coverage"]', UEXT ? ('100% · ' + fmt(UEXT.printableUnicodeTotal) + ' 可打印字符') : ((EXT.coverage || '100%') + ' · ' + fmt(EXT.fullHanSingle || EXT.unicodeHanUnifiedTotal)));
     } else {
       textAll('[data-vocab-stat="extensionAdded"]', '—');
+      textAll('[data-vocab-stat="unicodeAdded"]', '—');
       textAll('[data-vocab-stat="fullVocabSize"]', '—');
       textAll('[data-vocab-stat="coverage"]', '—');
     }
@@ -68,15 +71,22 @@
     sorted = ALL_TOKENS.map(function (t, i) { return { t: t, id: i + 3 }; }).sort(function (a, b) { return b.t.length - a.t.length; });
     return sorted;
   }
+  var dynIds = {};
   function encode(text) {
     var s = String(text || ''), out = [], i = 0, all = getSorted();
     while (i < s.length) {
+      var ch = s[i];
+      if (/\s/.test(ch)) { i += 1; continue; }
       var hit = null;
       for (var k = 0; k < all.length; k++) {
         if (s.substr(i, all[k].t.length) === all[k].t) { hit = all[k]; break; }
       }
-      if (hit) { out.push({ id: hit.id, token: hit.t }); i += hit.t.length; }
-      else { out.push({ id: 2, token: '<unk>' }); i += 1; }
+      if (hit) { out.push({ id: hit.id, token: hit.t }); i += hit.t.length; continue; }
+      // 双字节/代理对字符作为一个字符级动态词元（全字符词表已覆盖所有可打印字符；这里兜底未分配/私有区）
+      var cp = s.codePointAt(i), tok = String.fromCodePoint(cp);
+      if (!(tok in dynIds)) dynIds[tok] = 3 + ALL_TOKENS.length + Object.keys(dynIds).length;
+      out.push({ id: dynIds[tok], token: tok, dynamic: true });
+      i += tok.length;
     }
     return out;
   }
@@ -93,19 +103,21 @@
     var input = $('#lex-input'); var node = $('#lex-result');
     if (!input || !node) return;
     var raw = input.value.trim();
-    if (!raw) { node.textContent = '请输入词元编号（0–8887）或文本。'; return; }
+    if (!raw) { node.textContent = '请输入词元编号（0–159644）或文本。'; return; }
     if (/^\d+$/.test(raw)) {
       var id = parseInt(raw, 10);
       var baseSize = (S.vocabSize || 88888);
-      var fullSize = (EXT && EXT.fullVocabSize) || baseSize;
+      var hanSize = (EXT && EXT.fullVocabSize) || baseSize;
+      var fullSize = (UEXT && UEXT.fullVocabSize) || hanSize;
       if (id < 0 || id >= fullSize) { node.textContent = '编号需在 0–' + (fullSize - 1) + ' 之间。'; return; }
       var tok;
       if (id < 3) tok = (V.special || ['<pad>', '<bos>', '<unk>'])[id];
       else if (id < baseSize) tok = (V.tokens || [])[id - 3];
-      else tok = (EXT && EXT.tokens || [])[id - baseSize];
+      else if (id < hanSize) tok = (EXT && EXT.tokens || [])[id - baseSize];
+      else tok = (UEXT && UEXT.tokens || [])[id - hanSize];
       var b = document.createElement('b'); b.textContent = '#' + id + '  ';
       var code = document.createElement('code'); code.textContent = tok == null ? '<未找到>' : String(tok);
-      var p = document.createElement('p'); p.textContent = (id < baseSize ? '字海词元槽位：第 ' : '全汉字扩展词元：第 ') + (id + 1) + ' / ' + (id < baseSize ? baseSize : fullSize) + ' 位' + (id < 3 ? '（控制 token）' : '');
+      var p = document.createElement('p'); p.textContent = (id < baseSize ? '字海词元槽位：第 ' : (id < hanSize ? '全汉字扩展词元：第 ' : '全字符扩展词元：第 ')) + (id + 1) + ' / ' + fullSize + ' 位' + (id < 3 ? '（控制 token）' : '');
       renderResult(node, [b, code, p]);
       return;
     }

@@ -482,15 +482,34 @@
 
     /* ================= 第 1 站：分词 ================= */
     var tokOut = q('#lab-tok-out'), tokInput = q('#lab-tok-input');
+    var displaySorted = (tokenizer.vocab || []).map(function (t, i) { return { t: t, id: i + 3 }; }).sort(function (a, b) { return b.t.length - a.t.length; });
+    function encodeDisplay(text) {
+      var s = String(text || ''), out = [], i = 0;
+      while (i < s.length) {
+        var ch = s[i];
+        if (/\s/.test(ch)) { i++; continue; }
+        var hit = null;
+        for (var k = 0; k < displaySorted.length; k++) {
+          if (s.substr(i, displaySorted[k].t.length) === displaySorted[k].t) { hit = displaySorted[k]; break; }
+        }
+        if (hit) { out.push({ id: hit.id, text: hit.t, char: false }); i += hit.t.length; }
+        else {
+          var cp = s.codePointAt(i), c = String.fromCodePoint(cp);
+          out.push({ id: null, text: c, char: true, cp: 'U+' + cp.toString(16).toUpperCase().padStart(4, '0') });
+          i += c.length;
+        }
+      }
+      return out;
+    }
     function renderTokens() {
       var text = tokInput.value || '';
-      var ids = tokenizer.encode(text);
-      if (!ids.length) { tokOut.innerHTML = '<span class="lab-tok-empty">输入一些文字（本词表外的字会变成 &lt;unk&gt;）</span>'; return; }
-      tokOut.innerHTML = ids.map(function (id) {
-        var t = tokenizer.tokenText(id);
-        var cls = id === 0 ? 'sp' : (id === 1 ? 'sp' : (id === 2 ? 'unk' : ''));
-        return '<span class="lab-tok ' + cls + '"><b>' + esc(t) + '</b><i>#' + id + '</i></span>';
-      }).join('') + '<span class="lab-tok-count">共 ' + ids.length + ' 个词元</span>';
+      var parts = encodeDisplay(text);
+      if (!parts.length) { tokOut.innerHTML = '<span class="lab-tok-empty">输入一些文字（已使用全字符显示：任意字符都有词元，无未知词元）</span>'; return; }
+      tokOut.innerHTML = parts.map(function (p) {
+        if (p.char) return '<span class="lab-tok char"><b>' + esc(p.text) + '</b><i>字符 ' + esc(p.cp) + '</i></span>';
+        var cls = p.id === 0 || p.id === 1 ? 'sp' : '';
+        return '<span class="lab-tok ' + cls + '"><b>' + esc(p.text) + '</b><i>#' + p.id + '</i></span>';
+      }).join('') + '<span class="lab-tok-count">共 ' + parts.length + ' 个词元（模型 90 词表 + 字符级回退，无未知词元）</span>';
     }
     on(tokInput, 'input', renderTokens);
     renderTokens();
@@ -1168,11 +1187,12 @@
           document.head.appendChild(sc);
         });
       }
-      if (window.SY_XINGYAN_VOCAB && window.SY_XINGYAN_VOCAB.tokens && window.SY_XINGYAN_HANZI_EXT) return Promise.resolve(window.SY_XINGYAN_VOCAB);
+      if (window.SY_XINGYAN_VOCAB && window.SY_XINGYAN_VOCAB.tokens && window.SY_XINGYAN_HANZI_EXT && window.SY_XINGYAN_UNICODE_EXT) return Promise.resolve(window.SY_XINGYAN_VOCAB);
       if (xyVocabLoading) return xyVocabLoading;
       xyVocabLoading = Promise.all([
         loadOne('js/xingyan-vocab.js', 'SY_XINGYAN_VOCAB', '核心词表'),
-        loadOne('js/xingyan-hanzi-extension.js', 'SY_XINGYAN_HANZI_EXT', '全汉字扩展')
+        loadOne('js/xingyan-hanzi-extension.js', 'SY_XINGYAN_HANZI_EXT', '全汉字扩展'),
+        loadOne('js/xingyan-unicode-extension.js', 'SY_XINGYAN_UNICODE_EXT', '全字符扩展')
       ]).then(function () { return window.SY_XINGYAN_VOCAB; }, function (err) { xyVocabLoading = null; throw err; });
       return xyVocabLoading;
     }
@@ -1181,22 +1201,23 @@
       if (!input || !out || !xyTokenizer) return;
       var text = String(input.value || '');
       var ids = xyTokenizer.encode(text);
-      if (!ids.length) { out.innerHTML = '<span class="lab-tok-empty">输入一些文字（88,888 词表外的字符会变成 &lt;unk&gt;）</span>'; return; }
+      if (!ids.length) { out.innerHTML = '<span class="lab-tok-empty">输入一些文字（全字符词表已覆盖所有可打印字符，不再出现 &lt;unk&gt;）</span>'; return; }
       out.innerHTML = ids.map(function (id) {
         var t = xyTokenizer.tokenText(id);
         var cls = id === 0 || id === 1 ? 'sp' : (id === 2 ? 'unk' : '');
         return '<span class="lab-tok ' + cls + '"><b>' + esc(t) + '</b><i>#' + id + '</i></span>';
       }).join('') + '<span class="lab-tok-count">共 ' + ids.length + ' 个词元 · 词表大小 ' + xyTokenizer.size.toLocaleString('en-US') + '</span>';
-      if (st) st.textContent = '已用全汉字词表在本机完成最长匹配分词：88,888 核心 + 13,695 全汉字扩展 = 102,583 词元；覆盖 Unicode 17 全部 101,996 个 Unified_Ideograph 汉字。与 2,861,824 参数缩比实例同源；主字典 888888888 兆亿余字为名义口径、本机未收集；不实例化 888,888,888 兆亿参数本体。';
+      if (st) st.textContent = '已用全字符词表在本机完成最长匹配分词：88,888 核心 + 13,695 全汉字扩展 + 57,062 全字符扩展 = 159,645 词元；覆盖 Unicode 17 全部 101,996 个 Unified_Ideograph 汉字与 159,612 个可打印字符（含标点、拉丁、假名、谚文、符号、emoji），任意常字符都有词元编号。与 2,861,824 参数缩比实例同源；主字典 888888888 兆亿余字为名义口径、本机未收集；不实例化 888,888,888 兆亿参数本体。';
     }
     function runXingyanVocab() {
       var out = q('#xy-vocab-out'), btn = q('#xy-vocab-run');
       if (btn) { btn.disabled = true; btn.textContent = '加载全汉字词表…'; }
-      if (out) out.innerHTML = '<span class="lab-tok-empty">正在加载核心词表与全汉字扩展（约 690 KB）…</span>';
+      if (out) out.innerHTML = '<span class="lab-tok-empty">正在加载核心词表、全汉字扩展与全字符扩展（约 1.0 MB）…</span>';
       ensureXingyanVocab().then(function (V) {
         var ext = window.SY_XINGYAN_HANZI_EXT || null;
-        xyTokenizer = LM.createTokenizer((V.tokens || []).concat((ext && ext.tokens) || []));
-        if (btn) { btn.disabled = false; btn.textContent = '102,583 全汉字分词'; }
+        var uext = window.SY_XINGYAN_UNICODE_EXT || null;
+        xyTokenizer = LM.createTokenizer((V.tokens || []).concat((ext && ext.tokens) || [], (uext && uext.tokens) || []));
+        if (btn) { btn.disabled = false; btn.textContent = '159,645 全字符分词'; }
         renderXingyanTokens();
       }, function (err) {
         if (btn) { btn.disabled = false; btn.textContent = '重试加载全汉字字海'; }
