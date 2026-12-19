@@ -14,7 +14,7 @@
 
   const U = SY.util, S = SY.store;
   const FEEDBACK_EMAIL = 'haoran.zhang530@gmail.com';
-  const APP_VERSION = (window.SY && SY.versionInfo && SY.versionInfo.version) || '1.1.0';
+  const APP_VERSION = (window.SY && SY.versionInfo && SY.versionInfo.version) || '1.1.1';
   const APP_BUILD = (window.SY && SY.versionInfo && SY.versionInfo.build) || '2026.12.19';
   const ROAMING_DAYS = 60;
   const DAY = 86400000;
@@ -1080,6 +1080,7 @@
   /* ---------- 子面板：关于应用 ---------- */
   function panelAbout() {
     const logs = [
+      '模型主代号统一为 Shenling Yue V1.2.3（多模态智能聊天模型体系 + 自研 Tiny LM / Omni-Lite 训练组件）',
       '主应用版本自动更新：启动后自动检查 version.json，发现新版本显示更新条；网页版清缓存刷新，安卓版打开新版 APK 下载',
       '全新「星玥训练场」#/lab：从零训练约 35 万参数 Tiny LM（真实前向 / 损失 / 反向传播 / Adam / 逐字生成五站 + 学习率实测）',
       '多模态 Omni-Lite（原创教学模型）：冻结图 / 声 / 文特征编码器 + 薄接口 + 共享主干 + 文本 / 图像双出口，七种题混练',
@@ -1101,6 +1102,7 @@
       <div class="st-card">
         <h2>版本信息与自动更新</h2>
         <div class="st-list">
+          <div class="st-item"><div class="grow"><div class="t">模型主代号</div><div class="d">Shenling Yue V1.2.3 · 多模态智能聊天模型（DeepSeek 对话内核 + 自研 Tiny LM / Omni-Lite）</div></div></div>
           <div class="st-item"><div class="grow"><div class="t">应用版本</div><div class="d">v${APP_VERSION}（Build ${APP_BUILD} · 自动更新）</div></div></div>
           <div class="st-item"><div class="grow"><div class="t">自动更新</div><div class="d" id="about-update-status">尚未检查更新</div></div><div class="st-item-right"><button class="btn btn-primary btn-sm" type="button" id="about-update-apply" hidden>立即更新</button></div></div>
           <div class="st-item"><div class="grow"><div class="t">运行形态</div><div class="d">离线网页版 / 安卓 APK（WebView 离线包，Android 6.0+）</div></div></div>

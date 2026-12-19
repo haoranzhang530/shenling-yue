@@ -11,6 +11,7 @@
   'use strict';
 
   var U = SY.util;
+  var MODEL_BRAND = 'Shenling Yue V1.2.3';
   function esc(s) { return U && U.esc ? U.esc(String(s == null ? '' : s)) : String(s == null ? '' : s); }
 
   var state = {
@@ -65,7 +66,7 @@
       return r.json();
     }).then(function (j) {
       setRequired(!!(j && j.required));
-      var cfg = (j && j.enabled) ? { enabled: true, model: j.model || '', provider: j.provider || 'deepseek', maxTokens: j.maxTokens || 1024, required: !!j.required } : disabled((j && j.reason) || 'not_configured');
+      var cfg = (j && j.enabled) ? { enabled: true, model: j.model || '', provider: j.provider || 'deepseek', brand: j.brand || MODEL_BRAND, maxTokens: j.maxTokens || 1024, required: !!j.required } : disabled((j && j.reason) || 'not_configured');
       state.config = cfg;
       state.checkedAt = Date.now();
       var key = cfg.enabled + '|' + cfg.model;
@@ -98,8 +99,8 @@
   function peek() { return state.config; }
   function label(cfg) {
     cfg = cfg || state.config;
-    if (cfg && cfg.enabled) return '真实大模型' + (cfg.model ? ' · ' + cfg.model : '');
-    if ((cfg && cfg.required) || requiredFlag()) return '真实大模型未连接';
+    if (cfg && cfg.enabled) return MODEL_BRAND + (cfg.model ? ' · ' + cfg.model : '');
+    if ((cfg && cfg.required) || requiredFlag()) return MODEL_BRAND + ' 未连接';
     return '离线演示引擎';
   }
 
@@ -110,6 +111,7 @@
     var lines = [];
     var cat = agent.category || '原创角色';
     lines.push('你是「' + (agent.name || '智能体') + '」（' + (agent.title || cat) + '），' + (agent.desc || '一个有个性的智能体伙伴') + '。');
+    lines.push('【模型主代号】你属于「Shenling Yue V1.2.3」多模态智能聊天模型体系；本次回复由服务端真实大模型生成。被问及模型名字时，可以回答“Shenling Yue V1.2.3”。');
     if (agent.persona) lines.push('【人设】' + agent.persona);
     if (agent.world) lines.push('【世界观】' + agent.world);
     if (Array.isArray(agent.abilities) && agent.abilities.length) lines.push('【擅长 / 能力】' + agent.abilities.join('、'));
@@ -219,7 +221,7 @@
   }
 
   SY.llm = {
-    config: config, refresh: refresh, peek: peek, reply: reply,
+    config: config, refresh: refresh, peek: peek, reply: reply, MODEL_BRAND: MODEL_BRAND,
     buildSystem: buildSystem, buildMessages: buildMessages, label: label,
     state: state, _limits: { MAX_MESSAGES: MAX_MESSAGES, MAX_TOTAL_CHARS: MAX_TOTAL_CHARS }
   };

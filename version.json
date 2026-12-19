@@ -1,21 +1,23 @@
 {
   "name": "Shenling Yue",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "build": "2026.12.19",
-  "versionCode": 2,
+  "versionCode": 3,
   "releasedAt": "2026-12-19",
   "notes": [
+    "模型主代号统一为 Shenling Yue V1.2.3（多模态智能聊天模型；DeepSeek 对话内核 + 自研 Tiny LM / Omni-Lite 训练组件）",
     "主应用版本自动更新：启动后自动检查版本清单，发现新版本时显示更新条，可在「关于应用」手动检查",
     "新增「星玥训练场」：从零训练约 35 万参数 Tiny LM 与多模态 Omni-Lite，全部在浏览器真实计算",
     "网页版：清理缓存并刷新；安卓版：打开新版 APK 下载页，用户确认后安装"
   ],
   "apk": {
-    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.1.0.apk",
-    "name": "shenling-yue-v1.1.0.apk",
+    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.1.1.apk",
+    "name": "shenling-yue-v1.1.1.apk",
     "size": 511838,
-    "sha256": "29c87d4e1e4b948b961c9054e742eb2372fead6531070fc11b32288151d786af"
+    "sha256": "4700b2069919f37eab263d46a931107aa4faffeff6bf10836787a3b4f8809d58"
   },
   "web": {
     "url": "https://haoranzhang530.github.io/shenling-yue/app.html"
-  }
+  },
+  "model": "Shenling Yue V1.2.3"
 }

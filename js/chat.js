@@ -1323,14 +1323,15 @@
       if (!hintEl) return;
       const off = !!(window.SY && SY.mode && SY.mode.isOffline && SY.mode.isOffline());
       const required = !!(cfg && cfg.required) || !!(window.SY && SY.llm && SY.llm.peek && SY.llm.peek() && SY.llm.peek().required);
+      const brand = (cfg && cfg.brand) || (window.SY && SY.llm && SY.llm.MODEL_BRAND) || 'Shenling Yue V1.2.3';
       if (cfg && cfg.enabled && !off) {
-        hintEl.innerHTML = `<b class="jade">真实大模型${cfg.model ? ' · ' + U.esc(cfg.model) : ''}</b>：回复由本机 server.py 转发的真实大模型生成；请求失败会明确提示并保留你的消息，不再用本地叙事引擎顶替<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span>`;
+        hintEl.innerHTML = `<b class="jade">${U.esc(brand)} · 真实大模型${cfg.model ? ' · ' + U.esc(cfg.model) : ''}</b>：回复由本机 server.py 转发的真实大模型生成；请求失败会明确提示并保留你的消息，不再用本地叙事引擎顶替<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span>`;
         hintEl.classList.add('is-llm');
-        if (subEl) subEl.innerHTML = `<span class="demo-dot"></span>真实大模型${cfg.model ? ' · ' + U.esc(cfg.model) : ''}<span class="sub-extra"> · 本机 server.py 转发</span>`;
+        if (subEl) subEl.innerHTML = `<span class="demo-dot"></span>${U.esc(brand)} · 真实大模型<span class="sub-extra"> · ${U.esc(cfg.model || 'server.py 转发')}</span>`;
       } else if (required) {
-        hintEl.innerHTML = `<b>真实大模型未连接</b>：请保留在线模式并检查本机 serve.sh 的 SY_LLM_API_KEY / 网络；本次不会用本地模拟回复顶替<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span>`;
+        hintEl.innerHTML = `<b>${U.esc(brand)} · 真实大模型未连接</b>：请保留在线模式并检查本机 serve.sh 的 SY_LLM_API_KEY / 网络；本次不会用本地模拟回复顶替<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span>`;
         hintEl.classList.remove('is-llm');
-        if (subEl) subEl.innerHTML = `<span class="demo-dot"></span>真实大模型未连接<span class="sub-extra"> · 请检查 serve.sh 与网络</span>`;
+        if (subEl) subEl.innerHTML = `<span class="demo-dot"></span>${U.esc(brand)} · 真实大模型未连接<span class="sub-extra"> · 请检查 serve.sh 与网络</span>`;
       } else {
         hintEl.innerHTML = `<b>本地演绎 · 演示模式</b>：回复由本地叙事引擎生成，并非真实大模型输出<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span>`;
         hintEl.classList.remove('is-llm');

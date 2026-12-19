@@ -14,8 +14,9 @@
   if (!SY) return;
   var U = SY.util, S = SY.store;
 
-  var APP = { version: '1.1.0', build: '2026.12.19', versionCode: 2, name: 'Shenling Yue' };
+  var APP = { version: '1.1.1', build: '2026.12.19', versionCode: 3, name: 'Shenling Yue', model: 'Shenling Yue V1.2.3', modelKind: '超大型多模态智能聊天模型' };
   SY.versionInfo = APP;
+  SY.modelInfo = { name: APP.model, kind: APP.modelKind };
 
   var REMOTE_MANIFEST = 'https://haoranzhang530.github.io/shenling-yue/version.json';
   var CHECK_INTERVAL = 6 * 60 * 60 * 1000;   // 自动检查节流：6 小时
