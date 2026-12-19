@@ -105,6 +105,8 @@
       ['接入真实大模型需要改哪里？', '已内置真实模型网关：在运行 <code>server.py</code> 的环境设置 <code>SY_LLM_API_KEY</code>（默认 <code>SY_LLM_PROVIDER=deepseek</code>、<code>SY_LLM_BASE_URL=https://api.deepseek.com</code>、<code>SY_LLM_MODEL=deepseek-chat</code>）后，在线模式下的对话会经 <code>/api/chat</code> 调用 DeepSeek <code>/chat/completions</code>（OpenAI 兼容）。<code>serve.sh</code> 会自动读取本机 <code>deploy/llm.env</code> 的配置，密钥不会进入前端或发布包。仍兼容 <code>SY_LLM_PROVIDER=anthropic</code> 的 Anthropic Messages API 配置。人设系统提示由 <code>SY.llm.buildSystem()</code> 生成（含人设、示例对话、长期记忆、诚实与安全边界）。'],
       ['我的数据会被上传吗？', '默认不会。个人资料、自建智能体、对话、记忆与收藏保存在本机浏览器的 localStorage（键前缀 <code>sy_</code>），不会上传到任何第三方服务器。只有当你主动开启「双端互联」时，数据才会同步到你指定的互联服务（项目自带的 <code>server.py</code>，本机或同一互联码的设备之间）；只有当你自行配置并启用在线 AI 模型且处于在线模式时，对话内容才会发送给你配置的模型服务商用于生成回复（密钥只在服务端）。你可以在「我的 → 设置 → 清除本机所有数据」一键清空。'],
       ['语音和角色形象是怎么来的？', '语音朗读使用浏览器自带的语音合成（SpeechSynthesis），并按每个智能体的音高、语速设定调校；语音输入使用浏览器的语音识别能力（Chrome / Edge 支持较好，不支持时会给出提示）。角色形象由程序化 SVG 生成：9 套配色 × 6 种主题 × 4 种发型 × 5 种肤色，附星点、光环与名字印章，由名字或种子确定，无需任何图片资源。'],
+      ['星玥训练场是什么？', '「星玥训练场」（<code>#/lab</code>）是内置的<b>从零训练教学页</b>：用纯 JavaScript 手写的小型 Transformer（约 35 万参数）真实执行前向传播、交叉熵损失、反向传播与 Adam 更新，五站走完语料分词、模型结构、训练循环、学习率调参与逐字生成；另有 Omni-Lite 多模态小模型（冻结特征编码器 + 薄接口 + 共享主干 + 文本/图像出口，七种题混练）。它全部在本机计算、不调用云端模型，是教学级小模型，<b>不是 0.1B 级 MiniMind-O</b>，也不是聊天页的线上对话模型。训练脚本、原创语料与实测日志保存在工程 <code>training/</code> 目录。'],
+      ['主应用如何自动更新？', '应用启动后会自动检查版本清单 <code>version.json</code>（安卓 APK 检查官网清单）；发现新版本时在页面底部显示更新条，也可在「我的 → 设置 → 关于应用」手动检查。网页版清理缓存后带版本参数刷新；安卓版会打开官网新版 APK 下载页，由你确认下载安装（不会静默安装）。离线模式或无网络时不发起检查，并会如实提示。'],
       ['怎么撤回对话？', '长按你发送的最新消息即可【撤回】（移除这条消息及其后的对话），长按智能体的回复即可【回溯】（回溯到这条回复，移除其后全部消息）；每条消息下方也都有操作按钮：智能体消息可朗读 / 修改 / 重说 / 回溯 / 删除，你的消息可撤回；「更多 → 撤回我的全部发言」可一次撤回你的全部发言。撤回与回溯不可恢复。'],
       ['Shenling Yue 背后的技术是什么？', 'Shenling Yue 是一款<b>离线优先</b>的智能体聊天应用：内置本地人味叙事引擎（无需联网即可对话），在运行 <code>server.py</code> 的环境配置 DeepSeek 密钥后可切换为<b>真实大模型严格模式</b>；语音使用浏览器语音合成或安卓系统 TTS，角色形象为程序化 SVG 头像，数据默认保存在本机浏览器。它是独立实现的应用，并非《星野》，也没有接入星野的模型、源码或数据。'],
       ['青少年可以放心使用吗？', '可以，但需要合理引导。智能体聊天有助于提升表达、整理思路、提供安全的试错空间；同时请遵循「使用注意」中的四条建议：明确 AI 的辅助定位、保护个人隐私、合理控制使用时间、保持理性判断，必要时请老师、家长或专业人士一起把关。']
@@ -120,6 +122,7 @@
             <div class="ab-hero-actions">
               <a class="btn btn-primary btn-lg" href="#/home">${IC.spark} 进入首页邂逅</a>
               <a class="btn btn-gold btn-lg" href="#/workshop">${IC.pen} 创作我的智能体</a>
+              <a class="btn btn-ghost btn-lg" href="#/lab">✦ 星玥训练场</a>
               <button class="btn btn-ghost btn-lg" type="button" data-jump="ab-notes">使用注意</button>
             </div>
             <div class="ab-hero-meta">

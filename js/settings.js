@@ -14,8 +14,8 @@
 
   const U = SY.util, S = SY.store;
   const FEEDBACK_EMAIL = 'haoran.zhang530@gmail.com';
-  const APP_VERSION = '1.0.0';
-  const APP_BUILD = '2026.12.18';
+  const APP_VERSION = (window.SY && SY.versionInfo && SY.versionInfo.version) || '1.1.0';
+  const APP_BUILD = (window.SY && SY.versionInfo && SY.versionInfo.build) || '2026.12.19';
   const ROAMING_DAYS = 60;
   const DAY = 86400000;
 
@@ -1001,6 +1001,7 @@
           <a class="st-item" href="#/sync"><div class="grow"><div class="t">双端互联指引</div><div class="d">USB 有线优先、互联码与扫码配对</div></div><span class="st-chev">${IC.chev}</span></a>
           <a class="st-item" href="#/vip"><div class="grow"><div class="t">充值与会员说明</div><div class="d">三档方案、月石与演示支付说明</div></div><span class="st-chev">${IC.chev}</span></a>
           <a class="st-item" href="#/starcards"><div class="grow"><div class="t">星卡中心（星月卡 / 星辰卡）</div><div class="d">26 项高级会员特权、漫游 120 / 180 天与开通</div></div><span class="st-chev">${IC.chev}</span></a>
+          <a class="st-item" href="#/lab"><div class="grow"><div class="t">星玥训练场（从零训练大模型与多模态）</div><div class="d">真训约 35 万参数 Tiny LM：语料分词 / 模型结构 / 训练循环 / 学习率 / 逐字生成 + Omni-Lite 多模态混练</div></div><span class="st-chev">${IC.chev}</span></a>
         </div>
       </div>
       <div class="st-card">
@@ -1079,12 +1080,12 @@
   /* ---------- 子面板：关于应用 ---------- */
   function panelAbout() {
     const logs = [
-      '全新设置中心：全屏对话 / 主动消息 / 自动语音 / 聊天音乐 / 时刻触发 / 个性化推荐 开关全部生效',
-      '智能体故事共创权限管理、创作者权益等级与分发记录、黑名单管理',
-      '消息漫游扩容至 60 天周期；清理应用缓存完整保留聊天记录',
-      '账号安全链路：系统权限校验、密码绑定、手机号绑定、实名认证（本机演示）',
-      '反馈与帮助通道、反馈邮箱、注销账号与退出登录流程弹窗规范化',
-      '关于应用版本信息页迭代；14 位内置智能体、创作工坊、双端互联与星玥会馆'
+      '主应用版本自动更新：启动后自动检查 version.json，发现新版本显示更新条；网页版清缓存刷新，安卓版打开新版 APK 下载',
+      '全新「星玥训练场」#/lab：从零训练约 35 万参数 Tiny LM（真实前向 / 损失 / 反向传播 / Adam / 逐字生成五站 + 学习率实测）',
+      '多模态 Omni-Lite（原创教学模型）：冻结图 / 声 / 文特征编码器 + 薄接口 + 共享主干 + 文本 / 图像双出口，七种题混练',
+      '离线训练脚本与实测记录随工程保存：training/ 下含原创语料、训练脚本、梯度校验、日志与量化权重',
+      '星卡中心（星月卡 / 星辰卡 · 26 项特权）与消息漫游 60 / 120 / 180 天；长按撤回 / 回溯与对话帮助',
+      '14 位内置智能体、创作工坊、双端互联、真实大模型网关（DeepSeek 严格模式）与星玥会馆'
     ];
     return `
       <div class="st-card st-about-hero">
@@ -1098,23 +1099,27 @@
         <ul class="st-changelog">${logs.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
       </div>
       <div class="st-card">
-        <h2>版本信息</h2>
+        <h2>版本信息与自动更新</h2>
         <div class="st-list">
-          <div class="st-item"><div class="grow"><div class="t">应用版本</div><div class="d">v${APP_VERSION}（Build ${APP_BUILD} · 设置中心更新）</div></div></div>
-          <div class="st-item"><div class="grow"><div class="t">运行形态</div><div class="d">离线网页版 / 安卓 APK（WebView 离线包，443 KB，Android 6.0+）</div></div></div>
-          <div class="st-item"><div class="grow"><div class="t">技术栈</div><div class="d">原生 HTML / CSS / JavaScript，零框架零构建、无外部 CDN</div></div></div>
+          <div class="st-item"><div class="grow"><div class="t">应用版本</div><div class="d">v${APP_VERSION}（Build ${APP_BUILD} · 自动更新）</div></div></div>
+          <div class="st-item"><div class="grow"><div class="t">自动更新</div><div class="d" id="about-update-status">尚未检查更新</div></div><div class="st-item-right"><button class="btn btn-primary btn-sm" type="button" id="about-update-apply" hidden>立即更新</button></div></div>
+          <div class="st-item"><div class="grow"><div class="t">运行形态</div><div class="d">离线网页版 / 安卓 APK（WebView 离线包，Android 6.0+）</div></div></div>
+          <div class="st-item"><div class="grow"><div class="t">更新方式</div><div class="d">启动后自动读取 version.json 比对版本；网页版清理缓存后刷新，安卓版打开官网新版 APK 下载（不静默安装）</div></div></div>
+          <div class="st-item"><div class="grow"><div class="t">技术栈</div><div class="d">原生 HTML / CSS / JavaScript，零框架零构建、无外部 CDN；内置原创 Tiny LM 与 Omni-Lite 教学模型</div></div></div>
           <div class="st-item"><div class="grow"><div class="t">第三方组件</div><div class="d">qrcode-generator（MIT License，本地内置，仅用于生成二维码）</div></div></div>
           <div class="st-item"><div class="grow"><div class="t">数据存储</div><div class="d">默认仅本机浏览器 localStorage；双端互联仅同步到你指定的 server.py</div></div></div>
         </div>
         <div class="st-actions">
           <button class="btn btn-ghost" type="button" id="about-check">检查更新</button>
+          <a class="btn btn-gold" href="#/lab">✦ 星玥训练场</a>
           <a class="btn btn-ghost" href="#/about">完整应用介绍</a>
           <a class="btn btn-ghost" href="https://haoranzhang530.github.io/shenling-yue/" target="_blank" rel="noopener">访问官方网站 ↗</a>
         </div>
-        <div class="st-hint" style="margin-top:10px">诚实说明：本机 server.py 配置 DeepSeek 后对话由真实大模型生成；静态/离线演示才保留本地引擎。语音使用浏览器合成 / 安卓系统 TTS；充值演示不产生真实扣费。</div>
+        <div class="st-hint" style="margin-top:10px">诚实说明：本机 server.py 配置 DeepSeek 后对话由真实大模型生成；静态/离线演示才保留本地引擎。语音使用浏览器合成 / 安卓系统 TTS；充值演示不产生真实扣费。星玥训练场里的模型是教学级小模型（不是线上对话模型）。</div>
       </div>`;
   }
   function bindAbout(root) {
+    if (window.SY && SY.updater && SY.updater.bindAbout) return SY.updater.bindAbout(root);
     const b = U.query('#about-check', root);
     if (b) b.addEventListener('click', () => SY.ui.toast('当前已是最新版本 v' + APP_VERSION + '（Build ' + APP_BUILD + '）', 'success'));
   }
@@ -1310,7 +1315,8 @@
     } else {
       bodyEl.innerHTML = panel.html();
       const doRerender = () => rerender();
-      if (panel.bind) panel.bind(bodyEl, doRerender);
+      var panelCleanup = null;
+      if (panel.bind) { const maybe = panel.bind(bodyEl, doRerender); if (typeof maybe === 'function') panelCleanup = maybe; }
       // 各子面板事件
       if (panelKey === 'co-create') {
         bodyEl.addEventListener('change', e => {
@@ -1396,7 +1402,7 @@
         // 定时展示当前版本
       }
     }
-    return function cleanup() {};
+    return function cleanup() { if (typeof panelCleanup === 'function') { try { panelCleanup(); } catch (e) {} } };
   }
 
   SY.router.register('settings', render, { title: '设置', nav: 'profile' });

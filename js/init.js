@@ -30,6 +30,7 @@
     SY.on('session:change', function () { if (SY.account && SY.account.ensureGate) SY.account.ensureGate(); });
     SY.router.start();
     if (SY.account && SY.account.ensureGate) SY.account.ensureGate();
+    if (SY.updater && SY.updater.initAuto) SY.updater.initAuto();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

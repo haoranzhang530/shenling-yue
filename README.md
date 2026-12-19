@@ -4,8 +4,10 @@
 
 - 官网首页（Shenling Yue 品牌重制）：`index.html` —— 角色图鉴、深度体验、**多元登录方式**、多模态 AIGC、星玥会馆、下载专区、FAQ、更新日志；配 `icon.svg` 全新 S 形星轨图标
 - 网页版应用（免安装）：`app.html`（完整功能，含首页 / 社区 / 工坊 / 对话 / 会员 / 应用介绍 / 我的；静态托管下真实支付被禁用、双端互联为离线模式）
-- **安卓 APK 下载**（点击即浏览器下载）：`download/shenling-yue-v1.0.0.apk`（447 KB，Android 6.0+，离线可用）
-- 网页离线包：`download/shenling-yue-v1.0.0.zip`
+- **安卓 APK 下载**（点击即浏览器下载）：`download/shenling-yue-v1.1.0.apk`（500 KB，Android 6.0+，离线可用；仅联网权限用于版本自动更新检查与打开新版下载页）
+- 网页离线包：`download/shenling-yue-v1.1.0.zip`
+- 版本自动更新清单：`version.json`（网页版 / APK 启动后自动检查）
+- 星玥训练场（从零训练 Tiny LM × Omni-Lite）：`app.html#/lab`
 - 资源：`official.css` / `official.js` / `agents.js`（角色数据）/ `avatars/`（角色头像 SVG）/ `shots/`（真实应用截图）/ `css/` `js/`（网页版应用）
 
 ## 说明

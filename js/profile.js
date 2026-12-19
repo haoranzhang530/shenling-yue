@@ -133,6 +133,10 @@
     const st = S.settings();
     return `
       <div class="pf-set-row card">
+        <div><b>星玥训练场 · 从零训练大模型与多模态</b><p>在浏览器里真实训练约 35 万参数的 Tiny LM：五站走完分词、结构、训练循环、学习率与逐字生成；再体验 Omni-Lite 的看图 / 听声 / 画图混练。</p></div>
+        <a class="btn btn-gold btn-sm" href="#/lab">进入训练场</a>
+      </div>
+      <div class="pf-set-row card">
         <div><b>完整设置中心</b><p>全屏对话、主动消息、自动语音、聊天音乐、时刻、个性化推荐、故事共创权限、创作者权益、黑名单、消息漫游（60 天）、账号安全、缓存与反馈。</p></div>
         <a class="btn btn-primary btn-sm" href="#/settings">打开设置中心</a>
       </div>
@@ -252,6 +256,7 @@
             </div>
             <div class="pf-head-actions">
               <a class="btn btn-gold btn-sm" href="#/vip">${plan === 'free' ? '充值与会员' : '会员中心'}</a>
+              <a class="btn btn-ghost btn-sm" href="#/lab">✦ 星玥训练场</a>
               <a class="btn btn-ghost btn-sm" href="#/sync">⇄ 双端互联</a>
               <a class="btn btn-ghost btn-sm" href="#/settings">⚙ 设置</a>
               <button class="btn btn-ghost btn-sm" id="pf-edit" type="button">编辑资料</button>
