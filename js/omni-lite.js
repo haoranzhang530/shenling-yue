@@ -427,6 +427,41 @@
       var out = linFwd(c.h2, 1, D_AD, P.Wo, P.bo, D_IMG, 'sigmoid');
       return out;
     }
+    // 严格评估：给冻结编码器输出加高斯噪声，检验分类出口的鲁棒性（不更新参数）
+    function evalNoisy(sigma, seed) {
+      var rng = RNG(seed != null ? seed : 12345);
+      function gauss() { var u = 0, v = 0; while (u === 0) u = rng(); while (v === 0) v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+      function noisy(arr) { var o = new Float32Array(arr.length); for (var i = 0; i < arr.length; i++) { var v = arr[i] + gauss() * sigma; o[i] = Math.max(0, Math.min(1, v)); } return o; }
+      var img = IMG_FEATS.map(noisy), aud = AUDIO.map(noisy);
+      var tasks = [];
+      function accBatch(kind, X, offset) {
+        var c = forward(kind, X, 7);
+        var logits = linFwd(c.h2, 7, D_AD, P.Wh, P.bh, N_CLS, 'linear');
+        var correct = 0;
+        for (var n = 0; n < 7; n++) {
+          var lo = n * N_CLS + offset, mx = -Infinity, v;
+          for (v = 0; v < 7; v++) if (logits[lo + v] > mx) mx = logits[lo + v];
+          var best = 0, bestV = -Infinity;
+          for (v = 0; v < 7; v++) { var p = Math.exp(logits[lo + v] - mx); if (p > bestV) { bestV = p; best = v; } }
+          if (best === n) correct++;
+        }
+        return correct / 7;
+      }
+      var X = new Float32Array(7 * D_IN), i;
+      for (i = 0; i < 7; i++) X.set(img[i], i * D_IN);
+      tasks.push({ name: '看图识物（加噪）', acc: accBatch('img', X, 0) });
+      tasks.push({ name: '看图说色（加噪）', acc: accBatch('img', X, 7) });
+      X = new Float32Array(7 * D_IN);
+      for (i = 0; i < 7; i++) X.set(aud[i], i * D_IN);
+      tasks.push({ name: '听声识物（加噪）', acc: accBatch('audio', X, 0) });
+      tasks.push({ name: '听声说色（加噪）', acc: accBatch('audio', X, 7) });
+      X = new Float32Array(7 * 32);
+      for (i = 0; i < 7; i++) { X.set(img[i], i * 32); X.set(aud[i], i * 32 + 16); }
+      tasks.push({ name: '图声融合（加噪）', acc: accBatch('fusion', X, 0) });
+      var acc = tasks.reduce(function (all, t) { return all + t.acc; }, 0) / tasks.length;
+      return { sigma: sigma, acc: acc, tasks: tasks };
+    }
+
     function train(steps, lr, onStep) {
       var last = null, losses = [];
       for (var i = 0; i < steps; i++) {
@@ -443,7 +478,7 @@
       labels: LABELS, colors: COLORS, tasks: TASKS, art: ART,
       pixels: PIXELS, imgFeats: IMG_FEATS, audioFeats: AUDIO,
       paramCount: total, trainable: total,
-      train: train, evaluate: evaluate,
+      train: train, evaluate: evaluate, evalNoisy: evalNoisy,
       predictImageConcept: predictImageConcept,
       predictAudioConcept: predictAudioConcept,
       generateFromLabel: generateFromLabel,

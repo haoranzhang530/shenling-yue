@@ -1,20 +1,20 @@
 {
   "name": "Shenling Yue",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "build": "2026.12.19",
-  "versionCode": 3,
+  "versionCode": 4,
   "releasedAt": "2026-12-19",
   "notes": [
-    "模型主代号统一为 Shenling Yue V1.2.3（多模态智能聊天模型；DeepSeek 对话内核 + 自研 Tiny LM / Omni-Lite 训练组件）",
-    "主应用版本自动更新：启动后自动检查版本清单，发现新版本时显示更新条，可在「关于应用」手动检查",
-    "新增「星玥训练场」：从零训练约 35 万参数 Tiny LM 与多模态 Omni-Lite，全部在浏览器真实计算",
-    "网页版：清理缓存并刷新；安卓版：打开新版 APK 下载页，用户确认后安装"
+    "严厉训练升级：新增星曜 XL 配置（1,412,096 参数，4 层 / d_model 192 / 6 头 / 上下文 48）并完成真实训练与量化权重保存",
+    "语料扩展至 330 行 / 2,302 词元，新增独立留出验证集 42 行 / 358 词元；严格评估损失、困惑度、Top-1 / Top-5；Omni-Lite 1400 步 + 加噪鲁棒性评估",
+    "模型主代号保持 Shenling Yue V1.2.3；主应用版本 1.1.2（versionCode 4）；自动更新清单同步更新",
+    "主应用版本自动更新与星玥训练场继续保留：启动自动检查、更新条、关于应用手动检查、网页清缓存刷新、安卓打开新版 APK 下载页"
   ],
   "apk": {
-    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.1.1.apk",
-    "name": "shenling-yue-v1.1.1.apk",
-    "size": 511838,
-    "sha256": "4700b2069919f37eab263d46a931107aa4faffeff6bf10836787a3b4f8809d58"
+    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.1.2.apk",
+    "name": "shenling-yue-v1.1.2.apk",
+    "size": 515934,
+    "sha256": "698e5da90d43c72c746f91c67afbf3af2898ba21761f7fd4f31f0fe0e9b64603"
   },
   "web": {
     "url": "https://haoranzhang530.github.io/shenling-yue/app.html"

@@ -28,6 +28,7 @@
     }
     var tokenizer = LM.createTokenizer(D.vocab);
     var corpusStream = LM.encodeCorpus(D.corpus, tokenizer);
+    var evalStream = LM.encodeCorpus((D.evalCorpus && D.evalCorpus.length) ? D.evalCorpus : D.corpus, tokenizer);
 
     var refCards = D.references.map(function (r, i) {
       return '<article class="lab-ref-card">' +
@@ -40,35 +41,57 @@
     }).join('');
 
     var offline = D.offline;
+    var xl = D.offlineXL;
+    var evalRep = D.evalReport;
+    function metricLine(m) {
+      if (!m) return '';
+      return '<div><span>留出集 Top-1 / Top-5</span><b>' + pct(m.acc) + ' / ' + pct(m.top5) + '（PPL ' + fmt(m.ppl, 1) + '）</b></div>';
+    }
     var offlineHtml = offline ? (
       '<div class="lab-offline-grid">' +
         '<div class="lab-offline-card">' +
-          '<h3>离线脚本实测 · 星玥 Tiny LM</h3>' +
+          '<h3>离线脚本实测 · 星玥 Tiny LM（留出验证集严格评估）</h3>' +
           '<div class="lab-kvs">' +
             '<div><span>参数量</span><b>' + offline.params.toLocaleString('en-US') + '</b></div>' +
             '<div><span>配置</span><b>V=90 · T=32 · D=128 · 4 头 · 2 层</b></div>' +
-            '<div><span>语料</span><b>' + offline.corpusLines + ' 行 / ' + offline.corpusTokens + ' 词元</b></div>' +
+            '<div><span>训练集</span><b>' + offline.corpusLines + ' 行 / ' + offline.corpusTokens + ' 词元</b></div>' +
+            '<div><span>留出验证集</span><b>' + (offline.evalLines || 0) + ' 行 / ' + (offline.evalTokens || 0) + ' 词元（不参与训练）</b></div>' +
             '<div><span>训练</span><b>' + offline.steps + ' 步 · lr ' + offline.lr + ' · 种子 ' + offline.seed + '</b></div>' +
-            '<div><span>评估损失</span><b>' + fmt(offline.initialEvalLoss, 3) + ' → ' + fmt(offline.finalEvalLoss, 3) + '</b></div>' +
+            '<div><span>留出集损失 / 困惑度</span><b>' + fmt(offline.initialEvalLoss, 3) + ' → ' + fmt(offline.finalEvalLoss, 3) + '（PPL ' + (offline.initialMetrics ? fmt(offline.initialMetrics.ppl, 1) + ' → ' : '') + (offline.finalMetrics ? fmt(offline.finalMetrics.ppl, 1) : '—') + '）</b></div>' +
+            metricLine(offline.finalMetrics) +
             '<div><span>耗时</span><b>' + (offline.elapsedMs / 1000).toFixed(1) + ' 秒（笔记本 CPU / Node）</b></div>' +
           '</div>' +
           '<div class="lab-sample-compare">' +
-            '<div><b>训练前（随机权重）</b>' + offline.samplesBefore.map(function (s) { return '<p>' + esc(s) + '</p>'; }).join('') + '</div>' +
-            '<div><b>训练后</b>' + offline.samplesAfter.map(function (s) { return '<p>' + esc(s) + '</p>'; }).join('') + '</div>' +
+            '<div><b>训练前（随机权重）</b>' + offline.samplesBefore.slice(0, 5).map(function (s) { return '<p>' + esc(s) + '</p>'; }).join('') + '</div>' +
+            '<div><b>训练后（留出集外推续写）</b>' + offline.samplesAfter.slice(0, 5).map(function (s) { return '<p>' + esc(s) + '</p>'; }).join('') + '</div>' +
           '</div>' +
-          '<div class="lab-footnote">由 <code>node training/train-tinylm.js --save-weights</code> 真实运行生成；日志与量化权重保存在 <code>training/out/</code>。</div>' +
+          (xl ? '<div class="lab-scale-block">' +
+            '<h4>规模扩展实测 · 星曜 XL（' + xl.params.toLocaleString('en-US') + ' 参数）</h4>' +
+            '<div class="lab-kvs">' +
+              '<div><span>配置</span><b>V=90 · T=48 · D=192 · 6 头 · FFN 512 · 4 层</b></div>' +
+              '<div><span>训练</span><b>' + xl.steps + ' 步 · lr ' + xl.lr + ' · 留出集 ' + (xl.evalLines || 0) + ' 行</b></div>' +
+              '<div><span>留出集损失</span><b>' + fmt(xl.initialEvalLoss, 3) + ' → ' + fmt(xl.finalEvalLoss, 3) + '</b></div>' +
+              metricLine(xl.finalMetrics) +
+              '<div><span>耗时</span><b>' + (xl.elapsedMs / 1000).toFixed(1) + ' 秒（CPU / Node）</b></div>' +
+            '</div>' +
+            '<div class="lab-scale-samples">' + xl.samplesAfter.slice(0, 4).map(function (s) { return '<p>' + esc(s) + '</p>'; }).join('') + '</div>' +
+            '<div class="lab-footnote">同一引擎、同一词表与留出验证集；参数量约为星玥的 4 倍。仍远小于 0.1B，不是本机从零训练的超大型模型。</div>' +
+          '</div>' : '') +
+          '<div class="lab-footnote">由 <code>node training/train-tinylm.js --save-weights</code> 与 <code>node training/eval-suite.js</code> 真实运行生成；日志、评估报告与量化权重保存在 <code>training/out/</code>。</div>' +
         '</div>' +
         (D.omniOffline ? '<div class="lab-offline-card">' +
-          '<h3>离线脚本实测 · Omni-Lite</h3>' +
+          '<h3>离线脚本实测 · Omni-Lite（七题混练 + 加噪鲁棒性）</h3>' +
           '<div class="lab-kvs">' +
             '<div><span>可训练参数</span><b>' + D.omniOffline.params.toLocaleString('en-US') + '</b></div>' +
-            '<div><span>混合训练</span><b>' + D.omniOffline.steps + ' 步 · lr ' + D.omniOffline.lr + '</b></div>' +
+            '<div><span>混合训练</span><b>' + D.omniOffline.steps.toLocaleString('en-US') + ' 步 · lr ' + D.omniOffline.lr + '</b></div>' +
             '<div><span>七种题平均准确率</span><b>' + pct(D.omniOffline.before.acc) + ' → ' + pct(D.omniOffline.after.acc) + '</b></div>' +
             '<div><span>分类损失</span><b>' + fmt(D.omniOffline.before.clsLoss, 3) + ' → ' + fmt(D.omniOffline.after.clsLoss, 4) + '</b></div>' +
             '<div><span>图像重建 MSE</span><b>' + fmt(D.omniOffline.before.imgMSE, 4) + ' → ' + fmt(D.omniOffline.after.imgMSE, 5) + '</b></div>' +
+            (evalRep && evalRep.omniLite && evalRep.omniLite.noise ? '<div><span>加噪鲁棒性（σ=0.08 / 0.2）</span><b>' + pct(evalRep.omniLite.noise.sigma008.acc) + ' / ' + pct(evalRep.omniLite.noise.sigma02.acc) + '</b></div>' : '') +
+            (evalRep && evalRep.omniLite ? '<div><span>严格评估步数</span><b>' + evalRep.omniLite.steps.toLocaleString('en-US') + ' 步 · 准确率 ' + pct(evalRep.omniLite.after.acc) + '</b></div>' : '') +
             '<div><span>耗时</span><b>' + (D.omniOffline.elapsedMs / 1000).toFixed(2) + ' 秒</b></div>' +
           '</div>' +
-          '<div class="lab-footnote">由 <code>node training/train-omni.js</code> 运行生成。Omni-Lite 用固定特征函数代替预训练编码器，只训练薄接口 / 主干 / 出口。</div>' +
+          '<div class="lab-footnote">由 <code>node training/train-omni.js</code> 与 <code>node training/eval-suite.js</code> 运行生成。Omni-Lite 用固定特征函数代替预训练编码器，只训练薄接口 / 主干 / 出口。</div>' +
         '</div>' : '') +
       '</div>'
     ) : '';
@@ -97,7 +120,7 @@
             <a class="btn btn-ghost btn-lg" href="#lab-omni">多模态 Omni-Lite</a>
             <a class="btn btn-ghost btn-lg" href="#lab-ref">参考与边界</a>
           </div>
-          <div class="lab-honest"><b>诚实说明：</b>这里是 35 万参数级的教学小模型，不是 0.1B 级 MiniMind-O，也没有实时打断 / 音色克隆 / 流式语音；Omni-Lite 用固定特征函数代替预训练 ViT / audio codec。它们用于把原理跑通、把数字摆出来；Shenling Yue V1.2.3 的在线对话仍由 server.py 配置的真实大模型承担。</div>
+          <div class="lab-honest"><b>诚实说明：</b>这里是 35 万参数级（可扩展 141 万参数星曜配置）的教学小模型，不是 0.1B 级 MiniMind-O，也不是本机从零训练的千亿参数超大型模型，没有实时打断 / 音色克隆 / 流式语音；Omni-Lite 用固定特征函数代替预训练 ViT / audio codec。它们用于把原理跑通、把数字摆出来；Shenling Yue V1.2.3 的在线对话仍由 server.py 配置的真实大模型承担。</div>
         </div>
         <div class="lab-hero-vis" aria-hidden="true">
           <div class="lab-node n1"><b>文字</b><span>87 分词 + 3 特殊符</span></div>
@@ -117,9 +140,9 @@
         <div class="lab-sec-head"><span class="lab-sec-num">01</span><h2>全能模型拆成四块</h2><p>对照公开的全能模型思路（编解码零件 / 主干 / 两个出口 / 融合练法），本站把每一块做成可运行的小实现。</p></div>
         <div class="lab-arch-grid">
           <article class="lab-arch-card"><span class="lab-arch-k">A · 编解码零件</span><h3>把图、声、文变成数字</h3><p><b>Tiny LM：</b>文字先切成词元，再查嵌入表；<b>Omni-Lite：</b>8×8 RGB 图像 → 16 维颜色 / 象限特征，声音包络 → 16 维特征，文字标签 → 7 维 one-hot。这些编码器在本实验里是<b>冻结</b>的固定特征函数，不参与训练。</p></article>
-          <article class="lab-arch-card"><span class="lab-arch-k">B · 共享主干</span><h3>读进一串数字，算出一串新的</h3><p><b>Tiny LM：</b>2 层因果 Transformer（d_model 128、4 头注意力、FFN 384、上下文 32 词元、约 34.7 万参数）。<b>Omni-Lite：</b>24→32→24 的共享 MLP 主干，接收来自图 / 声 / 文的适配器投影。</p></article>
+          <article class="lab-arch-card"><span class="lab-arch-k">B · 共享主干</span><h3>读进一串数字，算出一串新的</h3><p><b>Tiny LM：</b>2 层因果 Transformer（d_model 128、4 头注意力、FFN 384、上下文 32 词元、约 34.7 万参数）；可切换到 4 层 / d_model 192 / 6 头 / 上下文 48 的星曜配置（约 141.2 万参数）。<b>Omni-Lite：</b>24→32→24 的共享 MLP 主干，接收来自图 / 声 / 文的适配器投影。</p></article>
           <article class="lab-arch-card"><span class="lab-arch-k">C · 两个出口</span><h3>猜文字，也走出图像</h3><p><b>LM Head：</b>与词嵌入共享权重，对 90 个词元打分并 softmax。<b>Omni-Lite：</b>文本头分物体 7 类 / 颜色 7 类；图像头输出 192 个像素值（sigmoid）重建 8×8 彩色图。</p></article>
-          <article class="lab-arch-card"><span class="lab-arch-k">D · 融合练法</span><h3>各种题混在一起练</h3><p>Tiny LM 在 236 行原创语料上做下一词元预测；Omni-Lite 把<b>七种题混练</b>：看图识物 / 听声识物 / 看图说色 / 听声说色 / 图声融合 / 看文画图 / 听声画图，共用同一条主干。</p></article>
+          <article class="lab-arch-card"><span class="lab-arch-k">D · 融合练法</span><h3>各种题混在一起练</h3><p>Tiny LM 在 330 行原创训练语料上做下一词元预测，并用独立 42 行留出验证集做严格评估；Omni-Lite 把<b>七种题混练</b>：看图识物 / 听声识物 / 看图说色 / 听声说色 / 图声融合 / 看文画图 / 听声画图，共用同一条主干。</p></article>
         </div>
       </section>
 
@@ -131,16 +154,19 @@
             <div class="lab-card-head"><span class="lab-station">第 1 站</span><h3>语料与分词</h3></div>
             <div class="lab-stats">
               <div><b>${tokenizer.size}</b><span>词表大小 V（87 分词 + 3 特殊符）</span></div>
-              <div><b>${D.corpus.length}</b><span>语料行数</span></div>
+              <div><b>${D.corpus.length}</b><span>训练语料行数</span></div>
               <div><b>${corpusStream.length}</b><span>训练词元数（含 &lt;bos&gt;）</span></div>
+              <div><b>${D.evalCorpus ? D.evalCorpus.length : 0}</b><span>留出验证行（不参与训练）</span></div>
+              <div><b>${evalStream.length}</b><span>留出验证词元数</span></div>
               <div><b>${fmt(Math.log(tokenizer.size), 2)}</b><span>随机初始损失 ≈ ln(V)</span></div>
+              <div><b>${D.evalReport && D.evalReport.tinyLM && D.evalReport.tinyLM.full ? pct((D.evalReport.tinyLM.full.heldOut || {}).acc || 0) : '—'}</b><span>离线实测留出集 Top-1</span></div>
             </div>
             <div class="field" style="margin-top:14px;margin-bottom:8px">
               <label for="lab-tok-input">试着切一段文字（最长匹配分词）</label>
               <input class="input" id="lab-tok-input" maxlength="60" value="星玥在夜里看星星" autocomplete="off">
             </div>
             <div class="lab-tok-out" id="lab-tok-out" aria-live="polite"></div>
-            <p class="lab-note">语言模型做的事只有一件：<b>根据前面的词元，猜下一个词元</b>。一开始每个词元概率差不多（1/90），交叉熵损失就是 −ln(1/90) = ln 90 ≈ <b>4.50</b>；训练就是不断把正确词元的概率推高。</p>
+            <p class="lab-note">语言模型做的事只有一件：<b>根据前面的词元，猜下一个词元</b>。一开始每个词元概率差不多（1/90），交叉熵损失就是 −ln(1/90) = ln 90 ≈ <b>4.50</b>；训练就是不断把正确词元的概率推高。为了避免「背答案」，严格评估使用<b>从未参与训练的 42 行留出验证集</b>，同时报告损失、困惑度与 Top-1 / Top-5 准确率。</p>
           </article>
 
           <article class="lab-card">
@@ -150,13 +176,14 @@
                 <label for="lab-config">模型配置</label>
                 <select class="select" id="lab-config">
                   <option value="full">星玥 · 约 35 万参数（2 层 · d_model 128 · FFN 384 · 上下文 32）</option>
+                  <option value="xl">星曜 · 约 141 万参数（4 层 · d_model 192 · 6 头 · 上下文 48，较慢）</option>
                   <option value="nano">微光 · 约 9 万参数（2 层 · d_model 64 · FFN 192 · 上下文 24，更快）</option>
                 </select>
               </div>
             </div>
             <div class="lab-param-big"><b id="lab-params">—</b><span>个参数（权重共享：词嵌入表同时作为 LM Head）</span></div>
             <div class="lab-table" id="lab-param-table"></div>
-            <p class="lab-note">结构：词元嵌入 + 位置编码 → 2 层「LayerNorm → 因果多头自注意力 → 残差 → LayerNorm → FFN → 残差」→ LayerNorm → 与词嵌入共享的 LM Head。位置编码让模型知道词序，因果掩码保证只能看前面的词。</p>
+            <p class="lab-note">结构：词元嵌入 + 位置编码 → L 层「LayerNorm → 因果多头自注意力 → 残差 → LayerNorm → FFN → 残差」→ LayerNorm → 与词嵌入共享的 LM Head。位置编码让模型知道词序，因果掩码保证只能看前面的词。星曜 XL 配置把层数、宽度与上下文一起放大到约 141 万参数，用于观察同一套训练代码在更大规模上的表现。</p>
           </article>
         </div>
 
@@ -172,7 +199,9 @@
             <div class="lab-train-left">
               <div class="lab-metrics">
                 <div class="lab-metric main"><span>当前损失 Loss</span><b id="lab-loss">—</b><small id="lab-loss-note">随机初始化 ≈ 4.5</small></div>
-                <div class="lab-metric"><span>固定评估损失</span><b id="lab-eval">—</b></div>
+                <div class="lab-metric"><span>留出集损失</span><b id="lab-eval">—</b></div>
+                <div class="lab-metric"><span>留出集 Top-1</span><b id="lab-acc">—</b></div>
+                <div class="lab-metric"><span>留出集困惑度 PPL</span><b id="lab-ppl">—</b></div>
                 <div class="lab-metric"><span>已训练步数</span><b id="lab-step">0</b></div>
                 <div class="lab-metric"><span>梯度范数</span><b id="lab-grad">—</b></div>
                 <div class="lab-metric"><span>用时</span><b id="lab-time">0.0s</b></div>
@@ -209,7 +238,7 @@
                 <div class="lab-chart-title"><b>损失曲线</b><span><i class="dot loss"></i>训练损失<i class="dot base"></i>随机基线 ln(90) ≈ 4.50</span></div>
                 <canvas id="lab-loss-chart" class="lab-chart" height="230" role="img" aria-label="训练损失曲线，初始约为 4.5"></canvas>
               </div>
-              <p class="lab-note">损失从约 <b>4.5</b> 一路降到 <b>2.x</b>，说明模型从「在 90 个词元里乱猜」变成学会了语料里的搭配。曲线偶尔抖动是正常的：每步只随机抽一小批语料。</p>
+              <p class="lab-note">损失从约 <b>4.5</b> 一路降到 <b>2.x</b>，说明模型从「在 90 个词元里乱猜」变成学会了语料里的搭配；留出验证集上的损失 / PPL / Top-1 每 8 步同步刷新。曲线偶尔抖动是正常的：每步只随机抽一小批语料。</p>
             </div>
           </div>
         </article>
@@ -361,13 +390,13 @@
     renderTokens();
 
     /* ================= Tiny LM 状态 ================= */
-    var model = null, beforeModel = null, fixed = null, batchSize = 2, seqLen = 16;
+    var model = null, beforeModel = null, fixed = null, batchSize = 2, evalBatch = 8, seqLen = 16;
     var stream = corpusStream, rng = null;
     var stepCount = 0, history = [], runStartStep = 0, runTargetStep = 0;
     var training = false, trainTimer = null, trainLr = 0.0035, trainStartTs = 0, elapsedMs = 0;
     var tokGenTimer = null;
 
-    var elLoss = q('#lab-loss'), elLossNote = q('#lab-loss-note'), elEval = q('#lab-eval'), elStep = q('#lab-step'),
+    var elLoss = q('#lab-loss'), elLossNote = q('#lab-loss-note'), elEval = q('#lab-eval'), elAcc = q('#lab-acc'), elPpl = q('#lab-ppl'), elStep = q('#lab-step'),
       elGrad = q('#lab-grad'), elTime = q('#lab-time'), elStatus = q('#lab-status'), elFour = q('#lab-four'),
       elStart = q('#lab-start'), elPause = q('#lab-pause'), elProgress = q('#lab-progress'),
       chart = q('#lab-loss-chart'), lrChart = q('#lab-lr-chart'), cfgSel = q('#lab-config'), lrSel = q('#lab-lr'), stepsSel = q('#lab-steps');
@@ -529,25 +558,28 @@
 
     function initTiny() {
       stopTraining();
-      var key = cfgSel.value === 'nano' ? 'nano' : 'full';
+      var key = cfgSel.value === 'xl' ? 'xl' : (cfgSel.value === 'nano' ? 'nano' : 'full');
       model = LM.createModel({ key: key }, { seed: 20261219 });
       beforeModel = LM.createModel({ key: key }, { seed: 20261219 });
-      batchSize = key === 'full' ? 2 : 4;
+      batchSize = key === 'full' ? 2 : (key === 'xl' ? 1 : 4);
       seqLen = 16;
-      fixed = LM.fixedBatch(stream, batchSize, seqLen);
+      fixed = LM.fixedBatch(evalStream, evalBatch, seqLen);
       rng = LM.mulberry32(20261219 ^ 0x5bd1e995);
       stepCount = 0; history = []; runStartStep = 0; runTargetStep = 0; elapsedMs = 0;
-      var initLoss = model.evalLoss(fixed.x, fixed.y, batchSize, seqLen);
+      var initM = model.evalMetrics(fixed.x, fixed.y, evalBatch, seqLen);
+      var initLoss = initM.loss;
       history.push({ step: 0, loss: initLoss });
       if (elLoss) elLoss.textContent = fmt(initLoss, 2);
       if (elLossNote) elLossNote.textContent = '随机初始化 ≈ ln(90) = ' + fmt(Math.log(90), 2);
       if (elEval) elEval.textContent = fmt(initLoss, 3);
+      if (elAcc) elAcc.textContent = pct(initM.acc);
+      if (elPpl) elPpl.textContent = fmt(initM.ppl, 1);
       if (elStep) elStep.textContent = '0';
       if (elGrad) elGrad.textContent = '—';
       if (elTime) elTime.textContent = '0.0s';
       if (q('#lab-params')) q('#lab-params').textContent = model.paramCount.toLocaleString('en-US');
       if (q('#lab-param-table')) q('#lab-param-table').innerHTML = paramBreakdown(model);
-      if (elStatus) elStatus.textContent = '模型已随机初始化（' + model.paramCount.toLocaleString('en-US') + ' 参数）：Loss ≈ ' + fmt(initLoss, 2) + '。点击「开始训练」，观察损失曲线下降。';
+      if (elStatus) elStatus.textContent = '模型已随机初始化（' + model.paramCount.toLocaleString('en-US') + ' 参数）：留出集 Loss ≈ ' + fmt(initLoss, 2) + '、PPL ' + fmt(initM.ppl, 1) + '。点击「开始训练」，观察损失曲线下降。';
       setFour(0, false);
       paintProgress();
       updateStartBtn();
@@ -602,8 +634,10 @@
       if (elTime) elTime.textContent = ((Date.now() - trainStartTs) / 1000).toFixed(1) + 's';
       setFour((stepCount - 1) % 4, true);
       if (stepCount % 8 === 0 || stepCount === runTargetStep) {
-        var ev = model.evalLoss(fixed.x, fixed.y, batchSize, seqLen);
-        if (elEval) elEval.textContent = fmt(ev, 3);
+        var evM = model.evalMetrics(fixed.x, fixed.y, evalBatch, seqLen);
+        if (elEval) elEval.textContent = fmt(evM.loss, 3);
+        if (elAcc) elAcc.textContent = pct(evM.acc);
+        if (elPpl) elPpl.textContent = fmt(evM.ppl, 1);
       }
       paintProgress();
       drawChart();
@@ -640,7 +674,10 @@
       trainTimer = setTimeout(tick, 0);
     }
 
-    on(cfgSel, 'change', function () { initTiny(); });
+    on(cfgSel, 'change', function () {
+      if (cfgSel.value === 'xl' && stepsSel && Number(stepsSel.value) > 40) stepsSel.value = '40';
+      initTiny();
+    });
     on(lrSel, 'change', updateLrUi);
     on(stepsSel, 'change', function () { if (!training && stepCount === 0) paintProgress(); });
     on(elStart, 'click', startTraining);

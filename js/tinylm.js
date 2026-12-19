@@ -25,6 +25,11 @@
       key: 'full', name: '星玥', V: 90, T: 32, D: 128, H: 4, F: 384, L: 2,
       desc: '2 层 · d_model 128 · 4 头 · 上下文 32 词元',
       detail: '约 35 万参数，对应参考片中的笔记本小模型量级'
+    },
+    xl: {
+      key: 'xl', name: '星曜', V: 90, T: 48, D: 192, H: 6, F: 512, L: 4,
+      desc: '4 层 · d_model 192 · 6 头 · 上下文 48 词元',
+      detail: '约 141 万参数，CPU 训练较慢，用于演示参数规模扩展'
     }
   };
 
@@ -509,6 +514,28 @@
       return lossAndGrad(ids, targets, B, Tn, false).loss;
     }
 
+    // 严格评估：验证损失、困惑度、Top-1 / Top-5 下一词元准确率（不更新参数）
+    function evalMetrics(ids, targets, B, Tn) {
+      var f = forward(ids, B, Tn);
+      var N = f.N, Vv = V, loss = 0, top1 = 0, top5 = 0;
+      for (var n = 0; n < N; n++) {
+        var lo = n * Vv, tgt = targets[n], mx = -Infinity, best = -1, bestV = -Infinity, v;
+        for (v = 0; v < Vv; v++) if (f.logits[lo + v] > mx) mx = f.logits[lo + v];
+        var sum = 0;
+        for (v = 0; v < Vv; v++) sum += Math.exp(f.logits[lo + v] - mx);
+        var prob = Math.exp(f.logits[lo + tgt] - mx) / sum;
+        loss += -Math.log(Math.max(prob, 1e-12));
+        var tgtLogit = f.logits[lo + tgt], above = 0;
+        for (v = 0; v < Vv; v++) {
+          if (v !== tgt && f.logits[lo + v] > tgtLogit) above++;
+        }
+        if (above === 0) top1++;
+        if (above < 5) top5++;
+      }
+      loss /= N;
+      return { loss: loss, ppl: Math.exp(loss), acc: top1 / N, top5: top5 / N, tokens: N };
+    }
+
     // 自回归生成：返回新 token id 数组，并在每个 token 后回调 onToken(id, text)
     function generate(promptIds, opts2) {
       opts2 = opts2 || {};
@@ -568,7 +595,7 @@
     return {
       cfg: cfg, config: cfg, V: V, T: Tmax, D: D, H: H, F: F, L: L,
       paramCount: totalParams, params: params, grads: grads, paramNames: names,
-      forward: forward, lossAndGrad: lossAndGrad, step: step, evalLoss: evalLoss,
+      forward: forward, lossAndGrad: lossAndGrad, step: step, evalLoss: evalLoss, evalMetrics: evalMetrics,
       adamStep: adamStep, resetOptimizer: resetOptimizer, generate: generate,
       exportStats: exportStats, getParams: getParams, setParams: setParams,
       state: function () { return { t: opt.t }; }

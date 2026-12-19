@@ -14,7 +14,7 @@
   if (!SY) return;
   var U = SY.util, S = SY.store;
 
-  var APP = { version: '1.1.1', build: '2026.12.19', versionCode: 3, name: 'Shenling Yue', model: 'Shenling Yue V1.2.3', modelKind: '超大型多模态智能聊天模型' };
+  var APP = { version: '1.1.2', build: '2026.12.19', versionCode: 4, name: 'Shenling Yue', model: 'Shenling Yue V1.2.3', modelKind: '超大型多模态智能聊天模型' };
   SY.versionInfo = APP;
   SY.modelInfo = { name: APP.model, kind: APP.modelKind };
 

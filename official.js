@@ -10,9 +10,9 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const APK_URL = 'download/shenling-yue-v1.1.1.apk';
-  const APK_NAME = 'shenling-yue-v1.1.1.apk';
-  const APK_SHA = '4700b2069919f37eab263d46a931107aa4faffeff6bf10836787a3b4f8809d58';
+  const APK_URL = 'download/shenling-yue-v1.1.2.apk';
+  const APK_NAME = 'shenling-yue-v1.1.2.apk';
+  const APK_SHA = '698e5da90d43c72c746f91c67afbf3af2898ba21761f7fd4f31f0fe0e9b64603';
 
   /* ---------------- toast ---------------- */
   let toastTimer = null;
