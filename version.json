@@ -1,21 +1,21 @@
 {
   "name": "Shenling Yue",
-  "version": "1.1.8",
+  "version": "1.1.9",
   "build": "2026.12.19",
-  "versionCode": 10,
+  "versionCode": 11,
   "releasedAt": "2026-12-19",
   "notes": [
-    "对话内手动切换智能体 AI 聊天模型：对话模式栏新增模型选择器，可选 Xingyan V1.2 Pro（默认）、Shenling Yue V1.2.3（兼容）、DeepSeek Chat、DeepSeek Reasoner（深度思考）；切换后立即显示在提示、system 提示与每轮 /api/chat 请求中，按会话保存并在刷新后保持",
-    "server.py /api/chat/config 返回模型目录与 defaultModel；/api/chat 校验所选 model（非法返回 400 invalid_model）并把对应 upstreamModel 透传到上游；Xingyan 主代号默认映射 DeepSeek Chat，旧别名保持兼容",
-    "主应用版本 1.1.8（versionCode 10）；APK、网页离线包、官网、version.json 与 README 同步更新",
-    "保留 v1.1.7 星玥训练场升级（88,888 核心字海 / 2,861,824 参数缩比实例）与 v1.1.5 主字典/极慢长思考说明",
+    "全页面深度优化：全局 polish 样式层、路由切换顶部流光、侧栏默认真实 AI 模型状态、导航 aria-current 同步、全局焦点/滚动条/卡片/按钮/底栏质感统一",
+    "在线模式默认真实 AI 大模型：所有页面预取 /api/chat/config，侧栏显示「真实大模型 · 默认」；对话页仍可手动切换 Xingyan V1.2 Pro / Shenling Yue V1.2.3（兼容）/ DeepSeek Chat / DeepSeek Reasoner，选择按会话保存",
+    "主应用版本 1.1.9（versionCode 11）；APK、网页离线包、官网、version.json 与 README 同步更新",
+    "保留 v1.1.8 的模型手动切换与 v1.1.7 的 88,888 核心字海 / 88,945 词元训练场",
     "Xingyan V1.2 Pro 的 888,888,888 兆亿参数、888888888 兆亿余字主字典仍为名义规格、未实例化；在线推理由 server.py 配置的 DeepSeek 上游承担"
   ],
   "apk": {
-    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.1.8.apk",
-    "name": "shenling-yue-v1.1.8.apk",
-    "size": 1274349,
-    "sha256": "147da718037c09e4af738b60ad2b9fc6136291bdea0dc457aeabea02a1edaff5"
+    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.1.9.apk",
+    "name": "shenling-yue-v1.1.9.apk",
+    "size": 1278585,
+    "sha256": "7247bcfa1ec4da75afcef0b586fc763961038c944fa939e792da6fc598732523"
   },
   "web": {
     "url": "https://haoranzhang530.github.io/shenling-yue/app.html"

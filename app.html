@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="css/mode.css">
   <link rel="stylesheet" href="css/lab.css">
   <link rel="stylesheet" href="css/updater.css">
+  <link rel="stylesheet" href="css/polish.css">
 </head>
 <body>
   <div id="app" class="shell">
@@ -36,6 +37,11 @@
           <small>万千神灵 · 一玥相逢</small>
         </span>
       </a>
+
+      <div class="side-ai-status" id="side-ai-status" role="status" aria-live="polite">
+        <span class="sa-dot"></span>
+        <span class="sa-copy"><b>正在检测真实模型…</b><small>server.py · /api/chat/config</small></span>
+      </div>
 
       <nav class="side-nav" aria-label="主导航">
         <a class="side-link" href="#/home" data-nav="home">
@@ -131,6 +137,7 @@
   <script src="js/settings.js"></script>
   <script src="js/oauth.js"></script>
   <script src="js/lab.js"></script>
+  <script src="js/polish.js"></script>
   <script src="js/init.js"></script>
 </body>
 </html>

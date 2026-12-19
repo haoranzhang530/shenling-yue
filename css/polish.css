@@ -1,0 +1,76 @@
+/* =========================================================
+   Shenling Yue · 全页面深度优化（v1.1.9）
+   在基础设计系统之后的增量层：不改变原有布局/接口，只统一质感与可访问性。
+   ========================================================= */
+html { color-scheme: dark; scrollbar-color: rgba(70,227,198,.38) rgba(8,12,22,.6); }
+::selection { background: rgba(70, 227, 198, .28); color: #f6fffc; }
+* { -webkit-tap-highlight-color: transparent; }
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: rgba(8, 12, 22, .5); }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, rgba(70,227,198,.4), rgba(155,140,255,.3)); border-radius: 99px; border: 2px solid rgba(8,12,22,.65); }
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, rgba(70,227,198,.68), rgba(155,140,255,.5)); }
+
+:where(a, button, input, textarea, select, [role="button"]):focus-visible {
+  outline: 2px solid var(--jade);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+:where(button, a, [role="button"]) { -webkit-user-select: none; user-select: none; }
+
+/* 路由切换顶部流光 */
+#sy-route-progress {
+  position: fixed; z-index: 120; top: 0; left: 0; right: 0; height: 2px;
+  pointer-events: none; transform-origin: left center; opacity: 0;
+  background: linear-gradient(90deg, var(--gold), var(--jade) 48%, var(--violet));
+  box-shadow: 0 0 16px rgba(70,227,198,.55);
+}
+#sy-route-progress.run { animation: syRouteProgress .72s var(--ease) both; }
+@keyframes syRouteProgress {
+  0% { transform: scaleX(0); opacity: .95; }
+  55% { transform: scaleX(.72); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+/* 侧栏全局 AI 模型状态（所有页面可见） */
+.side-ai-status {
+  display: flex; align-items: flex-start; gap: 9px;
+  margin: 0 4px; padding: 10px 11px;
+  border: 1px solid var(--line); border-radius: 13px;
+  background: rgba(255,255,255,.028);
+  font-size: 11px; line-height: 1.35; color: var(--muted);
+  transition: border-color .25s, background .25s, box-shadow .25s;
+}
+.side-ai-status .sa-dot { flex: none; width: 7px; height: 7px; margin-top: 4px; border-radius: 50%; background: var(--faint); box-shadow: 0 0 0 3px rgba(138,151,180,.1); }
+.side-ai-status .sa-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.side-ai-status b { color: var(--text-2); font-size: 11px; font-weight: 650; letter-spacing: .02em; }
+.side-ai-status small { color: var(--muted); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 170px; }
+.side-ai-status.real { border-color: rgba(70,227,198,.25); background: linear-gradient(135deg, rgba(70,227,198,.075), rgba(155,140,255,.035)); box-shadow: 0 8px 22px rgba(0,0,0,.12); }
+.side-ai-status.real .sa-dot { background: var(--jade); box-shadow: 0 0 0 3px rgba(70,227,198,.12), 0 0 12px rgba(70,227,198,.7); }
+.side-ai-status.real b { color: #c9f8ee; }
+.side-ai-status.local .sa-dot { background: var(--gold); }
+
+/* 统一页面质感：不改变布局，只做克制的层次提升 */
+.page, .page-narrow { animation-duration: .38s; }
+.page-head h1 { text-shadow: 0 2px 16px rgba(70,227,198,.08); }
+.page-head .eyebrow { text-shadow: 0 0 14px rgba(70,227,198,.22); }
+.card { box-shadow: 0 12px 32px rgba(0,0,0,.14); }
+.card-hover:hover { box-shadow: 0 20px 44px rgba(0,0,0,.42), 0 0 0 1px rgba(70,227,198,.08), 0 0 30px rgba(70,227,198,.06); }
+.btn { will-change: transform; }
+.btn:hover { box-shadow: 0 8px 22px rgba(0,0,0,.18); }
+.btn-primary:hover, .btn-gold:hover { box-shadow: 0 10px 30px rgba(70,227,198,.3); }
+.tabbar { box-shadow: 0 -12px 34px rgba(0,0,0,.25); }
+.tab-link.active::before {
+  content: ""; position: absolute; top: 2px; left: 50%; width: 18px; height: 2px;
+  transform: translateX(-50%); border-radius: 99px;
+  background: linear-gradient(90deg, var(--jade), var(--gold));
+  box-shadow: 0 0 10px rgba(70,227,198,.55);
+}
+.tab-center.active::before { display: none; }
+
+@media (max-width: 960px) {
+  .side-ai-status { display: none; }
+  .tabbar { backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sy-route-progress, .tab-link.active::before { animation: none !important; }
+}

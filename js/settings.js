@@ -14,7 +14,7 @@
 
   const U = SY.util, S = SY.store;
   const FEEDBACK_EMAIL = 'haoran.zhang530@gmail.com';
-  const APP_VERSION = (window.SY && SY.versionInfo && SY.versionInfo.version) || '1.1.8';
+  const APP_VERSION = (window.SY && SY.versionInfo && SY.versionInfo.version) || '1.1.9';
   const APP_BUILD = (window.SY && SY.versionInfo && SY.versionInfo.build) || '2026.12.19';
   const ROAMING_DAYS = 60;
   const DAY = 86400000;
@@ -1080,6 +1080,7 @@
   /* ---------- 子面板：关于应用 ---------- */
   function panelAbout() {
     const logs = [
+      '全页面超全面深度优化：全局 polish 视觉层、路由顶部流光、侧栏默认真实 AI 状态、导航 aria-current 无障碍同步、全局焦点/滚动条/卡片/按钮/底栏质感升级；在线模式默认调用真实 AI 大模型对话，对话页仍可手动切换模型',
       '对话内手动切换智能体 AI 聊天模型：对话模式栏的「模型」下拉可选 Xingyan V1.2 Pro、Shenling Yue V1.2.3（兼容）、DeepSeek Chat、DeepSeek Reasoner；切换立即更新提示并随每轮 /api/chat 请求生效，按会话保存，刷新后保持',
       '新旗舰 Xingyan V1.2 Pro：约 888,888,888 兆亿参数名义规格（8,888,888 层 / d_model 888,888,888 / 888,888,888 头 / 上下文 888,888,888 / 极慢），内部主字典收集总计 888888888兆亿余字（本机核心词表 8888 槽位）；极慢源于长时思考——思考越长，品质与结果越好；8888 词表 TinyLM 缩比实例真实训练。上一代 Shenling Yue V1.2.3 保留为 API 兼容别名',
       '严厉训练升级：Tiny LM 新增星曜 XL 配置（1,412,096 参数）与 42 行留出验证集严格评估（损失/PPL/Top-1/Top-5）；Omni-Lite 加噪鲁棒性评估；训练语料扩展至 330 行',

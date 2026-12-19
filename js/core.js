@@ -789,5 +789,5 @@
     return { id: 'me', name: name, avatar: { seed: p.seed != null ? p.seed : 20260601, motif: 'god', char: Array.from(name)[0] || '玥' } };
   };
 
-  SY.version = '1.1.8';
+  SY.version = '1.1.9';
 })();
