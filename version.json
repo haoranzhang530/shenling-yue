@@ -1,23 +1,23 @@
 {
   "name": "Shenling Yue",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "build": "2026.12.19",
-  "versionCode": 5,
+  "versionCode": 6,
   "releasedAt": "2026-12-19",
   "notes": [
-    "SFT + LoRA 人格微调：冻结星玥 full 基座（346,624 参数），训练 32,768 个低秩适配器（rank 8 · alpha 16 · Q/K/V/O/W1/W2），注入傲娇 / 病娇 / 元气 / 笨蛋娇四个人格；#/lab 可实时对比基座与 LoRA 续写",
-    "框架级心情参数：愉悦 / 唤醒 / 亲密 / 精力四维心情随消息变化，写入真实大模型 system 提示并微调采样温度、驱动本地动作旁白；对话页可查看与重置",
-    "多模态适配：server.py 支持 /api/chat images 与 /v1/chat/completions image_url（OpenAI 兼容多模态上游，SY_MM_* 配置）；对话页可添加图片，未配置时明确提示不伪造识图",
-    "模型主代号保持 Shenling Yue V1.2.3；主应用版本 1.1.3（versionCode 5）；自动更新清单同步更新"
+    "新旗舰模型 Xingyan V1.2 Pro（《Shen Ling Yue多模态系列》）：发布规格约 888,888,888 兆亿参数（8,888,888 层 · d_model 888,888,888 · 888,888,888 头 · 上下文 888,888,888 · 极慢），内部字海词典 8888 槽位；独立模型页 xingyan.html 展示规格、资源下界、8888 字海查词与真实缩比实例",
+    "8888 字海词典：3 特殊 + 8,885 常规词元（CJK 单字 8,761 / ASCII 94 / 多字符 30 / 保留原分词 87）；8888 词表 TinyLM 缩比实例 302,080 参数，40 步真实训练留出集损失 9.1111 → 4.4270",
+    "聊天页/系统提示/设置/关于/官网/API 平台主品牌统一为 Xingyan V1.2 Pro；API 主别名 xingyan-v1.2-pro，上一代 Shenling Yue V1.2.3 保留为兼容别名；名义规格不宣称本机实例化 888,888,888 兆亿参数本体，在线推理由 server.py 配置的真实大模型承担",
+    "主应用版本 1.1.4（versionCode 6）；自动更新清单、APK、网页离线包与官网同步更新"
   ],
   "apk": {
-    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.1.3.apk",
-    "name": "shenling-yue-v1.1.3.apk",
-    "size": 1011833,
-    "sha256": "d44181fef9cd90f0eeb2670644212a0cdafea4a74c1137fa0d1154b25d620453"
+    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.1.4.apk",
+    "name": "shenling-yue-v1.1.4.apk",
+    "size": 1044973,
+    "sha256": "09da8f0c6df6d0ca4e947ff8acc03b712776a4c59c3fad3ddecc3dd26ee9555b"
   },
   "web": {
     "url": "https://haoranzhang530.github.io/shenling-yue/app.html"
   },
-  "model": "Shenling Yue V1.2.3"
+  "model": "Xingyan V1.2 Pro"
 }

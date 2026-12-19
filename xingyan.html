@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060813">
+  <meta name="description" content="Xingyan V1.2 Pro —— 《Shen Ling Yue多模态系列》新 AI 大模型。约 888,888,888 兆亿参数 · 8,888,888 层 · d_model 888,888,888 · 888,888,888 头 · 上下文 888,888,888 · 8888 字海词表。">
+  <title>Xingyan V1.2 Pro · Shen Ling Yue 多模态系列｜模型规格</title>
+  <link rel="icon" href="css/brand-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/xingyan.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="x-bg" aria-hidden="true"></div>
+
+  <header class="x-header">
+    <div class="x-head-in">
+      <a class="x-brand" href="index.html">
+        <img src="css/brand-icon.svg" width="36" height="36" alt="">
+        <span><strong>Shenling Yue</strong><small>XINGYAN SERIES</small></span>
+      </a>
+      <nav class="x-nav" aria-label="Xingyan 页面导航">
+        <a href="#spec">规格总览</a>
+        <a href="#lexicon">8888 字海</a>
+        <a href="#multimodal">多模态</a>
+        <a href="#specimen">缩比实例</a>
+        <a href="platform.html">API 平台</a>
+      </nav>
+      <div class="x-head-actions">
+        <span class="x-tag">NEW FLAGSHIP</span>
+        <a class="xbtn xbtn-ghost xbtn-sm" href="index.html">主官网</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="x-hero">
+      <div class="x-wrap x-hero-in">
+        <div class="x-hero-copy">
+          <span class="x-eyebrow"><i></i>《Shen Ling Yue多模态系列》 · 新一代旗舰模型</span>
+          <h1>Xingyan <span class="x-grad">V1.2 Pro</span></h1>
+          <p class="x-lead">由 Shen Ling Yue 多模态系列推出的 <b>Xingyan V1.2 Pro</b>。它按发布口径拥有 <b>约 888,888,888 兆亿参数</b>、<b>8,888,888 层</b>、<b>d_model 888,888,888</b>、<b>888,888,888 头</b>、<b>上下文 888,888,888</b>，并把内部字海词典深度拉到 <b>8888</b> 个词元槽位。推断速度：<b class="x-gold">极慢</b>。</p>
+          <div class="x-hero-actions">
+            <a class="xbtn xbtn-gold xbtn-lg" href="#spec">查看完整规格</a>
+            <a class="xbtn xbtn-ghost xbtn-lg" href="#lexicon">探索 8888 字海</a>
+            <a class="xbtn xbtn-ghost xbtn-lg" href="platform.html">API 开放平台 ↗</a>
+          </div>
+          <p class="x-hero-note"><span class="x-dot"></span>Xingyan V1.2 Pro 是 <b>名义架构规格</b>；当前本地环境不实例化该规模权重。8888 词表与 8888 词表缩比实例是真实可运行、可校验的自研组件；在线服务由 server.py 配置的真实大模型提供推理。</p>
+        </div>
+        <aside class="x-hero-card" aria-label="Xingyan V1.2 Pro 规格摘要">
+          <div class="x-card-top"><span>model_card.json</span><span class="x-pill">PRO · V1.2</span></div>
+          <div class="x-big"><b>8888</b><span>词元槽位<br>3 special + 8,885 regular</span></div>
+          <div class="x-mini-grid">
+            <div><span>模型主代号</span><b>Xingyan V1.2 Pro</b></div>
+            <div><span>参数标称</span><b>约 888,888,888 兆亿</b></div>
+            <div><span>上下文</span><b>888,888,888</b></div>
+            <div><span>推断速度</span><b class="x-gold">极慢</b></div>
+          </div>
+          <div class="x-card-foot"><span>系列</span><code>Shen Ling Yue 多模态系列</code></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="x-section" id="spec">
+      <div class="x-wrap">
+        <div class="x-sec-head">
+          <span class="x-sec-num">01 — NOMINAL ARCHITECTURE</span>
+          <h2>规模，写到 <span class="x-grad">极慢</span> 为止</h2>
+          <p>以下均为 Xingyan V1.2 Pro 的发布规格（Nominal Spec）。它们不是本地可加载的权重文件，而是模型家族对外登记的架构口径。</p>
+        </div>
+        <div class="x-spec-grid">
+          <article class="x-spec x-spec-wide"><span>标称参数量</span><b>约 888,888,888 <small>兆亿</small></b><p>约 888888888兆亿参数 · 名义发布口径</p></article>
+          <article class="x-spec"><span>Transformer 层数</span><b>8,888,888</b><p>layers</p></article>
+          <article class="x-spec"><span>隐藏维度</span><b>888,888,888</b><p>d_model</p></article>
+          <article class="x-spec"><span>注意力头数</span><b>888,888,888</b><p>heads · head_dim 1</p></article>
+          <article class="x-spec"><span>上下文长度</span><b>888,888,888</b><p>tokens</p></article>
+          <article class="x-spec x-spec-vocab"><span>内部字海词典</span><b>8888</b><p>词表深度 / vocabulary size</p></article>
+          <article class="x-spec x-spec-speed"><span>推断速度</span><b>极慢</b><p>按标称规模的总算力需求</p></article>
+        </div>
+
+        <div class="x-resource-grid">
+          <article class="x-panel">
+            <h3>资源下界，先算清楚</h3>
+            <p class="x-muted">标称权重若以 FP16 存放，仅权重就需约 <b class="x-gold" data-resource="weightFp16">—</b> 字节；单序列满上下文的 KV Cache 下界约 <b class="x-gold" data-resource="kvCache">—</b> 字节。都还未计算激活、优化器、并行通信与权重副本。</p>
+            <div class="x-calc-rows">
+              <div><span>FP16 权重下界</span><code data-resource="weightFp16Exact">—</code></div>
+              <div><span>满上下文 KV Cache 下界</span><code data-resource="kvCacheExact">—</code></div>
+              <div><span>按标准公式的参数量估算</span><code data-resource="formulaParams">—</code></div>
+            </div>
+            <p class="x-fine">注：发布标称参数与按常规 Transformer 公式的估算分开记录，避免把“名义规格”误读成可立即加载的权重；本机不声称实例化了该规模。</p>
+          </article>
+          <article class="x-panel">
+            <h3>多模态目标规格</h3>
+            <div class="x-mod-grid">
+              <div><b>文本</b><span>字海词典 · 因果语言建模</span></div>
+              <div><b>图像</b><span>视觉编码器 + 投影层</span></div>
+              <div><b>音频</b><span>语音 / 环境声接口</span></div>
+              <div><b>视频</b><span>时序帧编码与融合</span></div>
+            </div>
+            <p class="x-fine">以上是模型系列的架构目标；本机在线 API 已可按上游配置接受 image_url 图像消息（见 <code>SY_MM_*</code>），未配置时会明确提示，不伪造识图能力。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="x-section x-section-alt" id="lexicon">
+      <div class="x-wrap">
+        <div class="x-sec-head">
+          <span class="x-sec-num">02 — 8,888 WORD-SEA LEXICON</span>
+          <h2>把字海，调到 <span class="x-grad">8888</span></h2>
+          <p>Xingyan V1.2 Pro 的内部字海词典共 8,888 个词元槽位：3 个控制 token + 8,885 个常规 token。保留原有语料分词、ASCII 字符与多模态占位符，再由 CJK 统一表意文字补满。</p>
+        </div>
+        <div class="x-lex-grid">
+          <article class="x-panel x-lex-stats">
+            <div class="x-lex-total"><b>8888</b><span>词元槽位</span></div>
+            <div class="x-stat-rows">
+              <div><span>特殊 token</span><b data-vocab-stat="special">—</b></div>
+              <div><span>常规 token</span><b data-vocab-stat="regular">—</b></div>
+              <div><span>CJK 单字</span><b data-vocab-stat="cjkSingleChars">—</b></div>
+              <div><span>ASCII 单字符</span><b data-vocab-stat="asciiSingleChars">—</b></div>
+              <div><span>多字符词元</span><b data-vocab-stat="multiCharTokens">—</b></div>
+              <div><span>保留原分词</span><b data-vocab-stat="retainedBaseTokens">—</b></div>
+            </div>
+            <p class="x-fine">完整词典：<code>training/data/xingyan-vocab.json</code> · 页面数据：<code>js/xingyan-vocab.js</code></p>
+          </article>
+          <article class="x-panel x-lex-explorer">
+            <h3>字海查词</h3>
+            <label for="lex-input">输入词元 ID（0–8887）或文本</label>
+            <div class="x-inline">
+              <input id="lex-input" class="x-input" type="text" inputmode="text" placeholder="例如：8880 或 星玥" autocomplete="off">
+              <button id="lex-go" class="xbtn xbtn-primary" type="button">查词</button>
+            </div>
+            <div id="lex-result" class="x-lex-result" aria-live="polite">输入一个词元编号或文本，查看它在 Xingyan 字海中的位置。</div>
+            <div class="x-lex-samples" id="lex-samples" tabindex="0" aria-label="字海词元样本"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="x-section" id="specimen">
+      <div class="x-wrap">
+        <div class="x-sec-head">
+          <span class="x-sec-num">03 — RUNNABLE SCALED SPECIMEN</span>
+          <h2>名义之外，真的跑一个 <span class="x-grad">8888</span></h2>
+          <p>为了验证 8888 词表不是纸面数字，我们用一个 8888 词表 TinyLM 缩比实例真实创建模型、真实反向传播、真实记录损失。它不是 888,888,888 兆亿参数本体，但所有计算都可复现。</p>
+        </div>
+        <div class="x-specimen-grid">
+          <article class="x-panel">
+            <h3>缩比实例配置</h3>
+            <div class="x-code-line">V=8888 · T=16 · D=32 · H=4 · F=64 · L=2</div>
+            <div class="x-stat-rows">
+              <div><span>可训练参数</span><b data-specimen="params">—</b></div>
+              <div><span>训练步数</span><b data-specimen="steps">—</b></div>
+              <div><span>训练语料</span><b data-specimen="trainTokens">—</b></div>
+              <div><span>独立留出集</span><b data-specimen="evalTokens">—</b></div>
+              <div><span>训练损失（固定批次）</span><b data-specimen="trainLoss">—</b></div>
+              <div><span>留出集损失</span><b data-specimen="evalLoss">—</b></div>
+            </div>
+            <p class="x-fine">实测脚本：<code>training/xingyan-specimen.js</code> · 日志：<code>training/out/xingyan-specimen.json</code></p>
+          </article>
+          <article class="x-panel x-specimen-note">
+            <h3>边界写清楚</h3>
+            <p><b>Xingyan V1.2 Pro</b> 的 888,888,888 兆亿参数、8,888,888 层、888,888,888 头等是<strong>发布规格</strong>，不是当前设备可实例化的权重。页面上的资源下界与公式估算用于说明其量级，不将其宣称为已完成训练。</p>
+            <p>8888 字海词典文件（8,888 槽位）与 8888 词表缩比实例真实存在并可运行；它们是该模型体系里可复现、可验证的工程组成部分。</p>
+            <p>在线对话服务通过 <code>server.py</code> 配置的真实大模型提供；<code>Xingyan V1.2 Pro</code> 是当前登记的模型主代号，前一代号 <code>Shenling Yue V1.2.3</code> 继续作为兼容别名保留。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="x-footer">
+    <div class="x-wrap x-foot-in">
+      <div><b>Shenling Yue · Xingyan V1.2 Pro</b><p>《Shen Ling Yue多模态系列》 · 8888 字海词典 · 多模态目标规格</p></div>
+      <div class="x-foot-links"><a href="index.html">主官网</a><a href="platform.html">API 平台</a><a href="#spec">规格</a></div>
+      <span class="x-foot-note">名义架构规格 / 不可在本机实例化；页面版本随站点发布</span>
+    </div>
+  </footer>
+  <script src="js/xingyan-spec.js"></script>
+  <script src="js/xingyan-vocab.js"></script>
+  <script src="js/xingyan-specimen.js"></script>
+  <script src="js/xingyan.js"></script>
+</body>
+</html>

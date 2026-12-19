@@ -11,7 +11,7 @@
   'use strict';
 
   var U = SY.util;
-  var MODEL_BRAND = 'Shenling Yue V1.2.3';
+  var MODEL_BRAND = 'Xingyan V1.2 Pro';
   function esc(s) { return U && U.esc ? U.esc(String(s == null ? '' : s)) : String(s == null ? '' : s); }
 
   var state = {
@@ -111,7 +111,7 @@
     var lines = [];
     var cat = agent.category || '原创角色';
     lines.push('你是「' + (agent.name || '智能体') + '」（' + (agent.title || cat) + '），' + (agent.desc || '一个有个性的智能体伙伴') + '。');
-    lines.push('【模型主代号】你属于「Shenling Yue V1.2.3」多模态智能聊天模型体系；本次回复由服务端真实大模型生成。被问及模型名字时，可以回答“Shenling Yue V1.2.3”。');
+    lines.push('【模型主代号】你属于《Shenling Yue多模态系列》的「Xingyan V1.2 Pro」多模态智能聊天模型体系；本次回复由服务端真实大模型生成。被问及模型名字时，回答“Xingyan V1.2 Pro”，可补充说明系列为 Shen Ling Yue 多模态系列；上一代代号 Shenling Yue V1.2.3 仍作为兼容别名。');
     if (agent.persona) lines.push('【人设】' + agent.persona);
     if (agent.world) lines.push('【世界观】' + agent.world);
     if (Array.isArray(agent.abilities) && agent.abilities.length) lines.push('【擅长 / 能力】' + agent.abilities.join('、'));

@@ -14,7 +14,7 @@
 
   const U = SY.util, S = SY.store;
   const FEEDBACK_EMAIL = 'haoran.zhang530@gmail.com';
-  const APP_VERSION = (window.SY && SY.versionInfo && SY.versionInfo.version) || '1.1.3';
+  const APP_VERSION = (window.SY && SY.versionInfo && SY.versionInfo.version) || '1.1.4';
   const APP_BUILD = (window.SY && SY.versionInfo && SY.versionInfo.build) || '2026.12.19';
   const ROAMING_DAYS = 60;
   const DAY = 86400000;
@@ -1080,7 +1080,7 @@
   /* ---------- 子面板：关于应用 ---------- */
   function panelAbout() {
     const logs = [
-      '模型主代号统一为 Shenling Yue V1.2.3（多模态智能聊天模型体系 + 自研 Tiny LM / Omni-Lite 训练组件）',
+      '新旗舰 Xingyan V1.2 Pro：约 888,888,888 兆亿参数名义规格（8,888,888 层 / d_model 888,888,888 / 888,888,888 头 / 上下文 888,888,888 / 极慢），内部字海词典 8888 槽位；8888 词表 TinyLM 缩比实例真实训练。上一代 Shenling Yue V1.2.3 保留为 API 兼容别名',
       '严厉训练升级：Tiny LM 新增星曜 XL 配置（1,412,096 参数）与 42 行留出验证集严格评估（损失/PPL/Top-1/Top-5）；Omni-Lite 加噪鲁棒性评估；训练语料扩展至 330 行',
       'SFT + LoRA 人格微调：冻结星玥 346,624 参数基座，仅训练 32,768 个低秩适配器（rank 8 / alpha 16），注入傲娇 / 病娇 / 元气 / 笨蛋娇四个人格；#/lab 可实时切换对比',
       '框架级心情参数：愉悦 / 唤醒 / 亲密 / 精力四维心情随对话变化，注入真实大模型 system 提示与采样温度，并驱动本地引擎动作旁白；对话页可查看与重置',
@@ -1106,7 +1106,7 @@
       <div class="st-card">
         <h2>版本信息与自动更新</h2>
         <div class="st-list">
-          <div class="st-item"><div class="grow"><div class="t">模型主代号</div><div class="d">Shenling Yue V1.2.3 · 多模态智能聊天模型（DeepSeek 对话内核 + 自研 Tiny LM / Omni-Lite）</div></div></div>
+          <div class="st-item"><div class="grow"><div class="t">模型主代号</div><div class="d">Xingyan V1.2 Pro · 多模态智能聊天模型（DeepSeek 对话内核 + 自研 Tiny LM / Omni-Lite）</div></div></div>
           <div class="st-item"><div class="grow"><div class="t">应用版本</div><div class="d">v${APP_VERSION}（Build ${APP_BUILD} · 自动更新）</div></div></div>
           <div class="st-item"><div class="grow"><div class="t">自动更新</div><div class="d" id="about-update-status">尚未检查更新</div></div><div class="st-item-right"><button class="btn btn-primary btn-sm" type="button" id="about-update-apply" hidden>立即更新</button></div></div>
           <div class="st-item"><div class="grow"><div class="t">运行形态</div><div class="d">离线网页版 / 安卓 APK（WebView 离线包，Android 6.0+）</div></div></div>

@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#05070f">
-  <meta name="description" content="Shenling Yue API 开放服务平台 —— 创建 Shenling Yue 品牌 API Key，通过 OpenAI 兼容接口调用 Shenling Yue V1.2.3 多模态智能聊天模型。">
-  <title>Shenling Yue API 开放服务平台 · Shenling Yue V1.2.3</title>
+  <meta name="description" content="Shenling Yue API 开放服务平台 —— 创建 Shenling Yue 品牌 API Key，通过 OpenAI 兼容接口调用 Xingyan V1.2 Pro 多模态智能聊天模型。">
+  <title>Shenling Yue API 开放服务平台 · Xingyan V1.2 Pro</title>
   <link rel="icon" href="css/brand-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/platform.css">
 </head>
@@ -38,7 +38,7 @@
         <div class="p-hero-copy">
           <span class="p-eyebrow reveal"><i></i>Shenling Yue · OPEN API · 品牌开放服务</span>
           <h1 class="reveal">让 <span class="grad">Shenling Yue</span><br>接入你的每一次想象</h1>
-          <p class="p-lead reveal">Shenling Yue 品牌 API Key 开放服务平台。创建一把专属 API Key，通过 <b>OpenAI 兼容接口</b>调用 <b>Shenling Yue V1.2.3</b> 多模态智能聊天模型；支持非流式与 SSE 流式返回，密钥与用量管理全部在一个页面完成。</p>
+          <p class="p-lead reveal">Shenling Yue 品牌 API Key 开放服务平台。创建一把专属 API Key，通过 <b>OpenAI 兼容接口</b>调用 <b>Xingyan V1.2 Pro</b> 多模态智能聊天模型；支持非流式与 SSE 流式返回，密钥与用量管理全部在一个页面完成。</p>
           <div class="p-hero-actions reveal">
             <a class="pbtn pbtn-gold pbtn-lg" href="#console">✦ 创建我的 API Key</a>
             <a class="pbtn pbtn-ghost pbtn-lg" href="#quickstart">查看快速开始</a>
@@ -57,7 +57,7 @@
       </div>
 
       <div class="p-wrap p-metrics" aria-label="平台指标">
-        <div class="p-metric"><span>模型主代号</span><b>Shenling Yue V1.2.3</b><small>多模态智能聊天模型</small></div>
+        <div class="p-metric"><span>模型主代号</span><b>Xingyan V1.2 Pro</b><small>多模态智能聊天模型</small></div>
         <div class="p-metric"><span>兼容协议</span><b>OpenAI v1</b><small>chat.completions / models</small></div>
         <div class="p-metric"><span>认证方式</span><b>Bearer</b><small>Authorization: Bearer sk-sy-…</small></div>
         <div class="p-metric"><span>返回方式</span><b>JSON / SSE</b><small>stream: false / true</small></div>
@@ -126,7 +126,7 @@
         </div>
         <div class="p-steps reveal">
           <div class="p-step"><b>01</b><h3>创建 Key</h3><p>在上方控制台创建一把 <code>sk-sy-</code> 开头的 API Key，并妥善保存。</p></div>
-          <div class="p-step"><b>02</b><h3>请求接口</h3><p>向 <code>/v1/chat/completions</code> 发送 OpenAI 兼容 JSON，模型填写 <code>shenling-yue-v1.2.3</code>。</p></div>
+          <div class="p-step"><b>02</b><h3>请求接口</h3><p>向 <code>/v1/chat/completions</code> 发送 OpenAI 兼容 JSON，模型填写 <code>xingyan-v1.2-pro</code>。</p></div>
           <div class="p-step"><b>03</b><h3>读取回复</h3><p>非流式读取 <code>choices[0].message.content</code>；流式设置 <code>stream: true</code> 读取 SSE。</p></div>
         </div>
         <div class="p-code-tabs reveal">
@@ -164,7 +164,7 @@
             <div class="p-table-wrap"><table class="p-table">
               <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
               <tbody>
-                <tr><td><code>model</code></td><td>string</td><td>固定为 <code>shenling-yue-v1.2.3</code>（也兼容 <code>deepseek-chat</code> 别名）。</td></tr>
+                <tr><td><code>model</code></td><td>string</td><td>固定为 <code>xingyan-v1.2-pro</code>（也兼容 <code>deepseek-chat</code> 别名）。</td></tr>
                 <tr><td><code>messages</code></td><td>array</td><td>OpenAI 格式消息，role 支持 system / user / assistant，只支持文本内容。</td></tr>
                 <tr><td><code>temperature</code></td><td>number</td><td>0–2，默认 0.9。</td></tr>
                 <tr><td><code>max_tokens</code></td><td>integer</td><td>1–4096，默认 1024。</td></tr>
@@ -193,7 +193,7 @@
           <span class="p-callout-ico">✦</span>
           <div>
             <b>关于模型与上游</b>
-            <p><b>Shenling Yue V1.2.3</b> 是 Shenling Yue 的多模态智能聊天模型主代号。API 平台的对话推理由服务器上 <code>server.py</code> 配置的 <b>DeepSeek 真实大模型</b>提供（可通过 <code>SY_LLM_*</code> 环境变量配置）；Shenling Yue 品牌 API Key 只访问本平台接口，<b>上游密钥不会发送给客户端</b>。星玥训练场中的 Tiny LM（约 35 万参数）与多模态 Omni-Lite 是同一模型体系下可运行、可复现的自研教学组件，见主应用 <code>#/lab</code>。</p>
+            <p><b>Xingyan V1.2 Pro</b> 是 Shenling Yue 的多模态智能聊天模型主代号。API 平台的对话推理由服务器上 <code>server.py</code> 配置的 <b>DeepSeek 真实大模型</b>提供（可通过 <code>SY_LLM_*</code> 环境变量配置）；Shenling Yue 品牌 API Key 只访问本平台接口，<b>上游密钥不会发送给客户端</b>。星玥训练场中的 Tiny LM（约 35 万参数）与多模态 Omni-Lite 是同一模型体系下可运行、可复现的自研教学组件，见主应用 <code>#/lab</code>；API 也继续接受上一代别名 <code>shenling-yue-v1.2.3</code>。</p>
           </div>
         </div>
       </div>
@@ -211,7 +211,7 @@
             <label for="pg-key">API Key</label>
             <input id="pg-key" class="p-input" type="password" placeholder="sk-sy-…（创建后会自动填入）" autocomplete="off" spellcheck="false">
             <div class="p-form-row">
-              <div><label for="pg-model">模型</label><select id="pg-model" class="p-input"><option value="shenling-yue-v1.2.3">shenling-yue-v1.2.3</option></select></div>
+              <div><label for="pg-model">模型</label><select id="pg-model" class="p-input"><option value="xingyan-v1.2-pro">xingyan-v1.2-pro</option></select></div>
               <div><label for="pg-temperature">温度 <span id="pg-temp-val">0.90</span></label><input id="pg-temperature" type="range" min="0" max="1.5" step="0.05" value="0.9"></div>
             </div>
             <label for="pg-prompt">你的消息</label>
@@ -232,8 +232,8 @@
 
   <footer class="p-footer">
     <div class="p-wrap p-foot-in">
-      <div><b>Shenling Yue API Platform</b><p>Shenling Yue V1.2.3 · 多模态智能聊天模型开放服务</p></div>
-      <div class="p-foot-links"><a href="index.html">主官网</a><a href="#docs">接口文档</a><a href="#console">密钥控制台</a></div>
+      <div><b>Shenling Yue API Platform</b><p>Xingyan V1.2 Pro · 多模态智能聊天模型开放服务</p></div>
+      <div class="p-foot-links"><a href="index.html">主官网</a><a href="xingyan.html">Xingyan 模型</a><a href="#docs">接口文档</a><a href="#console">密钥控制台</a></div>
       <span class="p-foot-note">本地开放服务 / 平台页面版本 <span data-app-version>v1.1.2</span></span>
     </div>
   </footer>

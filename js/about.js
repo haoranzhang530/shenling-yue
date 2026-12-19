@@ -102,7 +102,7 @@
     const faqs = [
       ['这个版本可以做什么？', '这是一个完整的离线前端演示应用：可以浏览 14 位内置智能体、在首页邂逅与搜索、在社区与详情页查看档案、在工坊亲手创作并发布自己的智能体、在沉浸式对话页体验剧情/自由交流、分支故事、语音朗读与记忆羁绊，还能在「我的」里管理对话、收藏与记忆。'],
       ['对话是真实的大模型生成的吗？', '<b>本机运行 <code>server.py</code> 并配置 DeepSeek 密钥（<code>SY_LLM_API_KEY</code>）后，由真实大模型生成</b>，聊天页顶部会明确标注「真实大模型 · 模型名」，密钥只在服务端、浏览器拿不到。在配置了真实模型的严格环境里，失败或离线会明确提示并保留你的消息，<b>不再用本地叙事引擎顶替</b>。只有未配置模型、静态官网或 APK 的离线演示环境才保留本地演示回复，并如实标注「本地演绎 · 演示模式」。'],
-      ['Shenling Yue V1.2.3 是什么？', '「Shenling Yue V1.2.3」是 Shenling Yue 的<b>超大型多模态智能聊天模型主代号</b>。在线对话主内核由本机 <code>server.py</code> 配置的真实大模型（DeepSeek）驱动；<code>#/lab</code> 星玥训练场中的手写 Tiny LM（约 35 万参数）与多模态 Omni-Lite 是可运行、可复现、真实反向传播训练的自研教学组件，与线上对话模型一同构成 V1.2.3 模型体系。'],
+      ['Xingyan V1.2 Pro 是什么？', '「Xingyan V1.2 Pro」是《Shenling Yue多模态系列》的新一代<b>超大型多模态智能聊天模型主代号</b>。发布规格为约 888,888,888 兆亿参数（888888888兆亿）、8,888,888 层、d_model 888,888,888、888,888,888 头、上下文 888,888,888，内部字海词典 <b>8888</b> 个词元槽位，推断速度<b>极慢</b>。该规模属于名义架构规格，当前本机不实例化；在线对话由本机 <code>server.py</code> 配置的真实大模型（DeepSeek）提供推理；8888 词表与缩比 TinyLM 实例真实可运行，详见 <code>training/xingyan-specimen.js</code>。上一代 <b>Shenling Yue V1.2.3</b> 继续作为 API 兼容别名保留。'],
       ['接入真实大模型需要改哪里？', '已内置真实模型网关：在运行 <code>server.py</code> 的环境设置 <code>SY_LLM_API_KEY</code>（默认 <code>SY_LLM_PROVIDER=deepseek</code>、<code>SY_LLM_BASE_URL=https://api.deepseek.com</code>、<code>SY_LLM_MODEL=deepseek-chat</code>）后，在线模式下的对话会经 <code>/api/chat</code> 调用 DeepSeek <code>/chat/completions</code>（OpenAI 兼容）。<code>serve.sh</code> 会自动读取本机 <code>deploy/llm.env</code> 的配置，密钥不会进入前端或发布包。仍兼容 <code>SY_LLM_PROVIDER=anthropic</code> 的 Anthropic Messages API 配置。人设系统提示由 <code>SY.llm.buildSystem()</code> 生成（含人设、示例对话、长期记忆、诚实与安全边界）。'],
       ['我的数据会被上传吗？', '默认不会。个人资料、自建智能体、对话、记忆与收藏保存在本机浏览器的 localStorage（键前缀 <code>sy_</code>），不会上传到任何第三方服务器。只有当你主动开启「双端互联」时，数据才会同步到你指定的互联服务（项目自带的 <code>server.py</code>，本机或同一互联码的设备之间）；只有当你自行配置并启用在线 AI 模型且处于在线模式时，对话内容才会发送给你配置的模型服务商用于生成回复（密钥只在服务端）。你可以在「我的 → 设置 → 清除本机所有数据」一键清空。'],
       ['语音和角色形象是怎么来的？', '语音朗读使用浏览器自带的语音合成（SpeechSynthesis），并按每个智能体的音高、语速设定调校；语音输入使用浏览器的语音识别能力（Chrome / Edge 支持较好，不支持时会给出提示）。角色形象由程序化 SVG 生成：9 套配色 × 6 种主题 × 4 种发型 × 5 种肤色，附星点、光环与名字印章，由名字或种子确定，无需任何图片资源。'],
@@ -112,7 +112,7 @@
       ['星玥训练场是什么？', '「星玥训练场」（<code>#/lab</code>）是内置的<b>从零训练教学页</b>：用纯 JavaScript 手写的小型 Transformer（约 35 万参数）真实执行前向传播、交叉熵损失、反向传播与 Adam 更新，五站走完语料分词、模型结构、训练循环、学习率调参与逐字生成；另有 Omni-Lite 多模态小模型（冻结特征编码器 + 薄接口 + 共享主干 + 文本/图像出口，七种题混练）。它全部在本机计算、不调用云端模型，是教学级小模型，<b>不是 0.1B 级 MiniMind-O</b>，也不是聊天页的线上对话模型。训练脚本、原创语料与实测日志保存在工程 <code>training/</code> 目录。'],
       ['主应用如何自动更新？', '应用启动后会自动检查版本清单 <code>version.json</code>（安卓 APK 检查官网清单）；发现新版本时在页面底部显示更新条，也可在「我的 → 设置 → 关于应用」手动检查。网页版清理缓存后带版本参数刷新；安卓版会打开官网新版 APK 下载页，由你确认下载安装（不会静默安装）。离线模式或无网络时不发起检查，并会如实提示。'],
       ['怎么撤回对话？', '长按你发送的最新消息即可【撤回】（移除这条消息及其后的对话），长按智能体的回复即可【回溯】（回溯到这条回复，移除其后全部消息）；每条消息下方也都有操作按钮：智能体消息可朗读 / 修改 / 重说 / 回溯 / 删除，你的消息可撤回；「更多 → 撤回我的全部发言」可一次撤回你的全部发言。撤回与回溯不可恢复。'],
-      ['Shenling Yue 背后的技术是什么？', 'Shenling Yue V1.2.3 是一款<b>离线优先</b>的多模态智能聊天模型体系：对话在线内核在运行 <code>server.py</code> 并配置 DeepSeek 密钥时启用<b>真实大模型严格模式</b>，离线时保留本地演示引擎；<code>#/lab</code> 星玥训练场包含自研 Tiny LM 与 Omni-Lite 多模态训练组件，全流程真实计算。语音使用浏览器语音合成或安卓系统 TTS，角色形象为程序化 SVG 头像，数据默认保存在本机浏览器。它是独立实现的应用，并非《星野》，也没有接入星野的模型、源码或数据。'],
+      ['Shenling Yue 背后的技术是什么？', 'Xingyan V1.2 Pro 是一款<b>离线优先</b>的多模态智能聊天模型体系：对话在线内核在运行 <code>server.py</code> 并配置 DeepSeek 密钥时启用<b>真实大模型严格模式</b>，离线时保留本地演示引擎；<code>#/lab</code> 星玥训练场包含自研 Tiny LM 与 Omni-Lite 多模态训练组件，全流程真实计算。语音使用浏览器语音合成或安卓系统 TTS，角色形象为程序化 SVG 头像，数据默认保存在本机浏览器。它是独立实现的应用，并非《星野》，也没有接入星野的模型、源码或数据。'],
       ['青少年可以放心使用吗？', '可以，但需要合理引导。智能体聊天有助于提升表达、整理思路、提供安全的试错空间；同时请遵循「使用注意」中的四条建议：明确 AI 的辅助定位、保护个人隐私、合理控制使用时间、保持理性判断，必要时请老师、家长或专业人士一起把关。']
     ];
 
@@ -130,7 +130,7 @@
               <button class="btn btn-ghost btn-lg" type="button" data-jump="ab-notes">使用注意</button>
             </div>
             <div class="ab-hero-meta">
-              <span>Shenling Yue V1.2.3 · 多模态智能聊天模型</span><span class="dot"></span>
+              <span>Xingyan V1.2 Pro · 多模态智能聊天模型</span><span class="dot"></span>
               <span>语言 · 声音 · 视觉 多模态 AIGC</span><span class="dot"></span>
               <span>本机 server.py 可接入 DeepSeek 真实大模型</span><span class="dot"></span>
               <span>v${U.esc(SY.data.app.version)}</span>
@@ -355,7 +355,7 @@
             <a class="btn btn-gold btn-lg" href="#/workshop">${IC.pen} 塑造新的神灵</a>
             <a class="btn btn-ghost btn-lg" href="#/community">逛逛共创社区</a>
           </div>
-          <div class="ab-fine">《Shenling Yue》Shenling Yue V1.2.3 多模态智能聊天模型 · 深度完整版应用介绍 · v${U.esc(SY.data.app.version)}<br>本机 server.py 配置 DeepSeek 后对话由真实大模型生成（严格模式失败不回退本地）；静态/离线演示保留本地引擎。语音与角色形象由浏览器能力与程序化生成实现。</div>
+          <div class="ab-fine">《Shenling Yue》Xingyan V1.2 Pro 多模态智能聊天模型 · 深度完整版应用介绍 · v${U.esc(SY.data.app.version)}<br>本机 server.py 配置 DeepSeek 后对话由真实大模型生成（严格模式失败不回退本地）；静态/离线演示保留本地引擎。语音与角色形象由浏览器能力与程序化生成实现。</div>
         </section>
       </div>`;
 

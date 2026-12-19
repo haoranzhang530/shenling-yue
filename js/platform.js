@@ -97,7 +97,7 @@
       '  -H "Authorization: Bearer $SHENLING_YUE_API_KEY" \\\n' +
       '  -H "Content-Type: application/json" \\\n' +
       '  -d \'{\n' +
-      '    "model": "shenling-yue-v1.2.3",\n' +
+      '    "model": "xingyan-v1.2-pro",\n' +
       '    "messages": [\n' +
       '      {"role": "user", "content": "你好，Shenling Yue。"}\n' +
       '    ],\n' +
@@ -112,7 +112,7 @@
       '        "Content-Type": "application/json",\n' +
       '    },\n' +
       '    json={\n' +
-      '        "model": "shenling-yue-v1.2.3",\n' +
+      '        "model": "xingyan-v1.2-pro",\n' +
       '        "messages": [{"role": "user", "content": "你好，Shenling Yue。"}],\n' +
       '        "temperature": 0.9,\n' +
       '        "stream": False,\n' +
@@ -127,7 +127,7 @@
       '    "Content-Type": "application/json"\n' +
       '  },\n' +
       '  body: JSON.stringify({\n' +
-      '    model: "shenling-yue-v1.2.3",\n' +
+      '    model: "xingyan-v1.2-pro",\n' +
       '    messages: [{ role: "user", content: "你好，Shenling Yue。" }],\n' +
       '    temperature: 0.9,\n' +
       '    stream: false\n' +
@@ -143,8 +143,8 @@
 
   function paintConfig() {
     var c = state.config || {};
-    var model = c.model || 'shenling-yue-v1.2.3';
-    var brand = c.brand || 'Shenling Yue V1.2.3';
+    var model = c.model || 'xingyan-v1.2-pro';
+    var brand = c.brand || 'Xingyan V1.2 Pro';
     var detail = el('div');
     detail.appendChild(text(el('b'), '服务状态：'));
     detail.appendChild(document.createTextNode(c.enabled ? '已连接 · 上游已启用' : '已连接 · 上游未配置'));
@@ -177,7 +177,7 @@
     if (!keys.length) {
       var empty = el('div', 'empty-keys');
       empty.textContent = state.connected
-        ? '还没有 API Key。在上方输入名称并点击「创建 Key」，即可开始调用 Shenling Yue V1.2.3。'
+        ? '还没有 API Key。在上方输入名称并点击「创建 Key」，即可开始调用 Xingyan V1.2 Pro。'
         : (staticOnly() ? '当前是静态文档页面，还没有连接本地 API 服务。请在电脑上运行 ./serve.sh 并打开 http://127.0.0.1:8080/platform.html。' : '尚未连接本地 API 服务。请确认 server.py 已启动或填写正确的 API 服务地址。');
       list.appendChild(empty);
       return;
@@ -344,7 +344,7 @@
       if (!key) { toast('请先创建或填入 API Key', 'err'); return; }
       if (!prompt) { toast('请输入消息内容', 'err'); return; }
       if (staticOnly()) { toast('静态页面无法直接连接；请使用本机 serve.sh 地址', 'err'); return; }
-      var payload = { model: ($('#pg-model') && $('#pg-model').value) || 'shenling-yue-v1.2.3', messages: [{ role: 'user', content: prompt }], temperature: Number(temp && temp.value || 0.9), max_tokens: 1024, stream: stream };
+      var payload = { model: ($('#pg-model') && $('#pg-model').value) || 'xingyan-v1.2-pro', messages: [{ role: 'user', content: prompt }], temperature: Number(temp && temp.value || 0.9), max_tokens: 1024, stream: stream };
       btn.disabled = true;
       if (meta) meta.textContent = '请求中…';
       if (output) output.textContent = '正在等待 Shenling Yue 的回复…';
@@ -361,7 +361,7 @@
         if (!stream) return res.json().then(function (j) {
           var textValue = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content || '';
           if (output) output.textContent = textValue || JSON.stringify(j, null, 2);
-          if (meta) meta.textContent = '完成 · 模型 ' + (j.model || 'shenling-yue-v1.2.3') + (j.usage ? ' · ' + fmtNum(j.usage.total_tokens) + ' tokens' : '');
+          if (meta) meta.textContent = '完成 · 模型 ' + (j.model || 'xingyan-v1.2-pro') + (j.usage ? ' · ' + fmtNum(j.usage.total_tokens) + ' tokens' : '');
         });
         if (!res.body || !res.body.getReader) return res.text().then(function (raw) { if (output) output.textContent = raw; });
         var reader = res.body.getReader();

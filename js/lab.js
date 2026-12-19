@@ -155,7 +155,7 @@
     <div class="lab-page">
       <section class="lab-hero">
         <div class="lab-hero-copy">
-          <div class="lab-eyebrow"><i></i> Shenling Yue V1.2.3 · FROM SCRATCH · TINY LM × OMNI-LITE</div>
+          <div class="lab-eyebrow"><i></i> Xingyan V1.2 Pro · FROM SCRATCH · TINY LM × OMNI-LITE</div>
           <h1>星玥<span class="lab-grad">训练场</span></h1>
           <p class="lab-lead">在浏览器里<b>从零训练</b>一个手写的小型 Transformer 与一个多模态小模型：走完语料分词、模型结构、前向 / 损失 / 反向 / 更新、学习率调参与逐字生成五站；再用冻结编码器 + 薄接口 + 共享主干 + 双出口体验「看、听、说、画」的混合训练。<b>所有曲线与文字都是本机实时算出来的。</b></p>
           <div class="lab-hero-badges">
@@ -167,7 +167,7 @@
             <a class="btn btn-ghost btn-lg" href="#lab-sft">SFT + LoRA 人格</a>
             <a class="btn btn-ghost btn-lg" href="#lab-ref">参考与边界</a>
           </div>
-          <div class="lab-honest"><b>诚实说明：</b>这里是 35 万参数级（可扩展 141 万参数星曜配置）的教学小模型，不是 0.1B 级 MiniMind-O，也不是本机从零训练的千亿参数超大型模型，没有实时打断 / 音色克隆 / 流式语音；Omni-Lite 用固定特征函数代替预训练 ViT / audio codec。它们用于把原理跑通、把数字摆出来；Shenling Yue V1.2.3 的在线对话仍由 server.py 配置的真实大模型承担。</div>
+          <div class="lab-honest"><b>诚实说明：</b>这里是 35 万参数级（可扩展 141 万参数星曜配置）的教学小模型，不是 0.1B 级 MiniMind-O，也不是本机从零训练的千亿参数超大型模型，没有实时打断 / 音色克隆 / 流式语音；Omni-Lite 用固定特征函数代替预训练 ViT / audio codec。它们用于把原理跑通、把数字摆出来；Xingyan V1.2 Pro 的 8888 字海词典与 8888 词表缩比实例见 <code>training/xingyan-specimen.js</code>（本页不宣称实例化 888,888,888 兆亿参数本体）；在线对话仍由 server.py 配置的真实大模型承担。</div>
         </div>
         <div class="lab-hero-vis" aria-hidden="true">
           <div class="lab-node n1"><b>文字</b><span>87 分词 + 3 特殊符</span></div>
@@ -1097,5 +1097,5 @@
     };
   }
 
-  SY.router.register('lab', render, { title: 'Shenling Yue V1.2.3 · 星玥训练场', nav: 'lab' });
+  SY.router.register('lab', render, { title: 'Xingyan V1.2 Pro · 星玥训练场', nav: 'lab' });
 })();

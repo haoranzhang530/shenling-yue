@@ -1,0 +1,45 @@
+/* =========================================================
+   Xingyan V1.2 Pro · Shen Ling Yue 多模态系列
+   名义架构规格（Nominal specification）
+   - 这是按委托口径登记的“发布规格”，不是可本地实例化的权重文件。
+   - 参数、层数、d_model、头数、上下文、词表均按委托值公开记录；
+     本地可运行的是 training/xingyan-specimen.js 的 8888 词表缩比实例。
+   ========================================================= */
+(function (root) {
+  'use strict';
+  var SPEC = {
+    id: 'xingyan-v1.2-pro',
+    name: 'Xingyan V1.2 Pro',
+    series: 'Shen Ling Yue 多模态系列',
+    seriesBrand: '《Shen Ling Yue多模态系列》',
+    version: 'V1.2',
+    tier: 'Pro',
+    parameterLabel: '888888888兆亿',
+    parametersDisplay: '约 888,888,888 兆亿参数',
+    parametersNominal: '88888888800000000000000000000',
+    layers: 8888888,
+    dModel: 888888888,
+    heads: 888888888,
+    headDim: 1,
+    context: 888888888,
+    vocabSize: 8888,
+    speed: '极慢',
+    targetModalities: ['文本', '图像', '音频', '视频'],
+    status: '名义规格 / 未实例化',
+    runtimeNote: '在线对话推理由 server.py 配置的真实大模型承担；Xingyan V1.2 Pro 是本平台登记的新一代模型主代号。',
+    formulaParams: '84279826794419110010189952',
+    formulaNote: '按标准 Transformer 约 2Vd + 12Ld² 估算，低于发布口径标称参数；用于架构自洽性参考。',
+    weightBytesFp16: '177777777600000000000000000000',
+    kvCacheFullContextBytes: '28093275598134436373772288',
+    resourceNote: '按标称参数 FP16 权重下界；KV Cache 按单序列满上下文 2×L×d×context×2 字节下界；均未含激活、优化器、并行通信与副本。',
+    scaledSpecimen: {
+      name: 'Xingyan V1.2 Pro · 8888 词表缩比实例',
+      V: 8888, T: 16, D: 32, H: 4, F: 64, L: 2,
+      note: '真实可运行的 8888 词表 TinyLM 缩比实例，用来验证词表、嵌入与训练链路；不是 888,888,888 兆亿参数本体。'
+    },
+    createdAt: '2026-12-19',
+  };
+
+  root.SY_XINGYAN_SPEC = SPEC;
+  if (typeof module !== 'undefined' && module.exports) module.exports = SPEC;
+})(typeof window !== 'undefined' ? window : globalThis);

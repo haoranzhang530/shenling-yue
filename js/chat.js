@@ -1354,7 +1354,7 @@
       if (!hintEl) return;
       const off = !!(window.SY && SY.mode && SY.mode.isOffline && SY.mode.isOffline());
       const required = !!(cfg && cfg.required) || !!(window.SY && SY.llm && SY.llm.peek && SY.llm.peek() && SY.llm.peek().required);
-      const brand = (cfg && cfg.brand) || (window.SY && SY.llm && SY.llm.MODEL_BRAND) || 'Shenling Yue V1.2.3';
+      const brand = (cfg && cfg.brand) || (window.SY && SY.llm && SY.llm.MODEL_BRAND) || 'Xingyan V1.2 Pro';
       if (cfg && cfg.enabled && !off) {
         hintEl.innerHTML = `<b class="jade">${U.esc(brand)} · 真实大模型${cfg.model ? ' · ' + U.esc(cfg.model) : ''}</b>：回复由本机 server.py 转发的真实大模型生成；请求失败会明确提示并保留你的消息，不再用本地叙事引擎顶替<span class="hint-kb"> · Enter 发送 / Shift+Enter 换行 · 输入 / 唤出「/ 旁白」</span>`;
         hintEl.classList.add('is-llm');
