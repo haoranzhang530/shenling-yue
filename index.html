@@ -28,6 +28,8 @@
         <a href="#signin">登录方式</a>
         <a href="#tech">多模态 AIGC</a>
         <a href="#members">星玥会馆</a>
+        <a href="#latest">最新爆料</a>
+        <a href="#forever">永世计划</a>
         <a href="#download">下载</a>
         <a href="xingyan.html">Xingyan 模型</a>
         <a href="platform.html">API 平台</a>
@@ -110,6 +112,76 @@
         <div class="stat reveal"><b data-count="1">1</b><span>联网权限（仅更新）</span></div>
         <div class="stat reveal"><b data-count="3">3</b><span>大模型能力维度</span></div>
         <div class="stat reveal"><b data-count="14">14</b><span>种登录方式</span></div>
+      </div>
+    </section>
+
+    <!-- ================= 最新版本大爆料 ================= -->
+    <section class="sec drop-sec" id="latest">
+      <div class="sec-in">
+        <div class="sec-head reveal">
+          <span class="sec-num">✦ — LATEST DROP</span>
+          <h2>最新版本<span class="grad">大爆料</span></h2>
+          <p>不卖关子，只报真实数字：当前应用正式版 <b>v1.4.1（versionCode 17）</b>，叠加开放平台服务端热更新——原生开放生成引擎、全字符词元与双旗舰连续微调一次看全。</p>
+        </div>
+
+        <div class="drop-strip reveal" aria-label="最新版本速览">
+          <span class="drop-pill">正式版 v1.4.1 · versionCode 17</span>
+          <span class="drop-pill">APK 1,725,596 字节（约 1685 KB）</span>
+          <span class="drop-pill">原生开放生成 · 无预设候选</span>
+          <span class="drop-pill">全量 159,645 词元</span>
+          <span class="drop-pill">零外部 API 费用（本地引擎）</span>
+        </div>
+
+        <div class="drop-grid">
+          <article class="drop-card reveal">
+            <span class="drop-tag">应用正式版</span>
+            <h3>v1.4.1 · 在线正式版</h3>
+            <p>「在线正式版 + 实用中心」持续在线：24 项实用能力、完整备份与恢复（校验和 / 合并 / 覆盖 / 自动快照回滚）、自动更新检查、PIN 锁、四套主题与跨标签同步；APK 仅申请联网权限，更新不静默安装。</p>
+            <ul class="ticks">
+              <li>APK <b>1,725,596 字节</b>，SHA-256 <code>1ef06d5f…6e8987</code></li>
+              <li>安卓 6.0+，单 Activity + WebView 离线包</li>
+              <li>网页版、APK、官网与 <code>version.json</code> 同源发布</li>
+            </ul>
+          </article>
+          <article class="drop-card reveal hot">
+            <span class="drop-tag">服务端热更新</span>
+            <h3>开放平台本地引擎：原生开放生成</h3>
+            <p>开放平台默认本地后端由 90 词 TinyLM 固定候选升级为 <b>Qwen2.5-0.5B-Instruct（Q4_K_M，494,032,768 参数）</b>真实自回归生成：无预设候选话术，支持逐 token SSE 实时续写，零外部 API 费用、不消耗 DeepSeek / DSH Key。</p>
+            <ul class="ticks">
+              <li>自创 API Key 默认走本地原生引擎，<code>engine: native-qwen2.5-0.5b-open</code></li>
+              <li>响应 / 模型目录 / 健康检查如实标注 <code>base_model</code> 与参数</li>
+              <li><b>如实边界：</b>0.5B 开源基座，不是 888,888,888 兆亿参数自研本体，不支持图像</li>
+            </ul>
+          </article>
+          <article class="drop-card reveal">
+            <span class="drop-tag">词元表</span>
+            <h3>159,645 词元 · 可打印字符 0 遗漏</h3>
+            <p>在核心 88,888 与全汉字 13,695 之上，补齐 <b>57,062</b> 个非汉字可打印字符（拉丁、希腊、西里尔、假名、谚文、标点、数学符号、全角与 emoji）。</p>
+            <ul class="ticks">
+              <li>覆盖 Unicode 17 全部 <b>159,612 / 159,612</b> 个 L/M/N/P/S 可打印字符</li>
+              <li>Xingyan 字海查词 0–159644，训练场全字符字海与字符级回退同步</li>
+              <li>核心 88,888 与全汉字 102,583 的 ID 全部保持兼容</li>
+            </ul>
+          </article>
+          <article class="drop-card reveal">
+            <span class="drop-tag">双旗舰微调</span>
+            <h3>r3 → r4 → r5 连续全参数 SFT</h3>
+            <p>Xingyan V1.2 Pro（星曜 XL 1,412,096 参数）与 Shenling Yue V1.2.3（星玥 full 346,624 参数）连续三轮本地缩比全参数微调，权重与报告可复现。</p>
+            <ul class="ticks">
+              <li>Xingyan：3.101 → 3.095 → 2.981 → <b>2.921</b>（留出损失）</li>
+              <li>Shenling Yue：2.848 → 2.771 → 2.657 → <b>2.668</b>（r5 小幅波动如实保留）</li>
+              <li>教学级 TinyLM 缩比训练；通用对话由 <code>server.py</code> 的 DeepSeek 真实大模型承担</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="drop-actions reveal">
+          <a class="btn btn-gold btn-lg" href="download/shenling-yue-v1.4.1.apk" download="shenling-yue-v1.4.1.apk" type="application/vnd.android.package-archive">下载最新版 APK</a>
+          <a class="btn btn-ghost btn-lg" href="platform.html">查看 API 开放平台 ↗</a>
+          <a class="btn btn-ghost btn-lg" href="xingyan.html">查看 Xingyan 模型页 ↗</a>
+          <a class="btn btn-ghost btn-lg" href="app.html#/lab">进入星玥训练场 →</a>
+        </div>
+        <p class="drop-note reveal">注：本轮原生开放生成与长 system 兼容属于<strong>服务端热更新</strong>，应用版号保持 v1.4.1；所有参数、损失与词元数字均来自仓库内可复现实验与测试，不用“名义规格”冒充已训练权重。</p>
       </div>
     </section>
 
@@ -731,6 +803,68 @@
         </div>
       </div>
     </section>
+
+    <!-- ================= 全官网永世维持计划 ================= -->
+    <section class="sec alt forever-sec" id="forever">
+      <div class="sec-in">
+        <div class="sec-head reveal">
+          <span class="sec-num">09 — FOREVER PLAN</span>
+          <h2>全官网<span class="grad">永世维持计划</span></h2>
+          <p>从官网首页、Xingyan 模型页、API 开放平台到下载与 <code>version.json</code>：不设终止日期地持续维护。下面是我们愿意被长期检验的承诺，以及必须同时写清的边界。</p>
+        </div>
+
+        <div class="forever-status reveal" aria-label="当前维持状态">
+          <span class="forever-dot" aria-hidden="true"></span>
+          <span>当前状态：官网首页 / Xingyan 模型页 / API 开放平台 / 下载入口 <b>全部在线</b></span>
+          <span class="forever-date">最近核对：2026-12-20</span>
+        </div>
+
+        <div class="forever-grid">
+          <article class="forever-card reveal">
+            <span class="forever-ico" aria-hidden="true">01</span>
+            <h3>四个入口，长期同源在线</h3>
+            <p>官网首页、Xingyan 模型页、API 开放平台、下载与更新清单同源构建、一起发布；不会在新版本里悄悄下线旧入口，也不会让自动更新链接失效。</p>
+          </article>
+          <article class="forever-card reveal">
+            <span class="forever-ico" aria-hidden="true">02</span>
+            <h3>你的数据，永久属于你</h3>
+            <p>核心应用、本地存储、离线使用、完整备份导出与导入长期免费；不锁数据、不强制登录、不把导出功能放进付费墙。任何时候都能一键清空或带走自己的数据。</p>
+          </article>
+          <article class="forever-card reveal">
+            <span class="forever-ico" aria-hidden="true">03</span>
+            <h3>更新透明，不静默安装</h3>
+            <p>每次发布同步更新 <code>version.json</code> 与公开更新日志；APK 更新只打开系统浏览器由你确认，绝不静默安装，也绝不因升级删除本机数据。</p>
+          </article>
+          <article class="forever-card reveal">
+            <span class="forever-ico" aria-hidden="true">04</span>
+            <h3>零依赖，可随时自托管</h3>
+            <p>官网与应用是纯静态 HTML / CSS / JS，服务端是 Python 标准库 <code>server.py</code> 加一个 <code>serve.sh</code>；不绑定付费 CDN 或专有构建链，托管平台变化时源码仍可直接部署。</p>
+          </article>
+          <article class="forever-card reveal">
+            <span class="forever-ico" aria-hidden="true">05</span>
+            <h3>诚实边界，永不下架</h3>
+            <p>名义规格未实例化、Qwen 0.5B 是开源基座、DeepSeek 上游按量计费、充值页演示不扣费、ICP 备案尚未办理——这些说明长期保留，不用营销话术覆盖。</p>
+          </article>
+          <article class="forever-card reveal">
+            <span class="forever-ico" aria-hidden="true">06</span>
+            <h3>安全与回归，持续复检</h3>
+            <p>静态文件白名单、密钥隔离、XSS 防护、备份校验和、无障碍与自动测试长期回归；发现安全或数据问题优先修复，并把结论如实写进文档与更新日志。</p>
+          </article>
+        </div>
+
+        <div class="forever-pact reveal">
+          <h3>维持公约</h3>
+          <ul class="ticks">
+            <li><b>不删库、不删文档：</b>官网源码、历史更新日志与诚实边界说明长期保留。</li>
+            <li><b>不把免费核心改成付费：</b>本地对话、离线使用、备份导出与恢复永久免费。</li>
+            <li><b>不伪造、不夸大：</b>不伪造备案号，不把教学级缩比模型说成 888,888,888 兆亿参数本体，不虚构训练结果。</li>
+            <li><b>发布可追溯：</b>每次更新同步版本清单、更新日志、APK 校验值与测试结果。</li>
+            <li><b>托管变更预案：</b>若第三方托管或域名出现不可控变化，优先在仓库与本页公告迁移地址与方式。</li>
+          </ul>
+          <p class="forever-boundary"><strong>如实说明：</strong>“永世维持”是不设终止日期的长期维护目标，不是无限期的法律担保；GitHub Pages、网络与设备等第三方条件不由我们完全控制。本页承诺条款只会随维护经验加强，不会削弱；无法做到的事我们不会写进来。</p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- ================= 页脚 ================= -->
@@ -754,6 +888,8 @@
         <a href="#signin">登录方式</a>
         <a href="#tech">多模态 AIGC</a>
         <a href="#members">星玥会馆</a>
+        <a href="#latest">最新版本大爆料</a>
+        <a href="#forever">永世维持计划</a>
         <a href="platform.html">API 开放平台</a>
       </nav>
       <nav class="foot-col" aria-label="页脚应用入口">
@@ -766,7 +902,7 @@
       </nav>
       <div class="foot-col">
         <h4>下载</h4>
-        <a href="download/shenling-yue-v1.4.1.apk" download="shenling-yue-v1.4.1.apk">安卓 APK · v1.4.0（1685 KB）</a>
+        <a href="download/shenling-yue-v1.4.1.apk" download="shenling-yue-v1.4.1.apk">安卓 APK · v1.4.1（1685 KB）</a>
         <a href="download/shenling-yue-v1.4.1.zip" download="shenling-yue-v1.4.1.zip">网页离线包 · .zip</a>
         <a href="#download">安装说明与校验</a>
         <a href="#faq">常见问题</a>
