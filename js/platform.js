@@ -557,7 +557,7 @@
     var model = c.model || 'xingyan-v1.2-pro';
     var brand = c.brand || 'Xingyan V1.2 Pro';
     state.chatModels = (c.chatModels && c.chatModels.length) ? c.chatModels : (c.models || []);
-    var isLocal = c.backend === 'local' || (c.localEngine && c.localEngine.enabled);
+    var isLocal = c.backend ? c.backend === 'local' : !!(c.localEngine && c.localEngine.enabled);
     var detail = el('div');
     detail.appendChild(el('b', '', (c.enabled ? '服务在线' : (isLocal ? '本地引擎未就绪' : '服务在线 · 上游未配置')) + ' · '));
     var le = c.localEngine || {};
