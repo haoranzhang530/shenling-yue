@@ -526,14 +526,44 @@
 
         <div class="multi-grid reveal" id="platforms">
           <article class="multi-card">
-            <span class="multi-tag">PC 电脑端</span>
-            <h3>Windows / macOS / Linux 桌面端</h3>
-            <p>随包附带的桌面启动器：启动本地服务，优先用 Chrome / Edge / Chromium 的独立应用窗口打开；数据保存在用户目录，不写系统目录。需要电脑已安装 Python 3；没有 Python 也可直接把网页版安装为 PWA。</p>
+            <span class="multi-tag">PC 电脑端 · 免安装启动器</span>
+            <h3>Windows / macOS / Linux 桌面启动器</h3>
+            <p>随包附带的零依赖启动器：启动本地服务，优先用 Chrome / Edge / Chromium 的独立应用窗口打开；数据保存在用户目录，不写系统目录。需要电脑已安装 Python 3；没有 Python 也可直接把网页版安装为 PWA。</p>
             <div class="multi-links">
-              <a class="btn btn-gold btn-sm" href="download/shenling-yue-pc-v1.4.2.zip" download="shenling-yue-pc-v1.4.2.zip">下载 PC 桌面端 (.zip)</a>
+              <a class="btn btn-gold btn-sm" href="download/shenling-yue-pc-v1.4.2.zip" download="shenling-yue-pc-v1.4.2.zip">下载 PC 启动器包 (.zip)</a>
               <a class="btn btn-ghost btn-sm" href="download/shenling-yue-pc-v1.4.2.tar.gz" download="shenling-yue-pc-v1.4.2.tar.gz">下载 .tar.gz</a>
             </div>
-            <p class="multi-note">如实说明：这是 Python 标准库 + 系统浏览器启动器，不是 Electron / Tauri 原生二进制；不内置浏览器内核。</p>
+            <p class="multi-note">如实说明：这是 Python 标准库 + 系统浏览器启动器，不是 Electron / Tauri 原生二进制。</p>
+          </article>
+          <article class="multi-card">
+            <span class="multi-tag">PC 电脑端 · Electron</span>
+            <h3>Electron 桌面应用（真实构建）</h3>
+            <p>基于 Electron 33 的桌面应用（Windows x64 / Linux x64 / macOS x64）：启动时优先调用随包 <code>server.py</code>（有 Python 3 时），无 Python 时退回内置 Node 静态服务器并可连接远程服务端；关闭窗口自动停服。</p>
+            <div class="multi-links">
+              <a class="btn btn-gold btn-sm" href="https://github.com/haoranzhang530/shenling-yue/releases/download/v1.4.2/ShenlingYue-electron-linux-x64-v1.4.2.zip" download>ShenlingYue Electron · Linux</a>
+              <a class="btn btn-ghost btn-sm" href="https://github.com/haoranzhang530/shenling-yue/releases/download/v1.4.2/ShenlingYue-electron-win32-x64-v1.4.2.zip" download>ShenlingYue Electron · Windows</a>
+              <a class="btn btn-ghost btn-sm" href="https://github.com/haoranzhang530/shenling-yue/releases/download/v1.4.2/ShenlingYue-electron-darwin-x64-v1.4.2.zip" download>ShenlingYue Electron · macOS</a>
+            </div>
+            <p class="multi-note">真实构建产物（约 92–100 MB/平台，已裁剪语言包）；GitHub Release 托管，下载后解压运行。</p>
+          </article>
+          <article class="multi-card">
+            <span class="multi-tag">PC 电脑端 · Tauri</span>
+            <h3>Tauri 2 源码工程（Rust）</h3>
+            <p>提供完整 <code>desktop-tauri/</code> 工程（<code>Cargo.toml</code>、<code>tauri.conf.json</code>、<code>main.rs</code>、权限能力、图标与准备脚本），使用系统 WebView；体积小于 Electron。</p>
+            <div class="multi-links">
+              <a class="btn btn-ghost btn-sm" href="https://github.com/haoranzhang530/shenling-yue/tree/main/source/desktop-tauri" target="_blank" rel="noopener">查看 Tauri 源码工程 ↗</a>
+            </div>
+            <p class="multi-note"><b>如实说明：</b>构建机没有 Rust/Cargo 与 Windows/macOS 原生 SDK，未在本机编译出 Tauri 二进制；需在目标系统执行 <code>cargo tauri build</code>。</p>
+          </article>
+          <article class="multi-card">
+            <span class="multi-tag">手机端 · 安卓 & 苹果</span>
+            <h3>Android APK + iOS PWA / Capacitor 工程</h3>
+            <p><b>安卓</b>：安装 APK（Android 6.0+）获得离线包与系统 TTS。<b>苹果</b>：iPhone / iPad 用 Safari 打开网页版 →「添加到主屏幕」即可 PWA 独立窗口运行；另附 Capacitor 6 生成的 Xcode 工程 <code>mobile-ios/</code>（AppDelegate、xcodeproj、Info.plist、图标），在 macOS + Xcode 中签名构建。</p>
+            <div class="multi-links">
+              <a class="btn btn-ghost btn-sm" href="app.html">打开手机网页版 / iOS PWA</a>
+              <a class="btn btn-ghost btn-sm" href="https://github.com/haoranzhang530/shenling-yue/tree/main/source/mobile-ios" target="_blank" rel="noopener">iOS 工程 ↗</a>
+            </div>
+            <p class="multi-note"><b>如实说明：</b>本机为 Linux、无 Xcode，不提供已签名 <code>.ipa</code>；iOS 端需连接远程 server.py 使用真实大模型。</p>
           </article>
           <article class="multi-card">
             <span class="multi-tag">服务端</span>
@@ -546,14 +576,15 @@
             <p class="multi-note">密钥只从环境变量或 <code>deploy/llm.env</code> 读取，不打包任何密钥。</p>
           </article>
           <article class="multi-card">
-            <span class="multi-tag">手机端</span>
-            <h3>安卓 APK + 手机网页 / PWA</h3>
-            <p>安卓 6.0+ 安装 APK 获得离线包与系统 TTS；iOS / 鸿蒙或不想安装时，在手机浏览器打开网页版，可「添加到主屏幕」以独立窗口运行。</p>
+            <span class="multi-tag">双端（手机与电脑）虚拟机兼容版</span>
+            <h3>VMware / VirtualBox / Hyper-V / 安卓模拟器</h3>
+            <p>虚拟机兼容包内含服务端、PC 启动器、安卓 APK、<code>Dockerfile</code> / <code>docker-compose.yml</code>、<code>cloud-init</code> 与 <code>build-vm-image.sh</code>（可从 Ubuntu cloud image 生成 qcow2/VDI/OVA）。</p>
             <div class="multi-links">
-              <a class="btn btn-ghost btn-sm" href="app.html">打开手机网页版</a>
+              <a class="btn btn-gold btn-sm" href="download/shenling-yue-vm-v1.4.2.zip" download="shenling-yue-vm-v1.4.2.zip">下载虚拟机兼容包 (.zip)</a>
+              <a class="btn btn-ghost btn-sm" href="download/shenling-yue-vm-v1.4.2.tar.gz" download="shenling-yue-vm-v1.4.2.tar.gz">下载 .tar.gz</a>
               <a class="btn btn-ghost btn-sm" href="download/SHA256SUMS-v1.4.2.txt">全部产物 SHA-256</a>
             </div>
-            <p class="multi-note">国际网络环境也可直接打开官网安装 PWA；独立窗口与桌面端共用同一套页面。</p>
+            <p class="multi-note"><b>如实说明：</b>本机无 qemu-img / VBoxManage / Docker 守护进程，未产出可启动的 OVA/qcow2；提供的是可复现的 VM 构建套件与可用的 PC/安卓端文件。</p>
           </article>
         </div>
 

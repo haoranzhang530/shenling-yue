@@ -1,0 +1,16 @@
+{
+  "name": "shenling-yue-electron",
+  "productName": "Shenling Yue",
+  "version": "1.4.2",
+  "description": "Shenling Yue · 智能体 AI 聊天应用（Electron 桌面端）",
+  "main": "main.js",
+  "private": true,
+  "author": "Shenling Yue",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "pack:linux": "electron-packager . \"Shenling Yue\" --platform=linux --arch=x64 --out=out --overwrite",
+    "pack:win": "electron-packager . \"Shenling Yue\" --platform=win32 --arch=x64 --out=out --overwrite",
+    "pack:mac": "electron-packager . \"Shenling Yue\" --platform=darwin --arch=x64 --out=out --overwrite"
+  }
+}

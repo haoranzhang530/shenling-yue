@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Shenling Yue 桌面窗口默认能力（仅本地窗口，无额外 shell 权限）",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

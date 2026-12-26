@@ -8,6 +8,9 @@
 - 网页离线包：`download/shenling-yue-v1.4.2.zip`
 - **PC 桌面端**：`download/shenling-yue-pc-v1.4.2.zip` / `download/shenling-yue-pc-v1.4.2.tar.gz`（Windows / macOS / Linux 启动器 + 本地服务端 + 静态应用；需系统已有 Python 3，或直接使用网页版 / PWA）
 - **服务端部署包**：`download/shenling-yue-server-v1.4.2.zip` / `download/shenling-yue-server-v1.4.2.tar.gz`（`server.py` + 静态应用 + API 平台 + 跨平台启动脚本 + `server.env.example`）
+- **Electron 桌面端**：GitHub Release `v1.4.2` 附件 `ShenlingYue-electron-{linux,win32,darwin}-x64-v1.4.2.zip`（约 92–100 MB/平台，真实构建）
+- **Tauri / iOS Capacitor 工程与 VM 套件源码**：`source/desktop-tauri`、`source/mobile-ios`、`source/electron`、`source/vm`（iOS 需 macOS + Xcode 构建；本机不提供已签名 .ipa；Tauri 需 Rust + 原生 SDK）
+- **双端虚拟机兼容包**：`download/shenling-yue-vm-v1.4.2.zip` / `.tar.gz`（服务端 + PC 启动器 + 安卓 APK + Dockerfile / docker-compose / cloud-init / build-vm-image.sh；本机未产出可启动 OVA/qcow2）
 - 产物校验：`download/SHA256SUMS-v1.4.2.txt`
 - 版本自动更新清单：`version.json`（网页版 / APK 启动后自动检查）
 - 星玥训练场（从零训练 Tiny LM × Omni-Lite）：`app.html#/lab`

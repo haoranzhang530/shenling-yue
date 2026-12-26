@@ -1,0 +1,22 @@
+services:
+  shenling-yue:
+    build:
+      context: ..
+      dockerfile: vm/Dockerfile
+    image: shenling-yue:1.4.2
+    container_name: shenling-yue
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      # 可选：把真实大模型上游密钥放在宿主环境变量里，不写进镜像
+      SY_LLM_PROVIDER: ${SY_LLM_PROVIDER:-deepseek}
+      SY_LLM_MODEL: ${SY_LLM_MODEL:-deepseek-chat}
+      SY_LLM_API_KEY: ${SY_LLM_API_KEY:-}
+      # 开放平台默认 local（零外部 API 费用）；设为 upstream 才走上游
+      SY_API_BACKEND: ${SY_API_BACKEND:-local}
+    volumes:
+      - shenling-yue-data:/data
+
+volumes:
+  shenling-yue-data:

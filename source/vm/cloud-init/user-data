@@ -1,0 +1,38 @@
+#cloud-config
+hostname: shenling-yue
+manage_etc_hosts: true
+package_update: true
+packages:
+  - python3
+  - ca-certificates
+write_files:
+  - path: /opt/shenling-yue/README.txt
+    content: |
+      Shenling Yue 虚拟机设备已由 cloud-init 准备。
+      将服务端文件放到 /opt/shenling-yue/（构建脚本会自动打包进 seed 或通过共享目录复制），
+      然后 systemctl enable --now shenling-yue。
+  - path: /opt/shenling-yue-payload.tgz.b64
+    encoding: b64
+    content: __PAYLOAD_B64__
+  - path: /etc/systemd/system/shenling-yue.service
+    content: |
+      [Unit]
+      Description=Shenling Yue Server
+      After=network-online.target
+      Wants=network-online.target
+      [Service]
+      Type=simple
+      WorkingDirectory=/opt/shenling-yue
+      Environment=SY_HOST=0.0.0.0
+      ExecStart=/usr/bin/python3 /opt/shenling-yue/start_server.py 8080
+      Restart=on-failure
+      RestartSec=3
+      [Install]
+      WantedBy=multi-user.target
+runcmd:
+  - mkdir -p /opt/shenling-yue /var/lib/shenling-yue
+  - base64 -d /opt/shenling-yue-payload.tgz.b64 | tar -xz -C /opt/shenling-yue --strip-components=1
+  - systemctl daemon-reload || true
+  - systemctl enable shenling-yue || true
+  - systemctl start shenling-yue || true
+  - echo "Shenling Yue VM ready on port 8080" > /var/lib/shenling-yue/ready
