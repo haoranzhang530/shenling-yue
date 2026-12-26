@@ -3,8 +3,8 @@
 **在线访问：** https://haoranzhang530.github.io/shenling-yue/ · 当前版本 **v1.4.2（versionCode 18）**
 
 - 官网首页（Shenling Yue 品牌重制）：`index.html` —— 角色图鉴、深度体验、**多元登录方式**、多模态 AIGC、星玥会馆、**最新版本大爆料**、**全官网永世维持计划**、下载专区、FAQ、更新日志；配 `icon.svg` 全新 S 形星轨图标
-- 网页版应用（免安装）：`app.html`（完整功能，含首页 / 社区 / 工坊 / 对话 / 会员 / 应用介绍 / 我的；静态托管下真实支付被禁用、双端互联为离线模式）
-- **安卓 APK 下载**（点击即浏览器下载）：`download/shenling-yue-v1.4.2.apk`（1685 KB，Android 6.0+，在线正式版客户端；联网权限用于连接在线服务、版本检查与打开新版下载页）
+- 网页版应用（免安装）：`app.html`（完整功能，含首页 / 社区 / 工坊 / 对话 / 会员 / 应用介绍 / 实用中心（88 项能力 = 既有 24 + 扩展 64 工具）/ 我的；静态托管下真实支付被禁用、双端互联为离线模式）
+- **安卓 APK 下载**（点击即浏览器下载）：`download/shenling-yue-v1.4.2.apk`（1737 KB，Android 6.0+，在线正式版客户端；联网权限用于连接在线服务、版本检查与打开新版下载页）
 - 网页离线包：`download/shenling-yue-v1.4.2.zip`
 - **PC 桌面端**：`download/shenling-yue-pc-v1.4.2.zip` / `download/shenling-yue-pc-v1.4.2.tar.gz`（Windows / macOS / Linux 启动器 + 本地服务端 + 静态应用；需系统已有 Python 3，或直接使用网页版 / PWA）
 - **服务端部署包**：`download/shenling-yue-server-v1.4.2.zip` / `download/shenling-yue-server-v1.4.2.tar.gz`（`server.py` + 静态应用 + API 平台 + 跨平台启动脚本 + `server.env.example`）

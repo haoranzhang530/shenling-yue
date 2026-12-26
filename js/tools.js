@@ -836,7 +836,7 @@
         <div class="tp-hero-copy">
           <div class="tp-eyebrow"><i></i> 在线正式版 · POWER CENTER</div>
           <h1>实用<span class="tp-grad">中心</span></h1>
-          <p class="tp-lead">这是 <b>在线正式版</b> 的实用工具箱：<b>完整备份与恢复</b>、在线服务连接诊断、数据统计、跨会话搜索、会话管理、提示词库、角色卡片导入导出、主题外观、PIN 锁、签到、存储管理、命令面板与 PWA 安装。离线演示已停用，对话默认连接在线服务端调用真实 AI 大模型。</p>
+          <p class="tp-lead">这是 <b>在线正式版</b> 的实用工具箱：<b>完整备份与恢复</b>、在线服务连接诊断、数据统计、跨会话搜索、会话管理、提示词库、角色卡片导入导出、主题外观、PIN 锁、签到、存储管理、命令面板与 PWA 安装；新增 <b>64 项扩展工具</b>（文本 / 随机 / 计算 / 颜色 / 开发 / 效率），与既有 24 项合计 <b>88 项实用能力</b>。离线演示已停用，对话默认连接在线服务端调用真实 AI 大模型。</p>
           <div class="tp-hero-actions">
             <button type="button" class="btn btn-primary" id="tp-hero-backup">立即导出完整备份</button>
             <button type="button" class="btn btn-ghost" id="tp-hero-cmd">打开命令面板（Ctrl/⌘ K）</button>
@@ -856,7 +856,7 @@
       ${online}
 
       <nav class="tp-toc" aria-label="实用中心目录">
-        <a href="#tp-online">在线服务</a><a href="#tp-backup">备份与恢复</a><a href="#tp-stats">数据统计</a><a href="#tp-conv">会话与搜索</a><a href="#tp-prompts">提示词库</a><a href="#tp-agent">角色卡片</a><a href="#tp-appearance">外观</a><a href="#tp-security">安全与签到</a><a href="#tp-storage">存储与 PWA</a>
+        <a href="#tp-online">在线服务</a><a href="#tp-backup">备份与恢复</a><a href="#tp-stats">数据统计</a><a href="#tp-conv">会话与搜索</a><a href="#tp-prompts">提示词库</a><a href="#tp-agent">角色卡片</a><a href="#tp-appearance">外观</a><a href="#tp-security">安全与签到</a><a href="#tp-storage">存储与 PWA</a><a href="#tp-extra">扩展工具</a>
       </nav>
 
       <section class="tp-card" id="tp-online">
@@ -965,11 +965,17 @@
         </div>
         <div class="tp-btn-row"><button type="button" class="btn btn-ghost" id="tp-pwa-install">安装到主屏幕</button><button type="button" class="btn btn-ghost" id="tp-storage-snap">清理全部快照</button><button type="button" class="btn btn-ghost" id="tp-storage-wipe">清空本机数据…</button></div>
         <div class="tp-table-wrap"><table class="tp-table" id="tp-storage-table"><thead><tr><th>存储键</th><th>占用</th></tr></thead><tbody></tbody></table></div>
-        <details class="tp-checklist"><summary>查看本版本 24 项实用能力清单</summary><ol class="tp-checklist-list">
+        <details class="tp-checklist"><summary>查看本版本 88 项实用能力清单（既有 24 项 + 扩展 64 项）</summary><ol class="tp-checklist-list">
           <li>在线正式版默认连接与连接向导（远程 server.py 地址）</li><li>在线服务连通性测试与诊断报告导出</li><li>全量完整备份导出（全部 sy_ 数据 + 元数据 + 校验和）</li><li>覆盖恢复（恢复前自动快照）</li><li>合并恢复（数组按 id 去重、对象递归合并）</li><li>本机自动/手动快照与一键回滚（保留 3 份）</li><li>备份完整性校验与不安全键拒绝</li><li>备份提醒（每日 / 每周 / 关闭）</li><li>单会话导出 Markdown / TXT / JSON</li><li>角色卡片导出 / 导入（.shenling-agent.json）</li><li>数据统计仪表盘（对话 / 消息 / 字符 / 估算词元 / 记忆）</li><li>消息收藏与全局书签列表</li><li>跨会话全局搜索（角色 / 对话 / 记忆 / 提示词 / 页面）</li><li>全局命令面板（Ctrl/⌘ + K，键盘导航）</li><li>会话管理：重命名 / 置顶 / 归档</li><li>提示词库增删改查与对话内一键插入</li><li>主题配色 / 明暗 / 字号 / 紧凑布局 / 减少动画</li><li>快捷键帮助与 Alt+1…6 快速导航</li><li>应用 PIN 锁（4–6 位，锁屏与错误次数限制）</li><li>每日签到与连续天数（本地积分，非现金）</li><li>存储占用明细与快照 / 全量清理</li><li>跨标签页数据同步（storage 事件刷新）</li><li>PWA 清单与网络优先 Service Worker</li><li>自动会话标题 + 上下文用量表（估算）</li>
+          ${(SY.toolsExtra && SY.toolsExtra.list ? SY.toolsExtra.list : []).map(function (x) { return '<li>【' + esc(x.group) + '】' + esc(x.title) + '</li>'; }).join('')}
         </ol></details>
       </section>
-      <p class="tp-footer-note">诚实边界：本页所有备份、统计、提示词与签到数据都在本机；Xingyan V1.2 Pro 的 888,888,888 兆亿参数与 888888888 兆亿余字主字典仍为名义发布规格、未实例化，在线对话由 server.py 配置的真实大模型（DeepSeek）承担。</p>
+
+      <section class="tp-card" id="tp-extra">
+        <div class="tp-card-head"><span class="tp-num">10</span><h2>扩展工具百宝箱（64 项 · 合计 88 项）</h2><p>全部在本机浏览器内计算，零网络请求、零第三方依赖：文本处理、随机生成、计算转换、颜色设计、开发编码、生活效率。每项工具都可直接操作；输入与结果不会离开当前设备。</p></div>
+        <div id="tp-extra-body" class="tx-root"></div>
+      </section>
+      <p class="tp-footer-note">诚实边界：本页所有备份、统计、提示词、扩展工具与签到数据都在本机；「破万扩展版」任务代号实际落地 <b>88 项</b>可操作功能（既有 24 项 + 扩展 64 项），未虚构一万项。「最终级 88888 轮 × 240 步」在单机 CPU 上不可行，实际执行 1 轮 r6 × 240 步/模型并如实公开损失；Xingyan V1.2 Pro 的 888,888,888 兆亿参数与 888888888 兆亿余字主字典仍为名义发布规格、未实例化，在线对话由 server.py 配置的真实大模型（DeepSeek）承担。</p>
     </div>`;
 
     /* ---- 填充备份信息 ---- */
@@ -1232,6 +1238,7 @@
 
     if (q('#tp-hero-cmd')) q('#tp-hero-cmd').addEventListener('click', openCmd);
     if (q('#tp-hero-shortcuts')) q('#tp-hero-shortcuts').addEventListener('click', openShortcuts);
+    if (SY.toolsExtra && SY.toolsExtra.mount) { try { SY.toolsExtra.mount(q('#tp-extra-body')); } catch (e) { /* 扩展工具初始化失败不影响既有功能 */ } }
 
     return function cleanup() {};
   }
