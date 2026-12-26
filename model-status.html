@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05070f">
+  <title>大模型实况 · 本地原生 V2 第二弹｜Shenling Yue</title>
+  <link rel="icon" href="css/brand-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="official.css">
+  <style>
+    .ms-wrap { max-width: 1120px; margin: 0 auto; padding: 32px 22px 70px; position: relative; z-index: 1; }
+    .ms-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; padding: 14px 0 26px; }
+    .ms-brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--serif); letter-spacing: .1em; color: #f6ecd2; font-size: 20px; }
+    .ms-brand img { width: 34px; height: 34px; }
+    .ms-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ms-links a { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; color: var(--text-2); background: rgba(255,255,255,.03); }
+    .ms-links a:hover { color: var(--text); border-color: var(--line-2); }
+    .ms-hero { padding: 20px 0 26px; }
+    .ms-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; letter-spacing: .18em; color: var(--jade); margin-bottom: 12px; }
+    .ms-hero h1 { font-family: var(--serif); font-size: clamp(32px, 5vw, 54px); line-height: 1.2; letter-spacing: .04em; margin: 0 0 12px; }
+    .ms-hero p { color: var(--text-2); font-size: 15px; line-height: 1.9; max-width: 880px; }
+    .ms-live { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 4px; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(13,20,37,.75); font-size: 13px; color: var(--text-2); }
+    .ms-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--jade); box-shadow: 0 0 12px rgba(70,227,198,.9); flex: none; }
+    .ms-dot.off { background: var(--gold); box-shadow: none; }
+    .ms-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 20px 0 26px; }
+    .ms-stat { padding: 16px 16px 14px; border-radius: 18px; background: linear-gradient(160deg, rgba(18,27,48,.94), rgba(10,16,30,.94)); border: 1px solid var(--line); }
+    .ms-stat span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .ms-stat b { display: block; font-size: 20px; color: var(--text); line-height: 1.35; word-break: break-word; }
+    .ms-stat small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 4px; line-height: 1.6; }
+    .ms-card { padding: 22px 22px 20px; border-radius: 22px; background: linear-gradient(160deg, rgba(18,27,48,.92), rgba(10,16,30,.94)); border: 1px solid var(--line); margin-bottom: 16px; }
+    .ms-card h2 { font-family: var(--serif); font-size: 24px; letter-spacing: .04em; margin: 0 0 12px; }
+    .ms-card h3 { font-family: var(--serif); font-size: 18px; margin: 0 0 8px; color: var(--text); }
+    .ms-card p, .ms-card li { color: var(--text-2); font-size: 13.5px; line-height: 1.85; }
+    .ms-table-wrap { overflow-x: auto; margin-top: 10px; }
+    table.ms-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 720px; }
+    .ms-table th, .ms-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .ms-table th { color: var(--muted); font-weight: 600; font-size: 12px; white-space: nowrap; }
+    .ms-table td { color: var(--text-2); line-height: 1.7; }
+    .ms-table td.ok { color: #bff5e9; white-space: nowrap; }
+    .ms-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-family: var(--mono); font-size: 11px; color: #d9f7ef; background: rgba(70,227,198,.1); border: 1px solid rgba(70,227,198,.3); margin-right: 4px; }
+    .ms-warn { margin-top: 12px; padding: 12px 14px; border-radius: 14px; border: 1px dashed rgba(232,193,122,.4); background: rgba(232,193,122,.06); color: var(--text-2); font-size: 13px; line-height: 1.85; }
+    .ms-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .ms-ref a { color: var(--jade); text-decoration: underline; text-underline-offset: 2px; }
+    .ms-foot { color: var(--muted); font-size: 12px; line-height: 1.8; margin-top: 22px; }
+    @media (max-width: 960px) { .ms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ms-two { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .ms-grid { grid-template-columns: 1fr; } .ms-wrap { padding: 20px 15px 50px; } }
+  </style>
+</head>
+<body class="lp">
+  <canvas id="stars" class="stars" aria-hidden="true"></canvas>
+  <div class="ms-wrap">
+    <header class="ms-top">
+      <a class="ms-brand" href="index.html"><img src="icon.svg" alt="">Shenling Yue</a>
+      <nav class="ms-links" aria-label="页面导航">
+        <a href="index.html">官网首页</a>
+        <a href="index.html#latest">最新版本大爆料</a>
+        <a href="platform.html">API 开放平台</a>
+        <a href="xingyan.html">Xingyan 模型页</a>
+        <a href="app.html">打开网页版</a>
+      </nav>
+    </header>
+
+    <section class="ms-hero">
+      <span class="ms-eyebrow">● MODEL LIVE STATUS · 本地原生 V2 第二弹</span>
+      <h1>大模型实况</h1>
+      <p>这里公开的是本机正在运行的推理引擎真实状态与实测数据：<b>Qwen2.5-0.5B-Instruct（Q4_K_M，494,032,768 参数）</b> 经 llama.cpp 做真实自回归开放生成，V2 引擎增加了短 system 多轮上下文、超长 system 隔离与可观测字段。所有延迟与输出由 <code>training/native_v2_bench.py</code> 现场实测生成，不是宣传数字。</p>
+      <div class="ms-live" id="ms-live"><span class="ms-dot" aria-hidden="true"></span><span id="ms-live-text">正在探测本机 / 在线服务状态…</span></div>
+    </section>
+
+    <section class="ms-grid" aria-label="引擎关键参数" id="ms-stats"></section>
+
+    <section class="ms-card">
+      <h2>V2 第二弹 · 实测结果</h2>
+      <p id="ms-report-meta">加载实测报告…</p>
+      <div class="ms-table-wrap">
+        <table class="ms-table" aria-label="V2 实测案例">
+          <thead><tr><th>用例</th><th>状态</th><th>上下文策略</th><th>耗时</th><th>输出样本</th></tr></thead>
+          <tbody id="ms-cases"></tbody>
+        </table>
+      </div>
+      <div id="ms-stream"></div>
+      <div class="ms-warn"><b>如实说明：</b>本机是 CPU 推理，单次生成约数秒；0.5B 模型能力有限，多轮测试里能沿用上下文，但不保证每次都能正确复述细节。延迟随 CPU 负载波动，页面展示的是最近一次实测快照。</div>
+    </section>
+
+    <section class="ms-two">
+      <article class="ms-card">
+        <h2>V2 相比第一弹改了什么</h2>
+        <ul class="ticks">
+          <li><b>短 system 多轮上下文：</b>普通聊天保留最近至多 4 条 user/assistant 消息（每条 ≤800 字，历史总量 ≤1600 字）。</li>
+          <li><b>超长 system 隔离：</b>&gt;1,200 字的 agent 系统提示（DSH 等）整段忽略，只带最后一条 user，避免 0.5B 模型被淹没后逐字复读。</li>
+          <li><b>可观测字段：</b>返回 <code>engine_version</code>、<code>context_policy</code>、<code>history_messages</code>、<code>long_system_ignored</code>、<code>elapsed_ms</code>。</li>
+          <li><b>流式与非流式同源：</b>SSE 逐 token 输出沿用相同上下文策略；代理/隧道协议保持兼容。</li>
+        </ul>
+      </article>
+      <article class="ms-card ms-ref">
+        <h2>DeepSeek 开源参考</h2>
+        <p>本项目研究并参考了 DeepSeek 公开开源仓库的架构与工程思想（<b>不复制其代码或权重</b>）：</p>
+        <ul class="ticks">
+          <li><a href="https://github.com/deepseek-ai/DeepSeek-V3" target="_blank" rel="noopener">DeepSeek-V3</a> / <a href="https://github.com/deepseek-ai/DeepSeek-R1" target="_blank" rel="noopener">DeepSeek-R1</a>：MoE 稀疏激活、MLA、FP8、多 token 预测与 RL 推理思想</li>
+          <li><a href="https://github.com/deepseek-ai/FlashMLA" target="_blank" rel="noopener">FlashMLA</a> / <a href="https://github.com/deepseek-ai/DeepGEMM" target="_blank" rel="noopener">DeepGEMM</a> / <a href="https://github.com/deepseek-ai/DeepInfer" target="_blank" rel="noopener">DeepInfer</a>：算子、KV cache 与推理框架分层</li>
+          <li><a href="https://github.com/deepseek-ai/DeepEP" target="_blank" rel="noopener">DeepEP</a> / <a href="https://github.com/deepseek-ai/DualPipe" target="_blank" rel="noopener">DualPipe</a> / <a href="https://github.com/deepseek-ai/EPLB" target="_blank" rel="noopener">EPLB</a>：专家并行通信、双向流水与负载均衡</li>
+          <li><a href="https://github.com/deepseek-ai/3FS" target="_blank" rel="noopener">3FS</a> / <a href="https://github.com/deepseek-ai/smallpond" target="_blank" rel="noopener">smallpond</a>、<a href="https://github.com/deepseek-ai/Janus" target="_blank" rel="noopener">Janus</a> / <a href="https://github.com/deepseek-ai/DeepSeek-OCR" target="_blank" rel="noopener">DeepSeek-OCR</a>：数据、存储与多模态方向</li>
+        </ul>
+        <p>完整 47 个仓库快照与逐项映射见项目文档 <code>docs/DEEPSEEK-OPENSOURCE-REFERENCE.md</code>。本页的本地引擎运行的是 0.5B 开源 Qwen 基座，不是 DeepSeek-V3/R1，也不是 888,888,888 兆亿参数自研模型。</p>
+      </article>
+    </section>
+
+    <p class="ms-foot">数据来源：<code>training/out/native-v2-report.json</code> · <code>js/native-v2-data.js</code> · 本页在 GitHub Pages 上展示最近一次实测快照；通过本机 <code>server.py</code> 打开时会尝试实时探测 <code>/api/platform/health</code>。未连接服务端时不会伪造在线状态。</p>
+  </div>
+  <script src="js/native-v2-data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var D = window.SY_NATIVE_V2 || {};
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+    function fmtBytes(n) { n = Number(n) || 0; return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB'; }
+    function render() {
+      var s = D.summary || {}, env = D.environment || {}, cp = D.contextPolicy || {};
+      var stats = [
+        ['推理引擎', (D.engine || '—') + ' · ' + (D.engineVersion || '—'), D.engineTitle || ''],
+        ['基座模型', D.baseModel || '—', fmtBytes(D.modelSizeBytes) + ' · ' + Number(D.baseParams || 0).toLocaleString('en-US') + ' 参数'],
+        ['运行环境', (env.machine || '—') + ' · ' + (env.cpuCount || '—') + ' 核', (env.platform || '') + ' · Python ' + (env.python || '')],
+        ['费用与方式', '零外部 API 费用', '本地自回归开放生成 · 无预设候选重排']
+      ];
+      document.getElementById('ms-stats').innerHTML = stats.map(function (x) {
+        return '<div class="ms-stat"><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></div>';
+      }).join('');
+      document.getElementById('ms-report-meta').textContent = '最近实测：' + (D.generatedAt || '未知') + ' · 用例 ' + (s.ok || 0) + '/' + (s.cases || 0) + ' 成功 · 平均 ' + (s.avgWallMs || '—') + ' ms · 最长 ' + (s.maxWallMs || '—') + ' ms · 上下文策略：短 system 多轮（≤' + (cp.multiTurnMaxMessages || 4) + ' 条 / ≤' + (cp.maxHistoryChars || 1600) + ' 字），超长 system >' + (cp.longSystemThreshold || 1200) + ' 字整段忽略。';
+      var cases = D.cases || [];
+      document.getElementById('ms-cases').innerHTML = cases.map(function (c) {
+        return '<tr><td><b>' + esc(c.desc || c.id) + '</b><br><span class="ms-pill">' + esc(c.id) + '</span></td>' +
+          '<td class="' + (c.ok ? 'ok' : '') + '">' + (c.ok ? '✓ 成功' : '✗ 失败') + '</td>' +
+          '<td><code>' + esc(c.context_policy || '—') + '</code>' + (c.long_system_ignored ? '<br><span class="ms-pill">忽略超长 system</span>' : '') + '</td>' +
+          '<td>' + esc(c.wall_ms || c.elapsed_ms || '—') + ' ms</td><td>' + esc(c.text || '') + '</td></tr>';
+      }).join('') || '<tr><td colspan="5">暂无实测数据</td></tr>';
+      var st = D.stream || {};
+      if (st.ok) {
+        document.getElementById('ms-stream').innerHTML = '<div class="ms-warn">SSE 流式实测：首块延迟 <b>' + esc(st.first_delta_ms) + ' ms</b> · 分片 <b>' + esc(st.deltas) + '</b> 个 · 总耗时 <b>' + esc(st.total_ms) + ' ms</b> · 输出 <b>' + esc(st.text_chars) + '</b> 字 · 策略 <code>' + esc(st.context_policy || '—') + '</code>。</div>';
+      }
+    }
+    render();
+    var live = document.getElementById('ms-live'), lt = document.getElementById('ms-live-text'), dot = live && live.querySelector('.ms-dot');
+    function setLive(on, text) { if (dot) dot.className = 'ms-dot' + (on ? '' : ' off'); if (lt) lt.textContent = text; }
+    if (location.protocol === 'file:') {
+      setLive(false, '静态快照：当前以 file:// 打开，下面显示最近一次实测数据；实时探测需通过 server.py 访问。');
+      return;
+    }
+    fetch('/api/platform/health', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function (h) {
+      var eng = h.engine || h.localEngine && h.localEngine.id || '—';
+      setLive(h.ok !== false, '实时探测：本机 / 在线服务在线 · engine=' + eng + ' · backend=' + (h.backend || '—') + ' · models=' + ((h.models || []).join(' / ') || '—'));
+    }).catch(function () {
+      setLive(false, '静态快照：未检测到本机 / 在线 server.py（GitHub Pages 静态页），以下为最近一次实测数据；连接服务端后可实时探测。');
+    });
+  })();
+  </script>
+</body>
+</html>
