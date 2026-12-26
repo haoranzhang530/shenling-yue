@@ -1,0 +1,7 @@
+852a56202018321d1d92c25f05c096bc9067f3f24b37bf8d803d583db43172db  shenling-yue-pc-v1.4.2.tar.gz
+7a65c6b74a946a78bc4660b8d6c012bc578db853a037c3c8e52a37179444a5cd  shenling-yue-pc-v1.4.2.zip
+8e21b4ae26bb3407c62a80f50ea0f7e931b4796dc94f46f65f6030f4a4ab8daf  shenling-yue-server-v1.4.2.tar.gz
+7df5fb7c6ee7c0e2d4a1409f01b9d180592c24cdd0ccd676a806c9283d9890d9  shenling-yue-server-v1.4.2.zip
+146165c77f96a8fd019524f72c24a946ceef91c365fd75dc3c817f2c5231ddd6  shenling-yue-v1.4.2.apk
+2408d4f77f98da5fa11e8f8efecd52b6f91810f7d2b6ceb4fdad46df4417e1e6  shenling-yue-v1.4.2.tar.gz
+76631933904419cf74badf43aec41c27cb8dd19c8f37ed97f97211edebb8f6c7  shenling-yue-v1.4.2.zip

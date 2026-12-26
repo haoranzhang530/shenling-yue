@@ -1,9 +1,9 @@
 {
   "name": "Shenling Yue",
-  "version": "1.4.1",
-  "build": "2026.12.19",
-  "versionCode": 17,
-  "releasedAt": "2026-12-19",
+  "version": "1.4.2",
+  "build": "2026.12.26",
+  "versionCode": 18,
+  "releasedAt": "2026-12-26",
   "notes": [
     "第 3 次深度连续微调双旗舰本地缩比模型：基于第 2 轮微调权重继续全参数 SFT 90 步（78 训练对 / 20 留出对）；Xingyan V1.2 Pro（星曜 XL 1,412,096 参数）留出损失 3.101→3.095、第 3 轮专项 3.245→3.128；Shenling Yue V1.2.3（星玥 full 346,624 参数）2.848→2.771、第 3 轮专项 2.516→2.450；权重 finetune-r3-*、报告 dual-model-finetune-r3.json",
     "开放平台自创 API Key 不再依赖 DeepSeek / DSH API Key：/v1/chat/completions 默认改用本地自研第 3 次连续微调推理引擎 local-tinyml-sft3（真实本地前向 + 受约束似然重排），零外部 API 费用；平台配置/模型目录/健康检查/响应头均标注 local；仅显式设置 SY_API_BACKEND=upstream 才走收费上游",
@@ -13,13 +13,18 @@
     "全汉字词元补全：扫描 Unicode 17 全部 101,996 个 Unified_Ideograph 汉字，把核心 88,888 词表之外缺失的 13,695 个汉字（扩展 I/G/H/J）加入扩展词元；全量词表 102,583（3 特殊 + 102,580 常规），覆盖率 100%；核心 88,888 与原有 ID 保持兼容；新增 xingyan-hanzi-extension.js / xingyan-vocab-full.js，Xingyan 页与训练场已接入",
     "Xingyan V1.2 Pro 的 888,888,888 兆亿参数、888888888 兆亿余字主字典仍为名义规格、未实例化；本地全汉字扩展仅覆盖词元表，不代表实例化了超大权重",
     "全字符词元扩展：在核心 88,888 + 全汉字 13,695（102,583）上新增 57,062 个覆盖 Unicode 全部 L/M/N/P/S 可打印字符（拉丁、希腊、西里尔、假名、谚文、标点、符号、emoji 等）的词元，全量 159,645；任意常字符不再是 <unk>；Xingyan 页查词、训练场全字符字海与第 1 站字符级回退同步；核心与原全汉字 ID 保持兼容；仅为词表/分词覆盖，不代表实例化超大权重或主字典",
-    "主应用版本 1.4.1（versionCode 17）；APK、网页离线包、官网、version.json 与 README 同步更新"
+    "主应用版本 1.4.1（versionCode 17）；APK、网页离线包、官网、version.json 与 README 同步更新",
+    "v1.4.2 多平台交付：新增 PC 桌面端（Windows / macOS / Linux 启动器 desktop/shenling_yue_desktop.py：Python 标准库启动本地 server.py，优先 Chrome/Edge/Chromium --app 独立应用窗口，数据保存在用户目录）与独立服务端部署包 server-kit（跨平台启动脚本、start_server.py 读取可选环境配置文件、server.env.example 与部署文档）；安卓 APK 1.4.2（versionCode 18）同步重建；dist 提供完整发布包 / PC 桌面端包 / 服务端包（zip + tar.gz）与 SHA256SUMS",
+    "server.py 支持 --host / SY_HOST 指定监听地址（默认 0.0.0.0，桌面端默认仅 127.0.0.1）；start_server.py 跨平台加载可选环境配置文件；服务端继续零第三方依赖，静态白名单、同步 / 支付 / API 开放平台与密钥隔离不变",
+    "服务端热更新纳入 v1.4.2 正式版：开放平台默认本地引擎为 Qwen2.5-0.5B-Instruct 原生开放生成（本机存在模型时，无预设候选、真实自回归、SSE 实时续写、零外部 API 费用；494,032,768 参数，非 888,888,888 兆亿参数自研本体，不支持图像）；超长 agent system（>1200 字）整段忽略，仅保留最后一条 user 消息",
+    "官网新增「最新版本大爆料」与「全官网永世维持计划」区块；全字符词元 159,645（159,612/159,612 可打印字符覆盖）、双旗舰 r3→r4→r5 连续缩比微调、完整备份恢复与 24 项实用能力保持",
+    "主应用版本 1.4.2（versionCode 18）；APK、PC 桌面端包、服务端包、网页离线包、官网、version.json 与 README 同步更新；Xingyan V1.2 Pro 的 888,888,888 兆亿参数与主字典仍为名义规格、未实例化；ICP 备案仍未办理且未伪造"
   ],
   "apk": {
-    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.4.1.apk",
-    "name": "shenling-yue-v1.4.1.apk",
+    "url": "https://haoranzhang530.github.io/shenling-yue/download/shenling-yue-v1.4.2.apk",
+    "name": "shenling-yue-v1.4.2.apk",
     "size": 1725596,
-    "sha256": "1ef06d5fb5b3088e3059a5439990f258225709ef86561df0b1839979966e8987"
+    "sha256": "146165c77f96a8fd019524f72c24a946ceef91c365fd75dc3c817f2c5231ddd6"
   },
   "web": {
     "url": "https://haoranzhang530.github.io/shenling-yue/app.html"

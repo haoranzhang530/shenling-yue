@@ -673,3 +673,18 @@ code { font-family: var(--mono); font-size: .9em; padding: 1px 6px; border-radiu
   .forever-status { justify-content: flex-start; }
   .drop-actions .btn { flex: 1 1 100%; }
 }
+
+/* ---------- 多平台交付（PC / 服务端 / 手机端） ---------- */
+.multi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 22px 0 6px; }
+.multi-card { padding: 22px 20px 20px; border-radius: 22px; background: linear-gradient(160deg, rgba(18, 27, 48, 0.94), rgba(10, 16, 30, 0.94)); border: 1px solid var(--line); display: flex; flex-direction: column; }
+.multi-tag { align-self: flex-start; display: inline-block; margin-bottom: 10px; padding: 3px 10px; border-radius: 999px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: #d9f7ef; background: rgba(70, 227, 198, 0.1); border: 1px solid rgba(70, 227, 198, 0.28); }
+.multi-card h3 { font-family: var(--serif); font-size: 20px; line-height: 1.4; letter-spacing: .03em; margin: 0 0 8px; color: var(--text); }
+.multi-card p { color: var(--text-2); font-size: 13.5px; line-height: 1.85; }
+.multi-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 10px; }
+.multi-note { margin-top: auto; color: var(--muted); font-size: 12px; line-height: 1.75; padding-top: 10px; border-top: 1px dashed var(--line); }
+@media (max-width: 960px) {
+  .multi-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .multi-links .btn { flex: 1 1 100%; }
+}
